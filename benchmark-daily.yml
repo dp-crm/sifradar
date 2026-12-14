@@ -1,0 +1,27 @@
+name: Benchmark Daily
+on:
+  schedule:
+    - cron: '30 14 * * 1-5'   # 8:00 PM IST, Monday to Friday
+    - cron: '30 20 * * 1-5'   # 2:00 AM IST next day, second try
+  workflow_dispatch: {}
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install requests
+      - name: Download index values from niftyindices.com
+        run: python scripts/fetch_benchmarks.py
+      - name: Save if changed
+        if: always()
+        run: |
+          git config user.name "benchmark-bot"
+          git config user.email "benchmark-bot@users.noreply.github.com"
+          git add data/benchmarks.json
+          git diff --cached --quiet || (git commit -m "Benchmark values $(date -u +%F)" && git push)
