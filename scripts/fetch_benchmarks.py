@@ -44,7 +44,7 @@ def main():
                 "Referer": PAGE, "Accept": "application/json, text/javascript, */*; q=0.01"})
             if r.status_code != 200:
                 raise RuntimeError("HTTP %s: %s" % (r.status_code, r.text[:200].replace("\n", " ")))
-            rows = json.loads(json.loads(r.text).get("d") or "[]")
+            print("BODY", r.status_code, r.headers.get("content-type"), r.text[:300].replace("\n", " ")); rows = json.loads(json.loads(r.text).get("d") or "[]")
             got = 0
             for row in rows:
                 d = iso(next((row[k] for k in row if k.lower() in ("date", "historicaldate")), ""))
