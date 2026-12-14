@@ -7,7 +7,7 @@ import requests
 
 INDICES = ["NIFTY 100", "NIFTY 500", "NIFTY TOTAL MARKET", "NIFTY MIDCAP 150", "NIFTY SMALLCAP 250",
            "NIFTY MIDSMALLCAP400 50:50", "NIFTY500 MULTICAP 50:25:25"]
-URL = "https://www.niftyindices.com/Backpage.aspx/getTotalReturnIndexString"
+URL = "https://www.niftyindices.com/BackPage/getTotalReturnIndexString"
 PAGE = "https://www.niftyindices.com/reports/historical-data"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36")
