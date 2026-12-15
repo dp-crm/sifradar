@@ -400,6 +400,8 @@ footer{background:var(--surface);color:var(--muted)}
 <script>
 (function(){
 "use strict";
+var BASE=/^\/sifradar(\/|$)/.test(location.pathname)?"/sifradar":"";   // lets the site also run on dp-crm.github.io/sifradar until the own domain is live
+[].forEach.call(document.querySelectorAll('img[src^="/img/"]'),function(i){i.setAttribute("src",BASE+i.getAttribute("src"))});
 var DATA_URL="";   // optional live fallback: the Apps Script web app address from WebData.gs (leave empty to use only the nightly files)
 var ROUTES={boards:"home",quart:"ranking",screen:"screener",find:"find-my-sif",news:"sif-news",ready:"is-sif-for-me",whatif:"what-if",short:"shortlist",feedback:"feedback"};
 var SERVER="Google Sheets", TOOL="get_values";
@@ -417,7 +419,7 @@ function fmtPct(n){return n==null?"–":(n>0?"+":"")+n.toFixed(2)+"%"}
 function f2(n){return n==null?"–":n.toFixed(2)}
 function cls(n){return n==null?"":n>0?"pos":n<0?"neg":""}
 var DIMS={"radar-wave": [245, 300], "telescope": [180, 164], "anil-meera": [180, 152], "tip": [180, 173], "magnify-card": [180, 153], "radar-learn": [180, 137], "sapling-growth": [158, 160], "no-results": [132, 170], "empty-box": [170, 143], "hourglass": [150, 128], "sprout": [115, 130], "loading": [134, 150], "shield": [93, 100], "error": [144, 170]};
-function emp(n,msg){var d=DIMS[n]||[72,72];return "<div class=\"emp\"><img src=\"/img/"+n+".webp\" width=\""+d[0]+"\" height=\""+d[1]+"\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><div>"+msg+"</div></div>"}
+function emp(n,msg){var d=DIMS[n]||[72,72];return "<div class=\"emp\"><img src=\""+BASE+"/img/"+n+".webp\" width=\""+d[0]+"\" height=\""+d[1]+"\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><div>"+msg+"</div></div>"}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function catOf(c){for(var i=0;i<CATS.length;i++)if(CATS[i][1].test(c))return CATS[i][0];return null}
 function planOf(n){return /direct/i.test(n)?"Direct":"Regular"}
@@ -431,9 +433,9 @@ function makeShim(){
   async function bundle(){
     if(B)return B;
     if(!loading)loading=(async function(){
-      var r=await fetch("/data/data.json",{cache:"default"});if(!r.ok)throw {code:"network"};
+      var r=await fetch(BASE+"/data/data.json",{cache:"default"});if(!r.ok)throw {code:"network"};
       B=await r.json();S.builtAt=B.meta&&B.meta.builtAt;
-      try{var rn=await fetch("/data/news.json",{cache:"default"});if(rn.ok)N=await rn.json()}catch(e){}
+      try{var rn=await fetch(BASE+"/data/news.json",{cache:"default"});if(rn.ok)N=await rn.json()}catch(e){}
       return B;
     })();
     try{return await loading}catch(e){loading=null;throw e}
@@ -1305,7 +1307,7 @@ function renderAll(){
 }
 
 /* ---------- feedback: sends one email to the owner through an Apps Script web app (address kept in /feedback-config.json) ---------- */
-var FB_CFG="/feedback-config.json",FB_URL=null,FB_LAST=0;
+var FB_CFG=BASE+"/feedback-config.json",FB_URL=null,FB_LAST=0;
 function fbUrl(){
   if(FB_URL!==null)return Promise.resolve(FB_URL);
   return fetch(FB_CFG,{cache:"no-cache"}).then(function(r){return r.ok?r.json():{}}).then(function(j){FB_URL=(j&&typeof j.url==="string"&&j.url.indexOf("https://")===0)?j.url:"";return FB_URL}).catch(function(){FB_URL="";return ""});
@@ -1344,7 +1346,7 @@ function fbSubmit(){
 function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
 function setTab(t,noPush){
   S.prevTab=S.tab;S.tab=t;
-  if(!noPush){try{var u="/"+ROUTES[t]+"/";if(location.pathname!==u){history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
+  if(!noPush){try{var u=BASE+"/"+ROUTES[t]+"/";if(location.pathname!==u){history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
   [].forEach.call($("tabs").children,function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")});
   ["boards","quart","screen","find","news","ready","whatif","short","feedback"].forEach(function(v){$("v-"+v).hidden=(v!==t)});
   renderAll();
@@ -1535,7 +1537,7 @@ function bind(){
   document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeSheet()});
 }
 bind();bindX();
-(function(){var t=routeTab();if(!t){try{history.replaceState({},"","/home/")}catch(e){}t="boards"}setTab(t,true);window.addEventListener("popstate",function(){setTab(routeTab()||"boards",true)})})();
+(function(){var t=routeTab();if(!t){try{history.replaceState({},"",BASE+"/home/")}catch(e){}t="boards"}setTab(t,true);window.addEventListener("popstate",function(){setTab(routeTab()||"boards",true)})})();
 try{var c=JSON.parse(localStorage.getItem("sifdesk2")||"null");if(c&&c.rows){S.rows=c.rows;S.loadedAt=c.at+" (saved)";renderAll()}}catch(e){}
 (async function(){
   try{S.mcp=window.claude?await window.claude.use("mcp"):null}catch(e){S.mcp=null}
