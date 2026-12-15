@@ -532,6 +532,34 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
 @media (min-width:1100px){.lq-ind{overflow:hidden}.lq-fom .tlr{font-size:16px}.lq-fom .tls{font-size:9.5px}}
 .tli .tlc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;display:block}
 .lq-ind .note{white-space:normal}
+
+/* chat dock */
+#chatDock{position:fixed;right:max(16px,env(safe-area-inset-right,0px));bottom:max(16px,env(safe-area-inset-bottom,0px));z-index:40}
+#chatFab{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 18px;border-radius:999px;border:0;background:var(--accent,#0b6b66);color:#fff;font:600 14px inherit;font-family:inherit;box-shadow:0 6px 20px rgba(10,40,45,.28);cursor:pointer}
+#chatFab[hidden]{display:none}
+.cf-dot{width:9px;height:9px;border-radius:50%;background:#7ef0c4;box-shadow:0 0 0 0 rgba(126,240,196,.7);animation:cfp 2s infinite}
+@keyframes cfp{70%{box-shadow:0 0 0 9px rgba(126,240,196,0)}100%{box-shadow:0 0 0 0 rgba(126,240,196,0)}}
+@media (prefers-reduced-motion:reduce){.cf-dot{animation:none}}
+#chatPanel{width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 110px));display:flex;flex-direction:column;background:var(--surface,#fff);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 44px rgba(10,40,45,.3);overflow:hidden}
+#chatPanel[hidden]{display:none}
+#chatPanel header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:var(--accent,#0b6b66);color:#fff}
+#chatPanel header b{display:block;font-size:15px}#chatPanel header small{opacity:.85;font-size:11.5px}
+.ch-act{display:flex;gap:6px;align-items:center}
+.ch-act button{background:rgba(255,255,255,.16);color:#fff;border:0;border-radius:8px;min-height:30px;padding:0 10px;font:inherit;font-size:12.5px;cursor:pointer}
+#chatLog{flex:1;min-height:0;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:var(--bg)}
+.cb{max-width:88%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;overflow-wrap:anywhere}
+.cb.bot{align-self:flex-start;background:var(--surface,#fff);border:1px solid var(--line);border-bottom-left-radius:4px}
+.cb.me{align-self:flex-end;background:var(--accent,#0b6b66);color:#fff;border-bottom-right-radius:4px}
+.cb.res{max-width:100%;width:100%}
+.cb.res .rdv{margin:0 0 6px}.cb.res .rdl{margin:6px 0;padding-left:16px;font-size:12.5px}.cb.res .rdl li{margin:0 0 5px}
+.cb.res .cta{display:flex;flex-wrap:wrap;gap:6px}.cb.res .btn{min-height:36px;font-size:12.5px;padding:0 12px}
+.cb.res .note{font-size:11px;margin:6px 0 0}
+.cr{margin-top:8px;font-size:12.5px}.cr summary{cursor:pointer;font-weight:600}.cr .rdl{margin:6px 0 0}
+#chatOpts{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-top:1px solid var(--line);background:var(--surface,#fff);min-height:0}
+#chatOpts:empty{display:none}
+#chatOpts button{min-height:36px;padding:0 13px;border:1px solid var(--accent,#0b6b66);border-radius:999px;background:var(--surface,#fff);color:var(--accent,#0b6b66);font:inherit;font-size:13px;cursor:pointer}
+#chatOpts button:hover,#chatOpts button:focus-visible{background:var(--accent,#0b6b66);color:#fff}
+@media (max-width:560px){#chatPanel{height:min(78vh,560px)}}
 </style>
 </head><body>
 
@@ -549,7 +577,6 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
       <button type="button" data-t="screen" aria-pressed="false">Screener</button>
       <button type="button" data-t="find" aria-pressed="false">Find My SIF</button>
       <button type="button" data-t="news" aria-pressed="false">SIF News</button>
-      <button type="button" data-t="ready" aria-pressed="false">Is SIF for me?</button>
       <button type="button" data-t="whatif" aria-pressed="false">What if</button>
       <button type="button" data-t="short" id="shortBtn" aria-pressed="false">Shortlist (0)</button>
       <button type="button" data-t="feedback" aria-pressed="false">Feedback</button>
@@ -608,7 +635,6 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
   </section>
 
   <section class="view" id="v-news" hidden><h2 class="t">SIF news archive</h2><p class="lead">The top 5 items are added each morning from SEBI circulars, AMFI data and trusted news. Each item links to its reference page.</p><div id="newsAll"></div></section>
-  <section class="view" id="v-ready" hidden><img class="dd dr s" src="/img/anil-meera.webp" width="180" height="152" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">Is a SIF right for me?</h2><p class="lead">Four quick questions, checked against SEBI's published SIF rules. Nothing you pick leaves this page.</p><div class="rdwrap"><div><div id="rdq"></div><div id="rdr"></div></div><div class="card rules"><h3>Five rules worth knowing</h3><ul class="rdl"><li>The minimum is ₹10 lakh per PAN across all SIF strategies. Regular mutual fund holdings do not count. Accredited investors are exempt.</li><li>If you drop below ₹10 lakh by your own redemption, you get 30 days to top up or the rest is redeemed. If only the NAV falls, you may stay, but later you can redeem only the whole amount.</li><li>Redemption timing depends on the strategy: equity may be daily, hybrid at least twice a week, debt at least weekly. A notice period of up to 15 working days can apply.</li><li>Portfolios are disclosed every alternate month, and each SIF carries one of 5 risk-o-meter levels.</li><li>Exit load and lock-in differ by fund. They are in each fund's offer document.</li></ul><p class="note">Source: <a href="https://www.sebi.gov.in/sebi_data/faqfiles/sep-2026/1790074512985.pdf" target="_blank" rel="noopener noreferrer">SEBI SIF FAQ</a>. Consult your Personal Finance Professional (PFP) before taking a decision.</p></div></div></section>
   <section class="view" id="v-whatif" hidden><img class="dd dr s" src="/img/tip.webp" width="180" height="173" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">What if I had invested?</h2><p class="lead">See what a past start date would have felt like, including the rough patches, using the fund's real NAV history.</p><div id="wfc"></div><div id="wfOut"></div></section>
   <section class="view" id="v-feedback" hidden><h2 class="t">Feedback and suggestions</h2><p class="lead">Found something wrong, confusing or missing? Tell us. Every message reaches our inbox and is read by a person.</p><div id="fbBox"></div></section>
   <section class="view" id="v-short" hidden><h2 class="t">My shortlist</h2><p class="lead">Compare up to 3 funds side by side and take the questions to your Personal Finance Professional.</p><div id="shortBox"></div></section>
@@ -628,13 +654,21 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Scheme detail"><div class="panel" id="panel"></div></div>
 
+<div id="chatDock" hidden>
+  <button type="button" id="chatFab" aria-expanded="false" aria-controls="chatPanel"><span class="cf-dot"></span>Is a SIF right for me?</button>
+  <section id="chatPanel" role="dialog" aria-label="Is a SIF right for me" hidden>
+    <header><div><b>Is a SIF right for me?</b><small>4 quick questions · SEBI's SIF rules</small></div><div class="ch-act"><button type="button" id="chatReset" title="Start over">Restart</button><button type="button" id="chatClose" aria-label="Close">×</button></div></header>
+    <div id="chatLog" aria-live="polite"></div>
+    <div id="chatOpts"></div>
+  </section>
+</div>
 <script>
 (function(){
 "use strict";
 var BASE=/^\/sifradar(\/|$)/.test(location.pathname)?"/sifradar":"";   // lets the site also run on dp-crm.github.io/sifradar until the own domain is live
 [].forEach.call(document.querySelectorAll('img[src^="/img/"]'),function(i){i.setAttribute("src",BASE+i.getAttribute("src"))});
 var DATA_URL="";   // optional live fallback: the Apps Script web app address from WebData.gs (leave empty to use only the nightly files)
-var ROUTES={boards:"home",quart:"ranking",screen:"screener",find:"find-my-sif",news:"sif-news",ready:"is-sif-for-me",whatif:"what-if",short:"shortlist",feedback:"feedback"};
+var ROUTES={boards:"home",quart:"ranking",screen:"screener",find:"find-my-sif",news:"sif-news",whatif:"what-if",short:"shortlist",feedback:"feedback"};
 var SERVER="Google Sheets", TOOL="get_values";
 var RET_ID="193cT1P9bg1rv70ONBxy5xRQXVB4E6WO47K_90iPUpro", NAV_ID="1A-a4U-2jkGkz401GorDFONWiBrrKMS6BGUcRSMqZVYg";
 var PERIODS=[["1 Day",7],["1 Week",8],["1 Month",9],["3 Month",10],["6 Month",11],["12 Month",12],["2 Year (CAGR)",13],["3 Year (CAGR)",14],["4 Year (CAGR)",15],["5 Year (CAGR)",16]];
@@ -1306,14 +1340,8 @@ var RD_Q=[
   ["hor","For how long can it stay invested?",[["lt3","Under 3 years"],["3to5","3 to 5 years"],["gt5","Over 5 years"]]],
   ["cmf","How do you feel about funds that use derivatives and short positions, and can fall?",[["no","Uneasy"],["some","Okay if I understand them"],["yes","Comfortable"]]]
 ];
-function renderReady(){
-  var q=$("rdq");if(!q)return;S.rd=S.rd||{};
-  q.innerHTML=RD_Q.map(function(x){return "<div class=\"q\"><b>"+esc(x[1])+"</b><div class=\"seg\" role=\"group\" aria-label=\""+esc(x[1])+"\">"+x[2].map(function(o){return "<button type=\"button\" data-rk=\""+x[0]+"\" data-v=\""+o[0]+"\" aria-pressed=\""+(S.rd[x[0]]===o[0])+"\">"+esc(o[1])+"</button>"}).join("")+"</div></div>"}).join("");
-  renderReadyResult();
-}
 function renderReadyResult(){
-  var a=S.rd||{},o=$("rdr");if(!o)return;
-  if(!a.amt||!a.liq||!a.hor||!a.cmf){o.innerHTML="<div class=\"empty\">Answer all four questions to see the result.</div>";return}
+  var a=S.rd||{},o=$("chatRes");if(!o)return;
   var block=a.amt==="lt10",soft=0,why=[];
   if(a.amt==="lt10")why.push(["bad","SIFs need at least ₹10 lakh in total per PAN, counted across all SIF strategies. Regular mutual fund holdings do not count. Only accredited investors are exempt (SEBI SIF FAQ)."]);
   if(a.amt==="10to25")why.push(["warn","At this size a partial redemption can take you under ₹10 lakh. You then get 30 days to top up, or the remaining units are redeemed. If the NAV alone pushes you under, you may stay invested, but later you can redeem only the whole amount, not a part (SEBI SIF FAQ)."]);
@@ -1332,6 +1360,39 @@ function renderReadyResult(){
   var summary="SIF readiness check on SIF Radar: "+v+". Answers: amount "+a.amt+", may need money within a year "+a.liq+", horizon "+a.hor+", comfort with derivatives "+a.cmf+".";
   o.innerHTML="<div class=\"rdv "+t+"\"><small>Result</small><div class=\"big\">"+esc(v)+"</div></div><ul class=\"rdl\">"+why.map(function(w){return "<li class=\""+w[0]+"\">"+esc(w[1])+"</li>"}).join("")+"</ul>"+
    "<div class=\"cta\" style=\"margin-top:12px\">"+(block?"":"<button type=\"button\" class=\"btn btn-p\" data-go=\"find\">Find My SIF</button>")+"<a class=\"btn btn-g\" href=\""+esc(waLink("Hi, "+summary+" I would like to talk it through."))+"\" target=\"_blank\" rel=\"noopener noreferrer\">Talk to a PFP on WhatsApp</a></div><p class=\"note\">"+esc(PFP)+" This is a screening aid built on SEBI's published SIF rules. It is not a recommendation.</p>";
+}
+
+/* ---------- "Is a SIF right for me?" chat on the home page ---------- */
+var RULES_UL='<ul class="rdl"><li>The minimum is ₹10 lakh per PAN across all SIF strategies. Regular mutual fund holdings do not count. Accredited investors are exempt.</li><li>If you drop below ₹10 lakh by your own redemption, you get 30 days to top up or the rest is redeemed. If only the NAV falls, you may stay, but later you can redeem only the whole amount.</li><li>Redemption timing depends on the strategy: equity may be daily, hybrid at least twice a week, debt at least weekly. A notice period of up to 15 working days can apply.</li><li>Portfolios are disclosed every alternate month, and each SIF carries one of 5 risk-o-meter levels.</li><li>Exit load and lock-in differ by fund. They are in each fund\'s offer document.</li></ul>';
+function chatRender(){
+  var log=$("chatLog"),opts=$("chatOpts");if(!log)return;S.rd=S.rd||{};
+  var h="<div class=\"cb bot\">Hi, I will ask four short questions and check your answers against SEBI's published SIF rules. Nothing you pick leaves this page.</div>",next=null;
+  RD_Q.forEach(function(x){
+    if(next)return;
+    h+="<div class=\"cb bot\">"+esc(x[1])+"</div>";
+    var v=S.rd[x[0]];
+    if(v){var o=x[2].filter(function(o){return o[0]===v})[0];h+="<div class=\"cb me\">"+esc(o?o[1]:v)+"</div>"}else next=x;
+  });
+  var done=!next;
+  if(done)h+="<div class=\"cb bot\">Thanks. Here is what your answers point to.</div><div class=\"cb bot res\" id=\"chatRes\"></div>";
+  log.innerHTML=h;
+  opts.innerHTML=done?"":next[2].map(function(o){return "<button type=\"button\" data-ck=\""+next[0]+"\" data-v=\""+o[0]+"\">"+esc(o[1])+"</button>"}).join("");
+  if(done){renderReadyResult();var r=$("chatRes");if(r)r.insertAdjacentHTML("beforeend","<details class=\"cr\"><summary>Five rules worth knowing</summary>"+RULES_UL+"<p class=\"note\">Source: <a href=\"https://www.sebi.gov.in/sebi_data/faqfiles/sep-2026/1790074512985.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">SEBI SIF FAQ</a></p></details>")}
+  log.scrollTop=log.scrollHeight;
+}
+function chatOpen(o){
+  var pn=$("chatPanel"),fb=$("chatFab");if(!pn)return;
+  pn.hidden=!o;fb.setAttribute("aria-expanded",o?"true":"false");fb.hidden=!!o;
+  if(o)chatRender();
+}
+function chatInit(){
+  var fb=$("chatFab");if(!fb)return;
+  fb.onclick=function(){chatOpen(true)};
+  $("chatClose").onclick=function(){chatOpen(false)};
+  $("chatReset").onclick=function(){S.rd={};chatRender()};
+  $("chatOpts").onclick=function(ev){var b=ev.target.closest("[data-ck]");if(!b)return;S.rd=S.rd||{};S.rd[b.dataset.ck]=b.dataset.v;chatRender()};
+  document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&!$("chatPanel").hidden)chatOpen(false)});
+  if(S.openChat){S.openChat=0;try{history.replaceState({},"",BASE+"/home/")}catch(e){}chatOpen(true)}
 }
 /* track record meter, diversifier */
 function ageInfo(r){
@@ -1472,7 +1533,6 @@ function bindX(){
   saveShort();
   document.addEventListener("keydown",function(ev){if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("radar")){ev.preventDefault();setTab("news")}});
   $("v-news").addEventListener("change",function(ev){var t=ev.target;if(t.id==="nfY"){S.nf={y:t.value,m:null};renderNews()}else if(t.id==="nfM"){S.nf.m=t.value;renderNews()}});
-  $("v-ready").addEventListener("click",function(ev){var b=ev.target.closest("[data-rk]");if(!b)return;S.rd=S.rd||{};S.rd[b.dataset.rk]=b.dataset.v;renderReady()});
   $("v-short").addEventListener("click",function(ev){
     var rm=ev.target.closest("[data-rm]");if(rm){S.short=S.short.filter(function(x){return x!==rm.dataset.rm});saveShort();renderShort();return}
     var op=ev.target.closest("[data-open]");if(op){openDetail(op.dataset.open);return}
@@ -1562,7 +1622,6 @@ function renderAll(){
   $("asof").textContent=S.rows.length?("NAV updated daily · "+S.plan+" Growth plans"+(S.builtAt?" · data prepared "+S.builtAt.slice(0,16).replace("T"," ")+" IST":"")):"No data loaded yet";
   $("stN").textContent=S.rows.length?String(peers().length):"–";$("stD").textContent=S.rows.length&&d?d:"–";$("stL").textContent=S.loadedAt?S.loadedAt:"–";
   if(S.tab==="news"){loadIndustry();renderNews()}
-  if(S.tab==="ready")renderReady();
   if(S.tab==="whatif")renderWhatIf();
   if(S.tab==="short")renderShort();
   if(S.tab==="feedback")renderFeedback();
@@ -1610,12 +1669,13 @@ function fbSubmit(){
     });
   }).catch(function(){btn.disabled=false;fbStat("Could not send. Please check your connection and try again.",true)});
 }
-function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
+function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();if(seg==="is-sif-for-me"){S.openChat=1;return "boards"}for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
 function setTab(t,noPush){
   S.prevTab=S.tab;S.tab=t;
   if(!noPush){try{var u=BASE+"/"+ROUTES[t]+"/";if(location.pathname!==u){history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
+  var dk=$("chatDock");if(dk){dk.hidden=(t!=="boards");if(t!=="boards")chatOpen(false)}
   [].forEach.call($("tabs").children,function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")});
-  ["boards","quart","screen","find","news","ready","whatif","short","feedback"].forEach(function(v){$("v-"+v).hidden=(v!==t)});
+  ["boards","quart","screen","find","news","whatif","short","feedback"].forEach(function(v){$("v-"+v).hidden=(v!==t)});
   renderAll();
 }
 
@@ -1805,7 +1865,7 @@ function bind(){
   document.addEventListener("keydown",function(ev){if(ev.key==="Escape")closeSheet()});
 }
 bind();bindX();
-(function(){var t=routeTab();if(!t){try{history.replaceState({},"",BASE+"/home/")}catch(e){}t="boards"}setTab(t,true);window.addEventListener("popstate",function(){setTab(routeTab()||"boards",true)})})();
+(function(){var t=routeTab();chatInit();if(!t){try{history.replaceState({},"",BASE+"/home/")}catch(e){}t="boards"}setTab(t,true);window.addEventListener("popstate",function(){setTab(routeTab()||"boards",true)})})();
 try{var c=JSON.parse(localStorage.getItem("sifdesk2")||"null");if(c&&c.rows){S.rows=c.rows;S.loadedAt=c.at+" (saved)";renderAll()}}catch(e){}
 (async function(){
   try{S.mcp=window.claude?await window.claude.use("mcp"):null}catch(e){S.mcp=null}
