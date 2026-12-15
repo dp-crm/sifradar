@@ -593,6 +593,10 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
 .bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}
 .bcard{padding:12px 14px;min-width:0}
 .bcard h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px;font-size:15px}
+.bix{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0 0 8px;padding:5px 10px;border:1px dashed var(--line2,#d8e2e0);border-radius:999px;background:var(--soft,#e7f0ee);font-size:12.5px;color:var(--muted)}
+.bix b{color:var(--ink);font-weight:600}.bix .val{font-weight:700}.bix .val.pos{color:#14683d}.bix .val.neg{color:#a2302a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bix .val.pos{color:#6fd9a0}:root:not([data-theme="light"]) .bix .val.neg{color:#f08a80}}
+:root[data-theme="dark"] .bix .val.pos{color:#6fd9a0}:root[data-theme="dark"] .bix .val.neg{color:#f08a80}
 .bn{font:500 11.5px var(--sans,inherit);color:var(--muted)}
 .bcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .bcols>div{min-width:0}
@@ -859,6 +863,31 @@ function quartiles(items){
 /* ---------- boards ---------- */
 var BP=[["1 Day",0],["1 Week",1],["1 Month",2],["3 Months",3],["6 Months",4],["1 Year",5]];   // index into PERIODS
 function boardRow(r,i,pi){return "<button class=\"row\" type=\"button\" data-id=\""+esc(r.id)+"\"><span class=\"rk\">"+i+"</span><span class=\"nm\">"+nameRow(r)+"<span>"+esc(r.sif)+"</span></span><span class=\"val "+cls(r.ret[pi])+"\">"+fmtPct(r.ret[pi])+"</span></button>"}
+var BIX={"Ex-Top 100":["Nifty MidSmallCap 400 50:50 TRI","Nifty MidSmallCap 400"],"Equity Long-Short":["Nifty 500 TRI","Nifty 500"]};   // category -> [series name in Benchmark NAV, short label]; the other categories show no index for now
+function bixRet(series,pi,endD){
+  if(!series||!series.length||!endD)return null;
+  var end=atOrBefore(series,endD.getTime());if(!end)return null;
+  var st;
+  if(pi===0){var i=series.indexOf(end);st=i>0?series[i-1]:null}
+  else{var d=new Date(endD.getTime());
+    if(pi===1)d.setUTCDate(d.getUTCDate()-7);
+    else{var mo=pi===2?1:pi===3?3:pi===4?6:12,day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-mo);var dim=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,dim))}
+    st=atOrBefore(series,d.getTime());if(st&&series[0][0]>d.getTime())st=null}
+  return st&&st[1]?(end[1]/st[1]-1)*100:null;
+}
+function fillBix(){
+  var els=document.querySelectorAll("#boards .bix[data-cat]");if(!els.length)return;
+  loadBench().then(function(B){
+    var rows=peers(),endD=rows.length?pd(rows[0].navDate):null;
+    [].forEach.call(document.querySelectorAll("#boards .bix[data-cat]"),function(el){
+      var c=BIX[el.getAttribute("data-cat")];if(!c)return;
+      var v=bixRet(B&&B[c[0]],S.bp,endD);
+      if(v==null){el.hidden=true;return}
+      if(Math.abs(v)<0.005)v=0;
+      el.hidden=false;el.innerHTML="Index, same period: <b>"+esc(c[1])+" TRI</b> <span class=\"val "+cls(v)+"\">"+fmtPct(v)+"</span>";
+    });
+  }).catch(function(){[].forEach.call(document.querySelectorAll("#boards .bix"),function(el){el.hidden=true})});
+}
 function renderBoards(){
   var host=$("boards"),seg=$("bPeriods");if(!host||!seg)return;
   if(S.bp==null)S.bp=0;
@@ -868,11 +897,12 @@ function renderBoards(){
     var list=rows.filter(function(r){return r.cat===c[0]&&r.ret[pi]!=null}).sort(function(a,b){return b.ret[pi]-a.ret[pi]});
     if(!list.length)return;any=true;
     var top=list.slice(0,3),rest=list.slice(3),bot=rest.slice(-3).reverse();   // the bottom list never repeats a fund shown in the top list
-    h+="<div class=\"card bcard\"><h3>"+esc(c[0])+"<span class=\"bn\">"+list.length+(list.length===1?" fund":" funds")+"</span></h3><div class=\"bcols\"><div><div class=\"bh up\">Top "+top.length+"</div>"+top.map(function(r,i){return boardRow(r,i+1,pi)}).join("")+"</div>"
+    h+="<div class=\"card bcard\"><h3>"+esc(c[0])+"<span class=\"bn\">"+list.length+(list.length===1?" fund":" funds")+"</span></h3>"+(BIX[c[0]]?"<div class=\"bix\" data-cat=\""+esc(c[0])+"\" hidden></div>":"")+"<div class=\"bcols\"><div><div class=\"bh up\">Top "+top.length+"</div>"+top.map(function(r,i){return boardRow(r,i+1,pi)}).join("")+"</div>"
       +"<div><div class=\"bh dn\">Bottom "+(bot.length||"")+"</div>"+(bot.length?bot.map(function(r,i){return boardRow(r,list.length-bot.length+ (bot.length-i),pi)}).join(""):"<div class=\"empty\">"+(list.length<=3?"All funds are already shown in the top list.":"No more funds.")+"</div>")+"</div></div></div>";
   });
   host.innerHTML=any?"<div class=\"bgrid\">"+h+"</div>":"<div class=\"empty\">"+(S.rows.length?"No scheme has a "+esc(PERIODS[pi][0])+" return yet.":"No data loaded yet.")+"</div>";
-  var nt=$("bNote");if(nt)nt.textContent=S.rows.length?S.plan+" Growth plans, ranked inside each category on the "+PERIODS[pi][0].toLowerCase()+" return"+(nd?" up to the NAV of "+nd:"")+". Funds with less history than this period are left out. Past returns do not indicate future returns.":"";
+  fillBix();
+  var nt=$("bNote");if(nt)nt.textContent=S.rows.length?S.plan+" Growth plans, ranked inside each category on the "+PERIODS[pi][0].toLowerCase()+" return"+(nd?" up to the NAV of "+nd:"")+". Funds with less history than this period are left out. Where shown, the index line is the total-return index over the same period. Past returns do not indicate future returns.":"";
 }
 
 /* ---------- bell curve ---------- */
