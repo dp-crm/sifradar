@@ -1,0 +1,1 @@
+{"repo_rate": 6.0, "spread": 0.5, "repo_as_of": "2026-12-04", "note": "Risk-free rate Rf = repo rate + spread (per Arjun). Repo rate 6.00% from the RBI MPC decision of 4 Dec 2026. Update repo_rate after each MPC meeting."}

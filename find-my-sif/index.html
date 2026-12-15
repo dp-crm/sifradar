@@ -768,7 +768,7 @@ var PERIODS=[["1 Day",7],["1 Week",8],["1 Month",9],["3 Month",10],["6 Month",11
 var QP=[1,2,3,4,5]; // period indexes offered for quartiles
 var CATS=[["Ex-Top 100",/ex-top 100/i],["Equity Long-Short",/equity long-short/i],["Hybrid",/hybrid long-short/i],["Multi Asset",/asset allocator/i],["Sector Rotation",/sector rotation/i]];
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-var S={rows:[],risk:{},tab:"boards",short:[],rd:{},mode:"top",plan:"Regular",qp:2,loadedAt:null,mcp:null,monthly:null,monthlyBusy:false,tags:{},regByKey:{},sort:{k:"r3",d:-1},fCat:"",fQ:"",f:{}};
+var S={rows:[],risk:{},tab:"boards",short:[],rd:{},mode:"top",plan:"Regular",qp:2,loadedAt:null,mcp:null,monthly:null,monthlyBusy:false,tags:{},regByKey:{},sort:{k:"r3",d:-1},fCat:"",fQ:"",f:{},par:null,parMeta:null};
 var $=function(i){return document.getElementById(i)};
 
 function num(v){if(v===""||v==null)return null;var n=parseFloat(String(v).replace(/[,%]/g,""));return isNaN(n)?null:n}
@@ -1015,6 +1015,13 @@ var BM_EXTRA=["Nifty Total Market TRI","Nifty 500 TRI"];
 var SBM_DEFAULT={"altiva hybrid":"","altiva equity":"Nifty 100 TRI","altiva equity extop100":"Nifty 500 TRI","magnum hybrid":"","magnum equity extop100":"Nifty 500 TRI","infinity hybrid":"","infinity equity":"Nifty 100 TRI","redhex hybrid":"","isif hybrid":"","isif equity":"Nifty 500 TRI","isif equity extop100":"Nifty 500 TRI","isif aaa":"","qsif equity":"Nifty 500 TRI","qsif equity extop100":"Nifty 500 TRI","qsif hybrid":"","qsif aaa":"","qsif sector rotation":"Nifty 500 TRI","titanium hybrid":"","titanium equity":"Nifty 500 TRI","titanium aaa":"","arudha hybrid":"","arudha equity":"Nifty 500 TRI","diviniti equity":"Nifty 50 TRI","dynasif equity":"Nifty 500 TRI","dynasif equity extop100":"Nifty 500 TRI","dynasif aaa":"","summit equity":"Nifty 500 TRI","summit aaa":"","sapphire equity":"Nifty 500 TRI","wsif equity":"Nifty 500 TRI","wsif equity extop100":"Nifty 500 TRI","platinum hybrid":"","apex hybrid":"","apex equity":"Nifty 500 TRI","apex equity extop100":"Nifty 500 TRI","prism hybrid":"","arthaya equity":"Nifty 100 TRI","select equity extop100":"Nifty MidSmallcap 400 TRI","msif equity":"Nifty 500 TRI","eminence hybrid":"","h hybrid":""}; /* scheme -> comparison index, from the SIF schemes and benchmarks sheet of 14 Dec 2026; the Scheme Benchmarks tab overrides it */
 function schemeBm(r){var k=skey(r.name);if(S.sbm&&Object.prototype.hasOwnProperty.call(S.sbm,k))return S.sbm[k];return SBM_DEFAULT[k]||""}
 function bmOptions(r){var o=schemeBm(r),a=o?[o]:[];BM_EXTRA.forEach(function(n){if(a.indexOf(n)<0)a.push(n)});return a}
+function parOf(r){return S.par&&r?S.par[r.id]||null:null}
+function pf(r,key,unit){var p=parOf(r);return p&&p[key]!=null?(unit?p[key].toFixed(2)+"%":p[key].toFixed(2)):"–"}
+var PARNOTE="Last 6 months, daily NAV returns, annualised (252 days). Sharpe and Sortino use Rf = repo rate + 0.50% (as of the NAV date).";
+async function loadParams(){
+  try{var r=await fetch(BASE+"/data/parameters.json",{cache:"default"});if(!r.ok)return;var j=await r.json();S.par=j.funds||{};S.parMeta=j;
+    if(S.tab==="screen")renderScreen();if(S.tab==="short")renderShort()}catch(e){}
+}
 var BMK_COL=["#C2410C","#0E7490","#7C3AED","#B7791F"];
 var benchData=null;
 async function loadBench(){
@@ -1188,6 +1195,7 @@ var COLS=[
  ["since","Since start",function(r){return r.since}],
  ["vol","Volatility",function(r){return (S.risk[r.id]||{}).vol}],["dd","Max drawdown",function(r){return (S.risk[r.id]||{}).dd}],
  ["best","Best day",function(r){return (S.risk[r.id]||{}).best}],["worst","Worst day",function(r){return (S.risk[r.id]||{}).worst}],
+ ["psd","Std dev 6M",function(r){var p=parOf(r);return p?p.sd:null}],["pdd","Downside dev 6M",function(r){var p=parOf(r);return p?p.dd:null}],["pso","Sortino 6M",function(r){var p=parOf(r);return p?p.sortino:null}],["psh","Sharpe 6M",function(r){var p=parOf(r);return p?p.sharpe:null}],
  ["q3","3M quartile",null],
  ["cons","Consistency",function(r){var c=consOf(r);return c&&c.key!=null?c.key:null}]
 ];
@@ -1241,6 +1249,7 @@ function renderScreen(){
      +[r.ret[2],r.ret[3],r.ret[4],r.ret[5],r.since].map(function(v){return "<td class=\"mono "+cls(v)+"\">"+fmtPct(v)+"</td>"}).join("")
      +"<td class=\"mono\">"+(k.vol!=null?f2(k.vol)+"%":"–")+"</td><td class=\"mono neg\">"+(k.dd!=null?f2(k.dd)+"%":"–")+"</td>"
      +"<td class=\"mono pos\">"+fmtPct(k.best)+"</td><td class=\"mono neg\">"+fmtPct(k.worst)+"</td>"
+     +"<td class=\"mono\">"+pf(r,"sd",1)+"</td><td class=\"mono\">"+pf(r,"dd",1)+"</td><td class=\"mono\">"+pf(r,"sortino")+"</td><td class=\"mono\">"+pf(r,"sharpe")+"</td>"
      +"<td>"+(q?"<span class=\"qb\" data-q=\""+q+"\">Q"+q+"</span>":"–")+"</td>"
      +"<td>"+(function(){var c=consOf(r);return c&&c.mode?cBadge(c):"<span class=\"note\" title=\"Needs "+CMIN+" ranked months\">"+(c?c.n+"/"+CMIN:"–")+"</span>"})()+"</td></tr>";
   });
@@ -1669,7 +1678,8 @@ function renderShort(){
   var lines=[["Type",function(r){return esc(peerOf(r)||"–")}],["Latest quartile",function(r){var q=latestQ(r);return q?"Q"+q.q:"–"}],["Consistency",function(r){var c=consOf(r);return c&&c.score!=null?"C"+c.mode+" · "+c.score+"/100":"–"}],
     ["Track record",function(r){var a=ageInfo(r);return a?esc(a.lv)+" · "+a.days+" days":"–"}],
     ["1 month",function(r){return fmtPct(r.ret[2])}],["3 months",function(r){return fmtPct(r.ret[3])}],["6 months",function(r){return fmtPct(r.ret[4])}],["12 months",function(r){return fmtPct(r.ret[5])}],["Since first NAV",function(r){return fmtPct(r.since)}],
-    ["Volatility",function(r){var k=S.risk[r.id]||{};return k.vol!=null?k.vol.toFixed(2)+"%":"–"}],["Max drawdown",function(r){var k=S.risk[r.id]||{};return k.dd!=null?k.dd.toFixed(2)+"%":"–"}]];
+    ["Volatility",function(r){var k=S.risk[r.id]||{};return k.vol!=null?k.vol.toFixed(2)+"%":"–"}],["Max drawdown",function(r){var k=S.risk[r.id]||{};return k.dd!=null?k.dd.toFixed(2)+"%":"–"}],
+    ["Std deviation, 6M",function(r){return pf(r,"sd",1)}],["Downside deviation, 6M",function(r){return pf(r,"dd",1)}],["Sortino ratio, 6M",function(r){return pf(r,"sortino")}],["Sharpe ratio, 6M",function(r){return pf(r,"sharpe")}]];
   var t="<div class=\"scroll\"><table><thead><tr><th></th>"+rows.map(function(r){return "<th class=\"nmrow"+medalCls(r)+"\" style=\"text-align:left;white-space:normal;min-width:150px\">"+esc(shortName(r.name))+"<br><button type=\"button\" class=\"btn\" style=\"min-height:30px;padding:0 10px;margin-top:4px\" data-rm=\""+esc(r.id)+"\">Remove</button> <button type=\"button\" class=\"btn\" style=\"min-height:30px;padding:0 10px;margin-top:4px\" data-open=\""+esc(r.id)+"\">Open</button></th>"}).join("")+"</tr></thead><tbody>"+
     lines.map(function(l){return "<tr><td>"+l[0]+"</td>"+rows.map(function(r){return "<td style=\"text-align:left\">"+l[1](r)+"</td>"}).join("")+"</tr>"}).join("")+
     "<tr><td>Moves with Nifty 500</td>"+rows.map(function(r){return "<td style=\"text-align:left\" data-cor=\""+esc(r.id)+"\">…</td>"}).join("")+"</tr></tbody></table></div>";
@@ -1894,6 +1904,7 @@ async function openDetail(id){
   h+="<div class=\"cell\"><small>Since first NAV</small><span class=\"val "+cls(r.since)+"\">"+fmtPct(r.since)+"</span></div></div>";
   if(r.ret.some(function(x){return x==null}))h+="<div class=\"note\">Insufficient data for the blank periods, since "+esc(shortName(r.name))+" has started on "+esc(r.first||"a recent date")+".</div>";
   if(rk.vol!=null||rk.dd!=null)h+="<div class=\"grid\"><div class=\"cell\"><small>Volatility (annualised)</small><span class=\"val\">"+(rk.vol!=null?rk.vol.toFixed(2)+"%":"–")+"</span></div><div class=\"cell\"><small>Max drawdown</small><span class=\"val neg\">"+(rk.dd!=null?rk.dd.toFixed(2)+"%":"–")+"</span></div><div class=\"cell\"><small>Best day</small><span class=\"val pos\">"+fmtPct(rk.best)+"</span></div><div class=\"cell\"><small>Worst day</small><span class=\"val neg\">"+fmtPct(rk.worst)+"</span></div></div>";
+  if(parOf(r))h+="<div class=\"grid\"><div class=\"cell\"><small>Std deviation, 6M</small><span class=\"val\">"+pf(r,"sd",1)+"</span></div><div class=\"cell\"><small>Downside deviation, 6M</small><span class=\"val\">"+pf(r,"dd",1)+"</span></div><div class=\"cell\"><small>Sortino ratio, 6M</small><span class=\"val\">"+pf(r,"sortino")+"</span></div><div class=\"cell\"><small>Sharpe ratio, 6M</small><span class=\"val\">"+pf(r,"sharpe")+"</span></div></div><p class=\"note\">"+PARNOTE+"</p>";
   var rid=r.id,mh="";
   if(S.monthly&&rid&&S.monthly.q[rid]){Object.keys(S.monthly.q[rid]).sort().forEach(function(k){if(k<=lastCompleteKey())mh+="<span class=\"cell\" style=\"display:inline-block;margin:0 6px 6px 0\"><small>"+esc(monLabel(k))+"</small><span class=\"qb\" data-q=\""+S.monthly.q[rid][k]+"\">Q"+S.monthly.q[rid][k]+"</span></span>"})}
   var cc=cons(rid);
@@ -1980,6 +1991,7 @@ async function load(force){
     renderAll();setStatus("");
     try{localStorage.setItem("sifdesk2",JSON.stringify({rows:S.rows,at:S.loadedAt}))}catch(e){}
     try{S.risk=parseRisk(await getVals(RET_ID,"Risk Metrics!A1:T300"));if(S.tab==="screen")renderScreen()}catch(e){}
+    loadParams();
     try{
       try{var sbr=await getVals(RET_ID,"'Scheme Benchmarks'!A1:H200");S.sbm={};for(var si=1;si<sbr.length;si++){var sr=sbr[si];if(sr&&sr[0])S.sbm[skey(sr[0])]=String(sr[4]||"").trim()}}catch(e){S.sbm=null}
       try{var hv=await getVals(RET_ID,"'SIF Houses'!A1:F200");var hm={};for(var hi=1;hi<hv.length;hi++){var hr=hv[hi];if(hr&&hr[0]&&hr[1]&&/^confirmed/i.test(hr[3]||""))hm[String(hr[0]).trim()]=[String(hr[1]).trim(),String(hr[2]||hr[1]).trim()]}if(Object.keys(hm).length)S.houses=hm}catch(e){}
@@ -2008,7 +2020,7 @@ function bind(){
   $("fQ").oninput=function(){S.fQ=this.value.trim().toLowerCase();renderScreen()};
   $("tbl").onclick=function(ev){
     var th=ev.target.closest("th");
-    if(th&&th.dataset.k){var k=th.dataset.k;S.sort=S.sort.k===k?{k:k,d:-S.sort.d}:{k:k,d:k==="name"?1:(k==="dd"||k==="worst"||k==="vol")?1:-1};renderScreen();return}
+    if(th&&th.dataset.k){var k=th.dataset.k;S.sort=S.sort.k===k?{k:k,d:-S.sort.d}:{k:k,d:k==="name"?1:(k==="dd"||k==="worst"||k==="vol"||k==="psd"||k==="pdd")?1:-1};renderScreen();return}
     var tr=ev.target.closest("tr[data-id]");if(tr)openDetail(tr.dataset.id);
   };
   $("monthly").onclick=function(ev){var th=ev.target.closest("th[data-mk]");if(th){var k=th.dataset.mk,m=S.mSort||(S.mSort={k:null,d:-1});if(m.k===k)m.d=-m.d;else{m.k=k;m.d=k==="name"?1:-1}renderMonthly();return}var tr=ev.target.closest("tr[data-id]");if(tr)openDetail(tr.dataset.id)};
