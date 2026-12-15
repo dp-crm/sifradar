@@ -604,6 +604,15 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
 .bcard .nmrow b{flex-basis:100%}
 .bcard .row .rk{min-width:18px}
 .tli .tg .pt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#fom{display:none!important}
+.bcard .row .rk{display:none}
+.bcols>div{border-radius:10px;padding:8px 10px 6px}
+.bcols>div:first-child{background:rgba(26,127,75,.08);border:1px solid rgba(26,127,75,.28)}
+.bcols>div:last-child{background:rgba(179,56,44,.07);border:1px solid rgba(179,56,44,.26)}
+.bcols .row{background:transparent}
+.bh.up{color:#14683d}.bh.dn{color:#a2302a}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bcols>div:first-child{background:rgba(63,183,120,.12)}:root:not([data-theme="light"]) .bcols>div:last-child{background:rgba(230,100,90,.12)}:root:not([data-theme="light"]) .bh.up{color:#6fd9a0}:root:not([data-theme="light"]) .bh.dn{color:#f08a80}}
+.bcard .row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;text-align:left}
 </style>
 </head><body>
 
