@@ -599,6 +599,12 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
 :root[data-theme="dark"] .bix .val.pos{color:#6fd9a0}:root[data-theme="dark"] .bix .val.neg{color:#f08a80}
 .bn{font:500 11.5px var(--sans,inherit);color:var(--muted)}
 .bcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.ball{border:1px solid var(--line2,#d8e2e0);border-radius:10px;padding:8px 10px 6px}
+.ball .bh{color:var(--muted)}
+.bcols2{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
+@media (max-width:700px){.bcols2{grid-template-columns:1fr}}
+.bxt{display:block;width:100%;margin-top:10px;padding:8px 12px;border:1px solid var(--line2,#c9d6d3);border-radius:999px;background:transparent;color:var(--accent,#0f5c52);font:600 13px var(--sans,inherit);cursor:pointer}
+.bxt:hover{background:var(--soft,#e7f0ee)}.bxt:focus-visible{outline:2px solid var(--accent,#0f5c52);outline-offset:2px}
 .bcols>div{min-width:0}
 .bh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
 .bh.up{color:var(--pos,#1a7f4b)}.bh.dn{color:var(--neg,#b3382c)}
@@ -618,11 +624,11 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
 .bh.up{color:#14683d}.bh.dn{color:#a2302a}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bcols>div:first-child{background:rgba(63,183,120,.12)}:root:not([data-theme="light"]) .bcols>div:last-child{background:rgba(230,100,90,.12)}:root:not([data-theme="light"]) .bh.up{color:#6fd9a0}:root:not([data-theme="light"]) .bh.dn{color:#f08a80}}
 .bcard .row{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:10px;text-align:left}
-.bcols .row{border:1.5px solid var(--bk,#2f6fb5);border-radius:10px;padding:7px 10px;margin:0 0 6px;background:var(--surface,#fff)}
-.bcols .row:nth-child(even){--bk:#2f6fb5}
-.bcols .row:nth-child(odd){--bk:#8a5cc2}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bcols .row{background:rgba(255,255,255,.04)}:root:not([data-theme="light"]) .bcols .row:nth-child(even){--bk:#6ea4e8}:root:not([data-theme="light"]) .bcols .row:nth-child(odd){--bk:#b28ae6}}
-:root[data-theme="dark"] .bcols .row{background:rgba(255,255,255,.04)}:root[data-theme="dark"] .bcols .row:nth-child(even){--bk:#6ea4e8}:root[data-theme="dark"] .bcols .row:nth-child(odd){--bk:#b28ae6}
+.bcols .row,.bcols2 .row{border:1.5px solid var(--bk,#2f6fb5);border-radius:10px;padding:7px 10px;margin:0 0 6px;background:var(--surface,#fff)}
+.bcols .row:nth-child(even),.bcols2 .row:nth-child(odd){--bk:#2f6fb5}
+.bcols .row:nth-child(odd),.bcols2 .row:nth-child(even){--bk:#8a5cc2}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bcols .row,:root:not([data-theme="light"]) .bcols2 .row{background:rgba(255,255,255,.04)}:root:not([data-theme="light"]) .bcols .row:nth-child(even){--bk:#6ea4e8}:root:not([data-theme="light"]) .bcols .row:nth-child(odd){--bk:#b28ae6}}
+:root[data-theme="dark"] .bcols .row,:root[data-theme="dark"] .bcols2 .row{background:rgba(255,255,255,.04)}:root[data-theme="dark"] .bcols .row:nth-child(even),:root[data-theme="dark"] .bcols2 .row:nth-child(odd){--bk:#6ea4e8}:root[data-theme="dark"] .bcols .row:nth-child(odd),:root[data-theme="dark"] .bcols2 .row:nth-child(even){--bk:#b28ae6}
 </style>
 </head><body>
 
@@ -897,8 +903,11 @@ function renderBoards(){
     var list=rows.filter(function(r){return r.cat===c[0]&&r.ret[pi]!=null}).sort(function(a,b){return b.ret[pi]-a.ret[pi]});
     if(!list.length)return;any=true;
     var top=list.slice(0,3),rest=list.slice(3),bot=rest.slice(-3).reverse();   // the bottom list never repeats a fund shown in the top list
+    var more=list.length>6,open=more&&S.bx&&S.bx[c[0]];
+    var tg=more?"<button type=\"button\" class=\"bxt\" data-bx=\""+esc(c[0])+"\" aria-expanded=\""+(open?"true":"false")+"\">"+(open?"Show top 3 and bottom 3":"Show all "+list.length+" funds")+"</button>":"";
+    if(open){h+="<div class=\"card bcard\"><h3>"+esc(c[0])+"<span class=\"bn\">"+list.length+" funds</span></h3>"+(BIX[c[0]]?"<div class=\"bix\" data-cat=\""+esc(c[0])+"\" hidden></div>":"")+"<div class=\"ball\"><div class=\"bh\">All "+list.length+" funds, best to worst</div><div class=\"bcols2\">"+list.map(function(r,i){return boardRow(r,i+1,pi)}).join("")+"</div></div>"+tg+"</div>";return}
     h+="<div class=\"card bcard\"><h3>"+esc(c[0])+"<span class=\"bn\">"+list.length+(list.length===1?" fund":" funds")+"</span></h3>"+(BIX[c[0]]?"<div class=\"bix\" data-cat=\""+esc(c[0])+"\" hidden></div>":"")+"<div class=\"bcols\"><div><div class=\"bh up\">Top "+top.length+"</div>"+top.map(function(r,i){return boardRow(r,i+1,pi)}).join("")+"</div>"
-      +"<div><div class=\"bh dn\">Bottom "+(bot.length||"")+"</div>"+(bot.length?bot.map(function(r,i){return boardRow(r,list.length-bot.length+ (bot.length-i),pi)}).join(""):"<div class=\"empty\">"+(list.length<=3?"All funds are already shown in the top list.":"No more funds.")+"</div>")+"</div></div></div>";
+      +"<div><div class=\"bh dn\">Bottom "+(bot.length||"")+"</div>"+(bot.length?bot.map(function(r,i){return boardRow(r,list.length-bot.length+ (bot.length-i),pi)}).join(""):"<div class=\"empty\">"+(list.length<=3?"All funds are already shown in the top list.":"No more funds.")+"</div>")+"</div></div>"+tg+"</div>";
   });
   host.innerHTML=any?"<div class=\"bgrid\">"+h+"</div>":"<div class=\"empty\">"+(S.rows.length?"No scheme has a "+esc(PERIODS[pi][0])+" return yet.":"No data loaded yet.")+"</div>";
   fillBix();
@@ -1960,7 +1969,7 @@ function bind(){
     var tr=ev.target.closest("tr[data-id]");if(tr)openDetail(tr.dataset.id);
   };
   $("monthly").onclick=function(ev){var th=ev.target.closest("th[data-mk]");if(th){var k=th.dataset.mk,m=S.mSort||(S.mSort={k:null,d:-1});if(m.k===k)m.d=-m.d;else{m.k=k;m.d=k==="name"?1:-1}renderMonthly();return}var tr=ev.target.closest("tr[data-id]");if(tr)openDetail(tr.dataset.id)};
-  $("boards").onclick=function(ev){var b=ev.target.closest(".row");if(b&&b.dataset.id)openDetail(b.dataset.id)};
+  $("boards").onclick=function(ev){var t=ev.target.closest("[data-bx]");if(t){S.bx=S.bx||{};var k=t.dataset.bx;S.bx[k]=!S.bx[k];renderBoards();return}var b=ev.target.closest(".row");if(b&&b.dataset.id)openDetail(b.dataset.id)};
   $("bells").onclick=function(ev){var c=ev.target.closest("circle");if(c){var r=S.rows.find(function(x){return x.id===c.dataset.id});if(r)$("bellTip").textContent=shortName(r.name)+" · "+PERIODS[S.qp][0]+" "+fmtPct(r.ret[S.qp])}};
   $("topland").onclick=function(ev){var b=ev.target.closest(".tli[data-id]");if(b)openDetail(b.dataset.id)};
   $("fom").onclick=function(ev){var b=ev.target.closest(".fom[data-id]");if(b)openDetail(b.dataset.id)};
