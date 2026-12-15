@@ -167,6 +167,14 @@ header.hdr{min-height:68px;display:flex;flex-wrap:wrap;align-items:center;gap:12
 .btn:hover{background:var(--accent-s)}
 .cmpb{display:block;margin-top:5px;min-height:26px;padding:0 10px;border:1px solid var(--accent);background:var(--surface);color:var(--accent);border-radius:999px;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap}
 .cmpb:hover{background:var(--accent-s)}.cmpb.on{background:var(--accent);color:#fff}
+.nmlnk{background:none;border:0;padding:0;font:inherit;font-weight:600;color:var(--accent);text-align:left;text-decoration:underline;text-underline-offset:2px;cursor:pointer;white-space:normal}
+.nmlnk:hover{text-decoration-thickness:2px}
+.cmpadd{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px}
+.cmppanel{flex-basis:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:8px}
+.cmppanel input{width:100%;min-height:40px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);box-sizing:border-box}
+.cmplist{max-height:260px;overflow:auto;margin-top:6px;display:flex;flex-direction:column;gap:2px}
+.cmpitem{display:flex;justify-content:space-between;gap:10px;align-items:center;text-align:left;border:0;background:none;color:inherit;padding:8px;border-radius:6px;cursor:pointer;min-height:40px}
+.cmpitem:hover{background:var(--accent-s)}
 #cmpToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom,0px));max-width:calc(100% - 32px);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-size:13px;z-index:60;box-shadow:0 4px 18px rgba(0,0,0,.25)}
 .btn.primary,.btn-p{background:var(--accent);color:#fff;border-color:var(--accent)}
 .btn.primary:hover,.btn-p:hover{background:var(--accent-d);color:#fff}
@@ -1678,22 +1686,31 @@ function briefText(rows){
   L.push("","Questions I want answered before investing:");ASK.forEach(function(x,i){L.push((i+1)+". "+x)});
   L.push("","Past data only. "+PFP);return L.join("\n");
 }
+function addBar(){var full=S.short.length>=CMPMAX;
+  return "<div class=\"cmpadd\"><button type=\"button\" class=\"btn btn-p\" id=\"cmpAddBtn\""+(full?" disabled":"")+" aria-expanded=\""+(S.addOpen&&!full?"true":"false")+"\">+ Add fund</button><span class=\"note\">"+S.short.length+" of "+CMPMAX+" added"+(full?". Remove one to add another.":"")+"</span>"
+   +"<div id=\"cmpPanel\" class=\"cmppanel\" "+(S.addOpen&&!full?"":"hidden")+"><input id=\"cmpQ\" type=\"search\" placeholder=\"Search scheme or fund house\" aria-label=\"Search schemes to add\" autocomplete=\"off\"><div id=\"cmpList\" class=\"cmplist\"></div></div></div>"}
+function addFill(){var l=$("cmpList");if(!l)return;var q=(S.addQ||"").trim().toLowerCase();
+  var list=peers().filter(function(r){return S.short.indexOf(r.id)<0&&(!q||(r.name+" "+r.sif+" "+r.cat).toLowerCase().indexOf(q)>=0)});
+  l.innerHTML=list.length?list.map(function(r){return "<button type=\"button\" class=\"cmpitem\" data-add=\""+esc(r.id)+"\"><b>"+esc(shortName(r.name))+"</b><span class=\"note\">"+esc(r.cat)+"</span></button>"}).join(""):"<div class=\"note\" style=\"padding:8px\">No schemes found.</div>"}
+function addInit(){var q=$("cmpQ");if(!q)return;q.value=S.addQ||"";addFill();if(S.addOpen&&S.short.length<CMPMAX&&S.addFocus){q.focus();S.addFocus=false}}
 function renderShort(){
   var b=$("shortBox");if(!b)return;
   var rows=S.short.map(function(id){return S.rows.find(function(x){return x.id===id})}).filter(Boolean);
-  if(!rows.length){b.innerHTML="<div class=\"empty\">Nothing to compare yet. Tap Add to compare on a fund in the Screener or Ranking, or open any fund and add it there. You can compare up to 5 funds.</div>";return}
+  var bar=addBar();
+  if(!rows.length){b.innerHTML=bar+"<div class=\"empty\">Nothing to compare yet. Tap Add to compare on a fund in the Screener or Ranking, or open any fund and add it there. You can compare up to 5 funds.</div>";addInit();return}
   var lines=[["Category",function(r){return esc(r.cat||"–")}],["Fund house",function(r){var h=houseOf(r);return esc(h?h.short:"–")}],["Type",function(r){return esc(peerOf(r)||"–")}],["Latest quartile",function(r){var q=latestQ(r);return q?"Q"+q.q:"–"}],["Consistency",function(r){var c=consOf(r);return c&&c.score!=null?"C"+c.mode+" · "+c.score+"/100":"–"}],
     ["Track record",function(r){var a=ageInfo(r);return a?esc(a.lv)+" · "+a.days+" days":"–"}],
     ["1 month",function(r){return fmtPct(r.ret[2])}],["3 months",function(r){return fmtPct(r.ret[3])}],["6 months",function(r){return fmtPct(r.ret[4])}],["12 months",function(r){return fmtPct(r.ret[5])}],["Since first NAV",function(r){return fmtPct(r.since)}],
     ["Volatility",function(r){var k=S.risk[r.id]||{};return k.vol!=null?k.vol.toFixed(2)+"%":"–"}],["Max drawdown",function(r){var k=S.risk[r.id]||{};return k.dd!=null?k.dd.toFixed(2)+"%":"–"}],["Best day",function(r){return fmtPct((S.risk[r.id]||{}).best)}],["Worst day",function(r){return fmtPct((S.risk[r.id]||{}).worst)}],
     ["Std deviation, 6M",function(r){return pf(r,"sd",1)}],["Downside deviation, 6M",function(r){return pf(r,"dd",1)}],["Sortino ratio, 6M",function(r){return pf(r,"sortino")}],["Sharpe ratio, 6M",function(r){return pf(r,"sharpe")}]];
-  var t="<div class=\"scroll\"><table><thead><tr><th></th>"+rows.map(function(r){return "<th class=\"nmrow"+medalCls(r)+"\" style=\"text-align:left;white-space:normal;min-width:150px\">"+esc(shortName(r.name))+"<br><button type=\"button\" class=\"btn\" style=\"min-height:30px;padding:0 10px;margin-top:4px\" data-rm=\""+esc(r.id)+"\">Remove</button> <button type=\"button\" class=\"btn\" style=\"min-height:30px;padding:0 10px;margin-top:4px\" data-open=\""+esc(r.id)+"\">Open</button></th>"}).join("")+"</tr></thead><tbody>"+
+  var t=bar+"<div class=\"scroll\"><table><thead><tr><th></th>"+rows.map(function(r){return "<th class=\"nmrow"+medalCls(r)+"\" style=\"text-align:left;white-space:normal;min-width:150px\">"+"<button type=\"button\" class=\"nmlnk\" data-open=\""+esc(r.id)+"\" title=\"Open fund details\">"+esc(shortName(r.name))+"</button><br><button type=\"button\" class=\"btn\" style=\"min-height:30px;padding:0 10px;margin-top:4px\" data-rm=\""+esc(r.id)+"\">Remove</button></th>"}).join("")+"</tr></thead><tbody>"+
     lines.map(function(l){return "<tr><td>"+l[0]+"</td>"+rows.map(function(r){return "<td style=\"text-align:left\">"+l[1](r)+"</td>"}).join("")+"</tr>"}).join("")+
     "<tr><td>Moves with Nifty 500</td>"+rows.map(function(r){return "<td style=\"text-align:left\" data-cor=\""+esc(r.id)+"\">…</td>"}).join("")+"</tr></tbody></table></div>";
   var txt=briefText(rows);
   b.innerHTML=t+"<h3 class=\"nwd\">Questions to ask before you invest</h3><ol class=\"rdl\" style=\"list-style:decimal;padding-left:20px\">"+ASK.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ol>"+
     "<div class=\"cta\"><a class=\"btn btn-p\" target=\"_blank\" rel=\"noopener noreferrer\" href=\""+esc(waLink(txt))+"\">Send this brief on WhatsApp</a><button type=\"button\" class=\"btn\" id=\"copyBrief\">Copy the brief</button></div>"+
     "<details class=\"how\"><summary>See the brief text</summary><textarea id=\"briefTxt\" readonly rows=\"12\" style=\"width:100%;margin-top:6px\">"+esc(txt)+"</textarea></details><p class=\"note\">"+esc(PFP)+" Past data only. This comparison is a summary of published figures, not a recommendation.</p>";
+  addInit();
   rows.forEach(function(r){evidenceFor(r).then(function(ev){var c=ev.cor[0],el=document.querySelector("[data-cor=\""+r.id+"\"]");if(el)el.textContent=c&&c.c!=null?c.c.toFixed(2)+" ("+corrWord(c.c)+")":"needs more data"}).catch(function(){})});
 }
 var bound1=false;
@@ -1703,7 +1720,10 @@ function bindX(){
   saveShort();
   document.addEventListener("keydown",function(ev){if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("radar")){ev.preventDefault();setTab("news")}});
   $("v-news").addEventListener("change",function(ev){var t=ev.target;if(t.id==="nfY"){S.nf={y:t.value,m:null};renderNews()}else if(t.id==="nfM"){S.nf.m=t.value;renderNews()}});
+  $("v-short").addEventListener("input",function(ev){if(ev.target.id==="cmpQ"){S.addQ=ev.target.value;addFill()}});
   $("v-short").addEventListener("click",function(ev){
+    if(ev.target.closest("#cmpAddBtn")){S.addOpen=!S.addOpen;S.addFocus=true;renderShort();return}
+    var ad=ev.target.closest("[data-add]");if(ad){cmpToggle(ad.dataset.add);S.addFocus=true;if(S.short.length>=CMPMAX)S.addOpen=false;renderShort();return}
     var rm=ev.target.closest("[data-rm]");if(rm){S.short=S.short.filter(function(x){return x!==rm.dataset.rm});saveShort();renderShort();return}
     var op=ev.target.closest("[data-open]");if(op){openDetail(op.dataset.open);return}
     if(ev.target.id==="copyBrief"){var t=$("briefTxt").value,done=function(){ev.target.textContent="Copied"};
