@@ -662,7 +662,7 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
       <div class="lq lq-fom"><div id="topland"></div></div>
       <div class="lq lq-news"><div id="newsHome"></div></div>
     </section>
-    <div class="bhead"><h2 class="t">Top 5 and bottom 5 by category</h2><div class="seg" role="group" aria-label="Return period" id="bPeriods"></div></div>
+    <div class="bhead"><h2 class="t">Top 3 and bottom 3 by category</h2><div class="seg" role="group" aria-label="Return period" id="bPeriods"></div></div>
     <p class="note bnote" id="bNote"></p>
     <div id="boards"></div>
     <div id="fom"></div>
@@ -867,9 +867,9 @@ function renderBoards(){
   CATS.forEach(function(c){
     var list=rows.filter(function(r){return r.cat===c[0]&&r.ret[pi]!=null}).sort(function(a,b){return b.ret[pi]-a.ret[pi]});
     if(!list.length)return;any=true;
-    var top=list.slice(0,5),rest=list.slice(5),bot=rest.slice(-5).reverse();   // the bottom list never repeats a fund shown in the top list
+    var top=list.slice(0,3),rest=list.slice(3),bot=rest.slice(-3).reverse();   // the bottom list never repeats a fund shown in the top list
     h+="<div class=\"card bcard\"><h3>"+esc(c[0])+"<span class=\"bn\">"+list.length+(list.length===1?" fund":" funds")+"</span></h3><div class=\"bcols\"><div><div class=\"bh up\">Top "+top.length+"</div>"+top.map(function(r,i){return boardRow(r,i+1,pi)}).join("")+"</div>"
-      +"<div><div class=\"bh dn\">Bottom "+(bot.length||"")+"</div>"+(bot.length?bot.map(function(r,i){return boardRow(r,list.length-bot.length+ (bot.length-i),pi)}).join(""):"<div class=\"empty\">"+(list.length<=5?"All funds are already shown in the top list.":"No more funds.")+"</div>")+"</div></div></div>";
+      +"<div><div class=\"bh dn\">Bottom "+(bot.length||"")+"</div>"+(bot.length?bot.map(function(r,i){return boardRow(r,list.length-bot.length+ (bot.length-i),pi)}).join(""):"<div class=\"empty\">"+(list.length<=3?"All funds are already shown in the top list.":"No more funds.")+"</div>")+"</div></div></div>";
   });
   host.innerHTML=any?"<div class=\"bgrid\">"+h+"</div>":"<div class=\"empty\">"+(S.rows.length?"No scheme has a "+esc(PERIODS[pi][0])+" return yet.":"No data loaded yet.")+"</div>";
   var nt=$("bNote");if(nt)nt.textContent=S.rows.length?S.plan+" Growth plans, ranked inside each category on the "+PERIODS[pi][0].toLowerCase()+" return"+(nd?" up to the NAV of "+nd:"")+". Funds with less history than this period are left out. Past returns do not indicate future returns.":"";
