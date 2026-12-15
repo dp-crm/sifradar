@@ -443,12 +443,42 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
 .hdr-meta b{font-weight:600;color:var(--ink);margin-left:4px;font-variant-numeric:tabular-nums}
 .hdr-meta+.hdr-r{margin-left:0}
 @media (max-width:1099px){.hdr-meta{order:9;flex-direction:row;flex-wrap:wrap;gap:2px 12px;width:100%;margin-left:0;text-align:left;padding:2px 0 6px}}
+
+/* ===== landing v3: left = headline + fund of the month, right = industry + tall news ===== */
+@media (min-width:1100px){
+  .land{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(0,1fr);height:clamp(540px,calc(100vh - 140px),900px);min-height:0}
+  .lq-head,.lq-ind{height:auto}
+  .lq-head{grid-column:1;grid-row:1}.lq-fom{grid-column:1;grid-row:2}
+  .lq-ind{grid-column:2;grid-row:1}.lq-news{grid-column:2;grid-row:2}
+  .lq-fom,.lq-news{display:block;min-height:0}
+  .lq-fom .tll{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px}
+}
+.lq-fom .radar,.lq-news .radar{height:100%}
+.tli{grid-template-columns:1fr auto;grid-template-rows:auto auto auto auto}
+.tln{grid-column:1/3;grid-row:2;-webkit-line-clamp:3;min-height:0;font-size:13px}
+.tlr{grid-column:1;grid-row:3;font-size:18px}
+.tls{grid-column:2;grid-row:3;align-self:center;text-align:right;white-space:nowrap;font-size:10.5px}
+.tli .tg{grid-row:4}
+.lq-fom .tll{flex:1;min-height:0;align-content:stretch}
+.lq-fom .radh{flex-direction:column;align-items:flex-start;gap:0}
+.lq-fom .radh .radmore{position:absolute;right:20px;top:14px;margin:0}
+.lq-fom .radar{position:relative}
+/* tall vertical news */
+.lq-news .radar{flex-direction:column;align-items:stretch;gap:0;padding:14px 18px 8px}
+.lq-news .radh{flex-direction:row;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:8px;min-width:0}
+.lq-news .nwsw{flex:1;min-height:150px;height:auto;margin-top:4px;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
+.lq-news .nwst{display:block;width:auto;animation:nwsup 70s linear infinite}
+.lq-news .nwi{width:100%;height:auto;border:0;border-bottom:1px solid var(--soft);padding:9px 2px;justify-content:flex-start}
+.lq-news .nwi .rdrh{-webkit-line-clamp:unset;display:block;overflow:visible;font-size:14px;line-height:1.35}
+.lq-news .nwi .rdrd{white-space:normal;font-size:11.5px}
+@media (min-width:1100px) and (max-height:760px){.lq-news .nwsw,.lq-news .nwi{height:auto}.lq-news .radar{padding:10px 16px 6px}}
+@media (max-width:1099px){.lq-news .nwsw{height:260px;flex:none}.lq-fom .radh .radmore{position:static}}
 </style>
 </head><body>
 
 <div class="wrap">
   <header class="hdr">
-    <a class="hdr-logo" href="#" id="logo"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--accent)"><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="6.5"/><path d="M15 15 L24 8"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/></svg>SIF Desk</a>
+    <a class="hdr-logo" href="#" id="logo"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--accent)"><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="6.5"/><path d="M15 15 L24 8"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/></svg>SIF Radar</a>
     <form role="search" class="hdr-search" onsubmit="return false">
       <label for="topq" class="sr">Search schemes</label>
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" class="sico"><circle cx="8" cy="8" r="5.5"/><path d="M12.5 12.5L16 16"/></svg>
@@ -487,10 +517,9 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
       <div class="lq lq-fom"><div id="topland"></div></div>
       <div class="lq lq-news"><div id="newsHome"></div></div>
     </section>
-    <div class="sechead"><h2 class="t">Ranking</h2><button type="button" class="btn btn-g" data-go="quart">Full monthly ranking →</button></div>
-    <div id="fom"></div>
     <div class="seg" role="group" aria-label="Ranking" style="margin-top:12px"><button type="button" id="mTop" aria-pressed="true">Top 5</button><button type="button" id="mBot" aria-pressed="false">Bottom 5</button></div>
     <div id="boards"></div>
+    <div id="fom"></div>
   </section>
 
   <section class="view" id="v-quart" hidden>
@@ -1223,7 +1252,7 @@ function renderReadyResult(){
   if(a.cmf==="yes")why.push(["ok","You are comfortable with the way these strategies work."]);
   var v,t;
   if(block){v="Not eligible yet";t="bad"}else if(soft>=2){v="Probably not the right fit right now";t="bad"}else if(soft===1){v="Possible, with care";t="warn"}else{v="Worth a closer look";t="ok"}
-  var summary="SIF readiness check on SIF Desk: "+v+". Answers: amount "+a.amt+", may need money within a year "+a.liq+", horizon "+a.hor+", comfort with derivatives "+a.cmf+".";
+  var summary="SIF readiness check on SIF Radar: "+v+". Answers: amount "+a.amt+", may need money within a year "+a.liq+", horizon "+a.hor+", comfort with derivatives "+a.cmf+".";
   o.innerHTML="<div class=\"rdv "+t+"\"><small>Result</small><div class=\"big\">"+esc(v)+"</div></div><ul class=\"rdl\">"+why.map(function(w){return "<li class=\""+w[0]+"\">"+esc(w[1])+"</li>"}).join("")+"</ul>"+
    "<div class=\"cta\" style=\"margin-top:12px\">"+(block?"":"<button type=\"button\" class=\"btn btn-p\" data-go=\"find\">Find My SIF</button>")+"<a class=\"btn btn-g\" href=\""+esc(waLink("Hi, "+summary+" I would like to talk it through."))+"\" target=\"_blank\" rel=\"noopener noreferrer\">Talk to a PFP on WhatsApp</a></div><p class=\"note\">"+esc(PFP)+" This is a screening aid built on SEBI's published SIF rules. It is not a recommendation.</p>";
 }
@@ -1333,7 +1362,7 @@ function insufficientMsg(r){return "Insufficient data, since "+shortName(r.name)
 function saveShort(){try{localStorage.setItem("sifshort",JSON.stringify(S.short))}catch(e){}var b=$("shortBtn");if(b)b.textContent="Shortlist ("+S.short.length+")"}
 var ASK=["Redemption: how often can I sell, and is there a notice period (up to 15 working days is allowed)?","Exit load and any lock-in: what exactly applies to my amount and my holding period?","Derivatives and short positions: how much unhedged short exposure does this strategy allow?","Minimum: will a redemption take me below ₹10 lakh at my PAN level, and what happens then?","Cost: expense ratio of the Regular plan against the Direct plan.","Disclosure: portfolio and derivative positions are published every alternate month. Where do I see them?","Distributor: does my distributor hold the SIF-specific certification?"];
 function briefText(rows){
-  var L=["SIF shortlist from SIF Desk ("+new Date().toLocaleDateString("en-IN")+")",""];
+  var L=["SIF shortlist from SIF Radar ("+new Date().toLocaleDateString("en-IN")+")",""];
   rows.forEach(function(r,i){
     var rk=S.risk[r.id]||{},q=latestQ(r),c=consOf(r),a=ageInfo(r);
     L.push((i+1)+". "+shortName(r.name)+" | "+(peerOf(r)||"type n/a")+" | "+(q?"Q"+q.q:"no quartile")+(c&&c.score!=null?" | C"+c.mode:"")+" | track record: "+(a?a.lv+" ("+a.days+" days)":"n/a"));
