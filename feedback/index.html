@@ -599,6 +599,11 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
 :root[data-theme="dark"] .bix .val.pos{color:#6fd9a0}:root[data-theme="dark"] .bix .val.neg{color:#f08a80}
 .bn{font:500 11.5px var(--sans,inherit);color:var(--muted)}
 .bcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.sflt{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px 10px;margin-bottom:6px}
+.sflt label{display:flex;flex-direction:column;gap:3px;font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);min-width:0}
+.sflt select,.sflt input{width:100%;font:400 13.5px var(--sans,inherit);letter-spacing:0;text-transform:none;color:var(--ink)}
+.sfn{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 8px;font-size:13px;color:var(--muted)}
+.sfn button{border:1px solid var(--line2,#c9d6d3);background:transparent;color:var(--accent,#0f5c52);border-radius:999px;padding:4px 12px;font:600 12.5px var(--sans,inherit);cursor:pointer}
 .ball{border:1px solid var(--line2,#d8e2e0);border-radius:10px;padding:8px 10px 6px}
 .ball .bh{color:var(--muted)}
 .bcols2{display:grid;grid-template-columns:1fr 1fr;column-gap:12px}
@@ -710,11 +715,19 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
   <section class="view" id="v-short" hidden><h2 class="t">My shortlist</h2><p class="lead">Compare up to 3 funds side by side and take the questions to your Personal Finance Professional.</p><div id="shortBox"></div></section>
   <section class="view" id="v-screen" hidden>
     <img class="dd dr s" src="/img/magnify-card.webp" width="180" height="153" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">Screener</h2>
-    <p class="lead">Tap a column heading to sort. Tap again to reverse. Blank values always go to the bottom.</p>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <select id="fCat" aria-label="Category"><option value="">All categories</option></select>
-      <input type="search" id="fQ" placeholder="Search scheme or house" aria-label="Search">
+    <p class="lead">Narrow the list with any mix of filters: category, style of managing the fund, fund house, quartile, consistency, track record, return and drawdown. Tap a column heading to sort. Tap again to reverse. Blank values always go to the bottom.</p>
+    <div class="sflt" id="sflt">
+      <label>Category<select id="fCat" aria-label="Category"><option value="">All categories</option></select></label>
+      <label>Style<select id="fStyle" data-f="style" aria-label="Style of managing the fund"><option value="">All styles</option></select></label>
+      <label>Fund house<select id="fHouse" data-f="house" aria-label="Fund house"><option value="">All fund houses</option></select></label>
+      <label>3M quartile<select data-f="q" aria-label="3 month quartile"><option value="">Any</option><option value="1">Q1 (top quarter)</option><option value="2">Q2</option><option value="3">Q3</option><option value="4">Q4 (bottom quarter)</option></select></label>
+      <label>Consistency<select data-f="c" aria-label="Consistency"><option value="">Any</option><option value="gold">Gold badge</option><option value="silver">Silver badge</option><option value="1">C1</option><option value="2">C2</option><option value="3">C3</option><option value="4">C4</option><option value="none">Not rated yet</option></select></label>
+      <label>Track record<select data-f="age" aria-label="Track record"><option value="">Any</option><option value="new">Under 3 months</option><option value="mid">3 to 12 months</option><option value="old">1 year or more</option></select></label>
+      <label>3M return<select data-f="r3" aria-label="3 month return"><option value="">Any</option><option value="0">Positive</option><option value="3">Above 3%</option><option value="5">Above 5%</option></select></label>
+      <label>Max drawdown<select data-f="dd" aria-label="Maximum drawdown"><option value="">Any</option><option value="2">Within 2%</option><option value="5">Within 5%</option><option value="10">Within 10%</option></select></label>
+      <label class="sq">Search<input type="search" id="fQ" placeholder="Scheme or house" aria-label="Search"></label>
     </div>
+    <div class="sfn"><span id="sfCount" aria-live="polite"></span><button type="button" id="sfClear" hidden>Clear all filters</button></div>
     <div class="scroll"><table id="tbl"></table></div>
   </section>
   </main>
@@ -755,7 +768,7 @@ var PERIODS=[["1 Day",7],["1 Week",8],["1 Month",9],["3 Month",10],["6 Month",11
 var QP=[1,2,3,4,5]; // period indexes offered for quartiles
 var CATS=[["Ex-Top 100",/ex-top 100/i],["Equity Long-Short",/equity long-short/i],["Hybrid",/hybrid long-short/i],["Multi Asset",/asset allocator/i],["Sector Rotation",/sector rotation/i]];
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-var S={rows:[],risk:{},tab:"boards",short:[],rd:{},mode:"top",plan:"Regular",qp:2,loadedAt:null,mcp:null,monthly:null,monthlyBusy:false,tags:{},regByKey:{},sort:{k:"r3",d:-1},fCat:"",fQ:""};
+var S={rows:[],risk:{},tab:"boards",short:[],rd:{},mode:"top",plan:"Regular",qp:2,loadedAt:null,mcp:null,monthly:null,monthlyBusy:false,tags:{},regByKey:{},sort:{k:"r3",d:-1},fCat:"",fQ:"",f:{}};
 var $=function(i){return document.getElementById(i)};
 
 function num(v){if(v===""||v==null)return null;var n=parseFloat(String(v).replace(/[,%]/g,""));return isNaN(n)?null:n}
@@ -1178,11 +1191,39 @@ var COLS=[
  ["q3","3M quartile",null],
  ["cons","Consistency",function(r){var c=consOf(r);return c&&c.key!=null?c.key:null}]
 ];
+function fillScreenOpts(rows){
+  var st={},ho={};
+  rows.forEach(function(r){st[peerOf(r)||"Unmapped"]=1;var h=houseOf(r);ho[h?h.short:"Other"]=1});
+  function fill(id,keys,all){var el=$(id);if(!el)return;var cur=(S.f||{})[el.dataset.f]||"";
+    var want=Object.keys(keys).sort(function(a,b){return a==="Unmapped"||a==="Other"?1:b==="Unmapped"||b==="Other"?-1:a.localeCompare(b)});
+    var sig=want.join("|");if(el.dataset.sig===sig)return;el.dataset.sig=sig;
+    el.innerHTML="<option value=\"\">"+all+"</option>"+want.map(function(k){return "<option value=\""+esc(k)+"\">"+esc(k)+"</option>"}).join("");el.value=cur}
+  fill("fStyle",st,"All styles");fill("fHouse",ho,"All fund houses");
+}
 function renderScreen(){
   var rows=peers();
   var sel=$("fCat");if(sel.options.length<2)CATS.forEach(function(c){var o=document.createElement("option");o.value=c[0];o.textContent=c[0];sel.appendChild(o)});
   var q3={};CATS.forEach(function(c){var q=quartiles(rows.filter(function(r){return r.cat===c[0]&&r.ret[3]!=null}).map(function(r){return {id:r.id,v:r.ret[3]}}));Object.keys(q.map).forEach(function(id){q3[id]=q.map[id].q})});
-  var list=rows.filter(function(r){return(!S.fCat||r.cat===S.fCat)&&(!S.fQ||(r.name+" "+r.sif).toLowerCase().indexOf(S.fQ)>=0)});
+  fillScreenOpts(rows);
+  var F=S.f||{},total=rows.length;
+  var list=rows.filter(function(r){
+    if(S.fCat&&r.cat!==S.fCat)return false;
+    if(S.fQ&&(r.name+" "+r.sif).toLowerCase().indexOf(S.fQ)<0)return false;
+    if(F.style&&(peerOf(r)||"Unmapped")!==F.style)return false;
+    if(F.house){var hs=houseOf(r);if((hs?hs.short:"Other")!==F.house)return false}
+    if(F.q&&String(q3[r.id])!==F.q)return false;
+    if(F.c){var c=consOf(r),m=c&&c.mode;
+      if(F.c==="gold"||F.c==="silver"){if(!c||c.medal!==F.c)return false}
+      else if(F.c==="none"){if(m)return false}
+      else if(!m||String(m)!==F.c)return false}
+    if(F.age){var a=ageInfo(r),d=a?a.days:null;if(d==null)return false;
+      if(F.age==="new"&&d>=91)return false;if(F.age==="mid"&&(d<91||d>=365))return false;if(F.age==="old"&&d<365)return false}
+    if(F.r3!=null&&F.r3!==""){var v=r.ret[3];if(v==null||!(v>+F.r3))return false}
+    if(F.dd){var dd=(S.risk[r.id]||{}).dd;if(dd==null||dd<-(+F.dd))return false}
+    return true});
+  var nf=(S.fCat?1:0)+(S.fQ?1:0)+Object.keys(F).filter(function(k){return F[k]!==""&&F[k]!=null}).length;
+  $("sfCount").textContent="Showing "+list.length+" of "+total+" funds"+(nf?" ("+nf+(nf===1?" filter":" filters")+" on)":"");
+  $("sfClear").hidden=!nf;
   var col=COLS.find(function(c){return c[0]===S.sort.k})||COLS[2];
   var get=function(r){return col[0]==="q3"?(q3[r.id]==null?null:q3[r.id]):col[2](r)};
   list.sort(function(a,b){
@@ -1959,6 +2000,8 @@ function bind(){
   $("tabs").onclick=function(ev){var b=ev.target.closest("button");if(b)setTab(b.dataset.t)};
   $("qPeriods").onclick=function(ev){var b=ev.target.closest("button");if(b){S.qp=+b.dataset.p;renderQuart()}};
   $("fCat").onchange=function(){S.fCat=this.value;renderScreen()};
+  $("sflt").addEventListener("change",function(ev){var e=ev.target;if(e.dataset&&e.dataset.f){S.f=S.f||{};S.f[e.dataset.f]=e.value;renderScreen()}});
+  $("sfClear").onclick=function(){S.f={};S.fCat="";S.fQ="";$("fQ").value="";$("topq").value="";$("fCat").value="";[].forEach.call(document.querySelectorAll("#sflt select[data-f]"),function(e){e.value=""});renderScreen()};
   $("topq").oninput=function(){S.fQ=this.value.trim().toLowerCase();$("fQ").value=this.value;if(S.fQ&&S.tab!=="screen")setTab("screen");else if(S.tab==="screen")renderScreen()};
   $("logo").onclick=function(ev){ev.preventDefault();setTab("boards")};
   document.addEventListener("click",function(ev){var g=ev.target.closest("[data-go]");if(g)setTab(g.dataset.go)});
