@@ -473,6 +473,65 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
 .lq-news .nwi .rdrd{white-space:normal;font-size:11.5px}
 @media (min-width:1100px) and (max-height:760px){.lq-news .nwsw,.lq-news .nwi{height:auto}.lq-news .radar{padding:10px 16px 6px}}
 @media (max-width:1099px){.lq-news .nwsw{height:260px;flex:none}.lq-fom .radh .radmore{position:static}}
+
+/* Gold / Silver consistency badge and fund capsule border */
+.cm{display:inline-block;font-size:10.5px;font-weight:700;line-height:1;padding:3px 7px;border-radius:999px;letter-spacing:.02em}
+.cm[data-m=gold]{background:#f6e3a1;color:#5c4400;border:1px solid #c9a227}
+.cm[data-m=silver]{background:#e7ebef;color:#3d4650;border:1px solid #9aa5b1}
+.nmrow.mg-gold,.tli.mg-gold,.pick.mg-gold,.fom.mg-gold{border:1.5px solid #c9a227;box-shadow:0 0 0 2px rgba(201,162,39,.18)}
+.nmrow.mg-silver,.tli.mg-silver,.pick.mg-silver,.fom.mg-silver{border:1.5px solid #9aa5b1;box-shadow:0 0 0 2px rgba(154,165,177,.2)}
+.nmrow.mg-gold,.nmrow.mg-silver{border-radius:10px;padding:3px 8px}
+
+.rat{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:8px}
+.rat .card{padding:14px 16px}.rat h3{margin:0 0 6px;font-size:15px}.rat p{margin:0;font-size:13.5px;line-height:1.5;color:var(--muted)}.rat p b{color:var(--ink)}
+.mtab th[data-mk] button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;padding:0;white-space:nowrap}
+.mtab th[data-mk][aria-sort=ascending] button::after{content:" ▲";font-size:9px}.mtab th[data-mk][aria-sort=descending] button::after{content:" ▼";font-size:9px}
+
+.indcells{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:6px 0 0}
+.indcells .cell{padding:5px 9px;min-width:0}
+.indcells .cell small{display:block;font-size:10.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.indcells .cell .val{font-size:15px;line-height:1.25;white-space:nowrap}
+@media (max-width:560px){.indcells{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.rdwrap{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:start}
+.rules{padding:14px 16px}.rules h3{margin:0 0 8px;font-size:16px}.rules .rdl{margin:0;padding-left:18px;font-size:13.5px;line-height:1.5}.rules .rdl li{margin:0 0 6px}
+@media (max-width:900px){.rdwrap{grid-template-columns:1fr}}
+
+/* Find My SIF and What-if: one window on desktop */
+@media (min-width:900px){
+  #v-find .dd,#v-whatif .dd,#v-ready .dd{display:none}
+  #v-find .lead,#v-whatif .lead{margin:4px 0 8px}
+  #v-find .fnd{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+  #v-find .fnd .q{padding:9px 11px}#v-find .fnd .q b{margin-bottom:6px;font-size:13.5px}
+  #v-find .fnd .seg{flex-wrap:wrap}
+  #fndr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px!important;align-items:stretch}
+  #fndr>.note,#fndr>.disc,#fndr>.empty,#fndr>div:not(.pick){grid-column:1/-1}
+  #fndr .pick{margin:0;padding:11px;height:100%;align-content:start}
+  #fndr .pick ul{font-size:11.5px;padding-left:16px;margin-top:4px}
+  #fndr .pick .note{margin:2px 0 0}
+  #fndr .disc{font-size:11.5px}
+  #v-whatif .wfg{grid-template-columns:2fr 1fr 1.4fr auto;gap:10px;margin:6px 0}
+  #v-whatif .wfg select,#v-whatif .wfg input{min-height:38px}
+  #wfOut h3.nwd{margin:6px 0;font-size:15px}
+  #wfOut .grid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:6px}
+  #wfOut .cell{padding:6px 9px}#wfOut .cell small{font-size:10.5px;line-height:1.25}#wfOut .cell .val{font-size:14px;line-height:1.25}
+  #wfOut svg{display:block;width:100%;height:auto;max-height:calc(100vh - 400px);min-height:170px;margin:0 auto}
+  #wfOut .note{font-size:11.5px;margin:3px 0}
+}
+@media (max-width:899px){#wfOut svg{max-height:300px}}
+
+@media (min-width:1100px){
+  .land{grid-template-rows:minmax(0,1.12fr) minmax(0,.88fr)}
+  .tli{overflow:hidden;min-width:0}.tli>*{min-width:0}
+  .tli .tln{overflow-wrap:anywhere}
+  .tli .tls{font-size:10px}
+  .lq-ind .indcells{margin-top:4px}
+  .lq-ind .indcells .cell{padding:3px 9px}
+}
+.indcells .cell small{white-space:normal;overflow:visible;text-overflow:clip}
+.asof2{font-size:12px;font-weight:500;color:var(--muted);white-space:nowrap}
+@media (min-width:1100px){.lq-ind{overflow:hidden}.lq-fom .tlr{font-size:16px}.lq-fom .tls{font-size:9.5px}}
+.tli .tlc{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%;display:block}
+.lq-ind .note{white-space:normal}
 </style>
 </head><body>
 
@@ -523,15 +582,22 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
   </section>
 
   <section class="view" id="v-quart" hidden>
-    <h2 class="t">Ranking</h2>
-    <p class="lead">Each fund is ranked against the others in its own category on last month's return. Q1 is the top 25%, Q2 the next 25%, then Q3 and Q4. The tag next to every scheme name is its latest monthly quartile, followed by the mutual fund type it resembles. A category needs at least 4 funds to be split into quartiles.</p>
+    <h2 class="t">Month by month</h2>
+    <p class="lead">Each cell shows the quartile for a completed calendar month (month-end NAV to previous month-end NAV). Regular and Direct Growth plans are ranked separately, each against its own plan. Click any column heading to sort. "Top half" counts months in Q1 or Q2.</p>
+    <div id="monthly"><div class="empty">Open this view to load monthly history.</div></div>
+    <h2 class="t" style="margin-top:28px">Ranking</h2>
+    <p class="lead">Each fund is ranked against the others in its own category on its return for the period you pick. Q1 is the top 25%, Q2 the next 25%, then Q3 and Q4. A category needs at least 4 funds to be split into quartiles.</p>
     <div class="seg" role="group" aria-label="Return period" id="qPeriods"></div>
     <div class="legend"><span class="qb" data-q="1">Q1 top 25%</span><span class="qb" data-q="2">Q2</span><span class="qb" data-q="3">Q3</span><span class="qb" data-q="4">Q4 bottom 25%</span></div>
     <div class="rail" id="bells" tabindex="0" aria-label="Categories, swipe sideways"></div>
     <div class="tip" id="bellTip"></div>
-    <h2 class="t">Month by month</h2>
-    <p class="lead">Each cell shows the quartile for a completed calendar month (month-end NAV to previous month-end NAV). Regular and Direct Growth plans are ranked separately, each against its own plan. Use the Plan switch at the top right. "Top half" counts months in Q1 or Q2.</p>
-    <div id="monthly"><div class="empty">Open this view to load monthly history.</div></div>
+    <h2 class="t" style="margin-top:28px">How the ranking and the consistency badges work</h2>
+    <div class="rat">
+      <div class="card"><h3>Monthly quartile (Q1 to Q4)</h3><p>Every Growth fund is compared only with funds in its own category and plan. Its return for the completed month decides the quartile: Q1 is the best 25%, Q4 the weakest 25%. Quartiles need at least 4 funds in the category. Regular and Direct are ranked separately.</p></div>
+      <div class="card"><h3>Consistency: C1 to C4</h3><p>The C tag is the quartile a fund has been in most often across its ranked months (C1 mostly Q1 ... C4 mostly Q4). A fund needs 3 ranked months to get one. If two quartiles tie, the one closer to the fund's average is used. A 0 to 100 score sits behind it (Q1 = 4 points ... Q4 = 1) and it is weighted by record length: every fund starts with 3 neutral months, so 14 months in Q1 scores higher than 4 months in Q1.</p></div>
+      <div class="card"><h3>Gold and Silver</h3><p>Only for funds with <b>12 or more ranked months</b>. <b>Gold</b>: in Q1 for more than 66.5% of the months. <b>Silver</b>: in Q1 for 33.33% to 66.5% of the months. Below 33.3%: no medal. Gold and Silver come on top of the C tag and show as a coloured border around the fund wherever it appears. Funds with less than 12 months carry only C1 to C4.</p></div>
+      <div class="card"><h3>Read it carefully</h3><p>A quartile is relative: a Q1 fund can still have fallen. In small categories (4 to 14 funds) a quartile is a rough guide, not a statistical result. Past returns do not indicate future returns. Consult your Personal Finance Professional (PFP) before taking a decision.</p></div>
+    </div>
   </section>
 
   <section class="view" id="v-find" hidden>
@@ -541,8 +607,8 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
     <div id="fndr" style="margin-top:14px"></div>
   </section>
 
-  <section class="view" id="v-news" hidden><img class="dd dr s" src="/img/radar-learn.webp" width="180" height="137" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">SIF industry window</h2><p class="lead">Start with how big the industry is, learn the basic rules, then read the news. The top 5 items are added each morning from SEBI circulars, AMFI data and trusted news. Each item links to its reference page.</p><div id="ntop"></div><div id="newsAll"></div></section>
-  <section class="view" id="v-ready" hidden><img class="dd dr s" src="/img/anil-meera.webp" width="180" height="152" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">Is a SIF right for me?</h2><p class="lead">Four quick questions, checked against SEBI's published SIF rules. Nothing you pick leaves this page.</p><div id="rdq"></div><div id="rdr"></div></section>
+  <section class="view" id="v-news" hidden><h2 class="t">SIF news archive</h2><p class="lead">The top 5 items are added each morning from SEBI circulars, AMFI data and trusted news. Each item links to its reference page.</p><div id="newsAll"></div></section>
+  <section class="view" id="v-ready" hidden><img class="dd dr s" src="/img/anil-meera.webp" width="180" height="152" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">Is a SIF right for me?</h2><p class="lead">Four quick questions, checked against SEBI's published SIF rules. Nothing you pick leaves this page.</p><div class="rdwrap"><div><div id="rdq"></div><div id="rdr"></div></div><div class="card rules"><h3>Five rules worth knowing</h3><ul class="rdl"><li>The minimum is ₹10 lakh per PAN across all SIF strategies. Regular mutual fund holdings do not count. Accredited investors are exempt.</li><li>If you drop below ₹10 lakh by your own redemption, you get 30 days to top up or the rest is redeemed. If only the NAV falls, you may stay, but later you can redeem only the whole amount.</li><li>Redemption timing depends on the strategy: equity may be daily, hybrid at least twice a week, debt at least weekly. A notice period of up to 15 working days can apply.</li><li>Portfolios are disclosed every alternate month, and each SIF carries one of 5 risk-o-meter levels.</li><li>Exit load and lock-in differ by fund. They are in each fund's offer document.</li></ul><p class="note">Source: <a href="https://www.sebi.gov.in/sebi_data/faqfiles/sep-2026/1790074512985.pdf" target="_blank" rel="noopener noreferrer">SEBI SIF FAQ</a>. Consult your Personal Finance Professional (PFP) before taking a decision.</p></div></div></section>
   <section class="view" id="v-whatif" hidden><img class="dd dr s" src="/img/tip.webp" width="180" height="173" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">What if I had invested?</h2><p class="lead">See what a past start date would have felt like, including the rough patches, using the fund's real NAV history.</p><div id="wfc"></div><div id="wfOut"></div></section>
   <section class="view" id="v-feedback" hidden><h2 class="t">Feedback and suggestions</h2><p class="lead">Found something wrong, confusing or missing? Tell us. Every message reaches our inbox and is read by a person.</p><div id="fbBox"></div></section>
   <section class="view" id="v-short" hidden><h2 class="t">My shortlist</h2><p class="lead">Compare up to 3 funds side by side and take the questions to your Personal Finance Professional.</p><div id="shortBox"></div></section>
@@ -557,7 +623,7 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
   </section>
   </main>
 
-  <footer>Consistency (C badge): C1 to C4 is the quartile a fund has been in most often across its ranked months (C1 mostly Q1, C2 mostly Q2, and so on). If two quartiles tie, the one closer to the fund's average is used. A fund needs 7 or more ranked months to get a badge. A 0 to 100 score sits behind it: Q1 = 4 points, Q2 = 3, Q3 = 2, Q4 = 1, averaged. <br><br>Source: SIF Returns and SIF NAV History sheets, Growth options only. Returns up to 12 months are absolute; 2 years and longer are annualised. Quartiles use the mid-rank percentile of each fund among its category peers. The mutual fund type tags follow the AssetPlus SIF Performance Report of 16-Nov-2026; funds not in that report are marked Unmapped. In small categories (4 to 14 funds) a quartile is a rough guide, not a statistical result, and the bell curve is only a picture of how returns are spread. Past returns do not indicate future returns.<br><br>SIF Radar is an information tool. Mutual Fund and SIF distribution: Deep Pocket Fintech Pvt Ltd, ARN-281808. Consult your Personal Finance Professional (PFP) before taking a decision.</footer>
+  <footer>Consistency (C badge): C1 to C4 is the quartile a fund has been in most often across its ranked months (C1 mostly Q1, C2 mostly Q2, and so on). If two quartiles tie, the one closer to the fund's average is used. A fund needs 3 or more ranked months to get a C tag, and the score gives more weight to funds with a longer record. With 12 or more ranked months, a fund in Q1 for more than 66.5% of months also gets a Gold border, and one in Q1 for 33.33% to 66.5% gets Silver. A 0 to 100 score sits behind it: Q1 = 4 points, Q2 = 3, Q3 = 2, Q4 = 1, averaged. <br><br>Source: SIF Returns and SIF NAV History sheets, Growth options only. Returns up to 12 months are absolute; 2 years and longer are annualised. Quartiles use the mid-rank percentile of each fund among its category peers. The mutual fund type tags follow the AssetPlus SIF Performance Report of 16-Nov-2026; funds not in that report are marked Unmapped. In small categories (4 to 14 funds) a quartile is a rough guide, not a statistical result, and the bell curve is only a picture of how returns are spread. Past returns do not indicate future returns.<br><br>SIF Radar is an information tool. Mutual Fund and SIF distribution: Deep Pocket Fintech Pvt Ltd, ARN-281808. Consult your Personal Finance Professional (PFP) before taking a decision.</footer>
 </div>
 
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Scheme detail"><div class="panel" id="panel"></div></div>
@@ -820,24 +886,28 @@ function latestQ(r){
   if(!ks.length)return null;var k=ks[ks.length-1];
   return {q:M.q[regId][k],month:k,rank:M.rank&&M.rank[regId]?M.rank[regId][k]:null};
 }
-var CMIN=7,CW={1:4,2:3,3:2,4:1};
+var CMIN=3,CK=3,CW={1:4,2:3,3:2,4:1},GOLD_MIN=12,GOLD_PCT=66.5,SILVER_PCT=100/3;   // CK: months of neutral prior, so a long Q1 record outweighs a short one
 function cons(regId){
   var M=S.monthly;if(!M||!M.q||!regId||!M.q[regId])return null;
   var cur=lastCompleteKey(),ks=Object.keys(M.q[regId]).filter(function(k){return k<=cur}).sort();
   var cnt=[0,0,0,0],tot=0,sq=0;ks.forEach(function(k){var q=M.q[regId][k];if(q>=1&&q<=4){cnt[q-1]++;tot+=CW[q];sq+=q}});
-  var n=cnt[0]+cnt[1]+cnt[2]+cnt[3],sc=n>=CMIN?Math.round((tot/n-1)/3*100):null,mode=null;
+  var n=cnt[0]+cnt[1]+cnt[2]+cnt[3],sc=n>=CMIN?Math.round(((tot+2.5*CK)/(n+CK)-1)/3*100):null,mode=null;
   if(n>=CMIN){
     var mean=sq/n,best=Math.max.apply(null,cnt),cand=[];
     cnt.forEach(function(c,i){if(c===best)cand.push(i+1)});
     cand.sort(function(a,b){return Math.abs(a-mean)-Math.abs(b-mean)||b-a});   // tie: the level closest to the fund's average, then the lower one
     mode=cand[0];
   }
-  return {n:n,cnt:cnt,score:sc,mode:mode,key:mode?(5-mode)*1000+sc:null,months:ks};
+  var q1p=n?cnt[0]/n*100:0,medal=n>=GOLD_MIN?(q1p>GOLD_PCT?'gold':q1p>=SILVER_PCT-1e-9?'silver':null):null;
+  return {n:n,cnt:cnt,score:sc,mode:mode,q1p:q1p,medal:medal,key:mode?(5-mode)*1000+sc+(medal==='gold'?500:medal==='silver'?250:0):null,months:ks};
 }
 function cBadge(c){
   if(!c||!c.mode)return "";
-  return '<span class="ct" data-c="'+c.mode+'" title="Most months in Q'+c.mode+' ('+c.cnt[c.mode-1]+' of '+c.n+' ranked months). Consistency score '+c.score+' of 100.">C'+c.mode+'</span>';
+  var h='<span class="ct" data-c="'+c.mode+'" title="Most months in Q'+c.mode+' ('+c.cnt[c.mode-1]+' of '+c.n+' ranked months). Consistency score '+c.score+' of 100, weighted for how many months of record the fund has.">C'+c.mode+'</span>';
+  if(c.medal)h+='<span class="cm" data-m="'+c.medal+'" title="In Q1 for '+c.q1p.toFixed(1)+'% of '+c.n+' ranked months.">'+(c.medal==='gold'?'Gold':'Silver')+'</span>';
+  return h;
 }
+function medalCls(r){var c=r&&r.id?cons(r.id):null;return c&&c.medal?" mg-"+c.medal:""}
 function consOf(r){return cons(r.id)}
 function consBand(x){return x>=75?"Very consistent":x>=50?"Consistent":x>=25?"Mixed":"Inconsistent"}
 function tagsHtml(r){
@@ -851,7 +921,7 @@ function tagsHtml(r){
   var ag=ageInfo(r);if(ag&&ag.days<91)h+="<span class=\"pt un\" title=\"Less than 3 months of NAV. Too early to judge.\">Under 3 months</span>";
   return h;
 }
-function nameRow(r){return "<span class=\"nmrow\"><b>"+esc(shortName(r.name))+"</b>"+tagsHtml(r)+"</span>"}
+function nameRow(r){return "<span class=\"nmrow"+medalCls(r)+"\"><b>"+esc(shortName(r.name))+"</b>"+tagsHtml(r)+"</span>"}
 
 /* ---------- monthly ranking ---------- */
 function monthTabs(count){
@@ -931,22 +1001,30 @@ function renderMonthly(){
   if(!M){loadMonthly();return}
   var cur=lastCompleteKey(),keys=M.keys.filter(function(k){return k<=cur}).slice(-12);
   if(!keys.length){box.innerHTML="<div class=\"empty\">No completed month yet with two month-end NAVs.</div>";return}
-  var rows=planRows();
-  var h="<div class=\"scroll\"><table><thead><tr><th>Scheme</th>"+keys.map(function(k){return "<th>"+esc(monLabel(k))+"</th>"}).join("")+"<th>Top half</th><th>Consistency</th></tr></thead><tbody>";
+  var rows=planRows(),ms=S.mSort||(S.mSort={k:null,d:-1});
+  var stat=function(r){var top=0,tot=0;keys.forEach(function(k){var qq=M.q[r.id]&&M.q[r.id][k];if(M.data[r.id][k]!=null&&qq){tot++;if(qq<=2)top++}});return {top:top,tot:tot}};
+  var val=function(r){
+    if(ms.k==="name")return shortName(r.name);
+    if(ms.k==="top"){var t=stat(r);return t.tot?t.top/t.tot:null}
+    if(ms.k==="cons"){var c=cons(r.id);return c&&c.key!=null?c.key:null}
+    return M.data[r.id][ms.k];
+  };
+  var th=function(k,l){return "<th data-mk=\""+k+"\" aria-sort=\""+(ms.k===k?(ms.d>0?"ascending":"descending"):"none")+"\"><button type=\"button\">"+esc(l)+"</button></th>"};
+  var h="<div class=\"scroll\"><table class=\"mtab\"><thead><tr>"+th("name","Scheme")+keys.map(function(k){return th(k,monLabel(k))}).join("")+th("top","Top half")+th("cons","Consistency")+"</tr></thead><tbody>";
   CATS.forEach(function(c){
     var list=rows.filter(function(r){return r.cat===c[0]&&M.data[r.id]});
     if(!list.length)return;
+    if(ms.k)list.sort(function(a,b){var x=val(a),y=val(b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return -1;return typeof x==="string"?ms.d*x.localeCompare(y):ms.d*(x-y)});
     h+="<tr class=\"cat\"><td colspan=\""+(keys.length+3)+"\">"+esc(c[0])+"</td></tr>";
     list.forEach(function(r){
-      var top=0,tot=0;
+      var st=stat(r);
       h+="<tr data-id=\""+esc(r.id)+"\"><td title=\""+esc(r.name)+"\">"+nameRow(r)+"</td>";
       keys.forEach(function(k){
         var v=M.data[r.id][k],qq=M.q[r.id]&&M.q[r.id][k];
         if(v==null){h+="<td>–</td>";return}
-        if(qq){tot++;if(qq<=2)top++}
         h+="<td>"+(qq?"<span class=\"qb\" data-q=\""+qq+"\">Q"+qq+"</span> ":"")+"<span class=\"mono "+cls(v)+"\">"+fmtPct(v)+"</span></td>";
       });
-      h+="<td class=\"mono\">"+(tot?top+"/"+tot:"–")+"</td><td>"+(function(){var c=cons(r.id);return c&&c.mode?cBadge(c):"<span class=\"note\">"+(c?c.n+"/"+CMIN:"–")+"</span>"})()+"</td></tr>";
+      h+="<td class=\"mono\">"+(st.tot?st.top+"/"+st.tot:"–")+"</td><td>"+(function(){var c=cons(r.id);return c&&c.mode?cBadge(c):"<span class=\"note\">"+(c?c.n+"/"+CMIN:"–")+"</span>"})()+"</td></tr>";
     });
   });
   box.innerHTML=h+"</tbody></table></div><div class=\"note\">Monthly ranks come from "+(M.from==="stored"?"the stored Ranking tab.":"month-end NAVs read live from the NAV History tabs. Run the ranking script to store them in your sheets and load faster.")+"</div>";
@@ -1049,7 +1127,7 @@ function renderTopLand(){
   if(!w.length){b.innerHTML="<div class=\"radar tl\">"+head+"<p class=\"lead\" style=\"margin:8px 0 0\">No completed month with ranks yet.</p></div>";return}
   b.innerHTML="<div class=\"radar tl\">"+head+"<div class=\"tll\" style=\"grid-template-columns:repeat("+w.length+",minmax(0,1fr))\">"+w.map(function(c){
     var x=c.win,r=x.r;
-    return "<button type=\"button\" class=\"tli\" data-id=\""+esc(r.id)+"\"><span class=\"tlc\">"+esc(c.cat)+"</span><span class=\"tln\">"+esc(shortName(r.name))+"</span><span class=\"tlr\">"+fmtPct(x.ret)+"</span><span class=\"tls\">Score "+Math.round(x.score)+"/100</span><span class=\"tg\">"+tagsHtml(r)+"</span></button>"}).join("")+"</div></div>";
+    return "<button type=\"button\" class=\"tli"+medalCls(r)+"\" data-id=\""+esc(r.id)+"\"><span class=\"tlc\">"+esc(c.cat)+"</span><span class=\"tln\">"+esc(shortName(r.name))+"</span><span class=\"tlr\">"+fmtPct(x.ret)+"</span><span class=\"tls\">Score "+Math.round(x.score)+"/100</span><span class=\"tg\">"+tagsHtml(r)+"</span></button>"}).join("")+"</div></div>";
 }
 function renderFom(){
   var box=$("fom");renderTopLand();
@@ -1128,7 +1206,7 @@ function renderFind(){
     if(x.b)why.push(x.b.l+' return '+fmtPct(x.b.v)+'.');
     if(x.k.dd!=null)why.push('Biggest fall so far '+f2(x.k.dd)+'%.');
     why.push('Similar mutual fund type: '+x.t+'.');
-    h2+='<button type="button" class="pick" data-id="'+esc(x.r.id)+'"><div class="n">'+(i+1)+'</div><div><span class="nmrow"><b>'+esc(shortName(x.r.name))+'</b>'+tagsHtml(x.r)+'</span><div class="note">'+esc(x.r.sif)+' · '+esc(x.r.cat)+'</div><ul>'+why.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul></div></button>';
+    h2+='<button type="button" class="pick" data-id="'+esc(x.r.id)+'"><div class="n">'+(i+1)+'</div><div><span class="nmrow'+medalCls(x.r)+'"><b>'+esc(shortName(x.r.name))+'</b>'+tagsHtml(x.r)+'</span><div class="note">'+esc(x.r.sif)+' · '+esc(x.r.cat)+'</div><ul>'+why.map(function(w){return '<li>'+esc(w)+'</li>'}).join('')+'</ul></div></button>';
   });
   h2+='<div class="disc">Based on past data only. Past returns do not indicate future returns. SIFs have their own minimum investment and risk rules, so check the scheme document. Consult your Personal Finance Professional (PFP) before taking a decision.</div>';
   out.innerHTML=h2;
@@ -1204,10 +1282,9 @@ function renderNewsTop(){
   box.innerHTML=h;renderInd();
 }
 function renderNews(){
-  renderNewsTop();
   var b=$("newsAll");if(!b)return;
   if(S.news==null){b.innerHTML="<div class=\"empty\">Loading news…</div>";loadNews();return}
-  if(!S.news.length){b.innerHTML="<h3 class=\"nwd\">4. SIF news archive</h3>"+(S.newsErr?emp("error","The SIF News sheet could not be read."):emp("empty-box","No news yet."));return}
+  if(!S.news.length){b.innerHTML=""+(S.newsErr?emp("error","The SIF News sheet could not be read."):emp("empty-box","No news yet."));return}
   var yrs={},ms={};S.news.forEach(function(n){var y=n.d.slice(0,4);yrs[y]=1;(ms[y]=ms[y]||{})[n.d.slice(5,7)]=1});
   var yl=Object.keys(yrs).sort().reverse(),nf=S.nf=S.nf||{};
   if(!nf.y||!yrs[nf.y])nf.y=yl[0];
@@ -1379,7 +1456,7 @@ function renderShort(){
     ["Track record",function(r){var a=ageInfo(r);return a?esc(a.lv)+" · "+a.days+" days":"–"}],
     ["1 month",function(r){return fmtPct(r.ret[2])}],["3 months",function(r){return fmtPct(r.ret[3])}],["6 months",function(r){return fmtPct(r.ret[4])}],["12 months",function(r){return fmtPct(r.ret[5])}],["Since first NAV",function(r){return fmtPct(r.since)}],
     ["Volatility",function(r){var k=S.risk[r.id]||{};return k.vol!=null?k.vol.toFixed(2)+"%":"–"}],["Max drawdown",function(r){var k=S.risk[r.id]||{};return k.dd!=null?k.dd.toFixed(2)+"%":"–"}]];
-  var t="<div class=\"scroll\"><table><thead><tr><th></th>"+rows.map(function(r){return "<th style=\"text-align:left;white-space:normal;min-width:150px\">"+esc(shortName(r.name))+"<br><button type=\"button\" class=\"btn\" style=\"min-height:30px;padding:0 10px;margin-top:4px\" data-rm=\""+esc(r.id)+"\">Remove</button> <button type=\"button\" class=\"btn\" style=\"min-height:30px;padding:0 10px;margin-top:4px\" data-open=\""+esc(r.id)+"\">Open</button></th>"}).join("")+"</tr></thead><tbody>"+
+  var t="<div class=\"scroll\"><table><thead><tr><th></th>"+rows.map(function(r){return "<th class=\"nmrow"+medalCls(r)+"\" style=\"text-align:left;white-space:normal;min-width:150px\">"+esc(shortName(r.name))+"<br><button type=\"button\" class=\"btn\" style=\"min-height:30px;padding:0 10px;margin-top:4px\" data-rm=\""+esc(r.id)+"\">Remove</button> <button type=\"button\" class=\"btn\" style=\"min-height:30px;padding:0 10px;margin-top:4px\" data-open=\""+esc(r.id)+"\">Open</button></th>"}).join("")+"</tr></thead><tbody>"+
     lines.map(function(l){return "<tr><td>"+l[0]+"</td>"+rows.map(function(r){return "<td style=\"text-align:left\">"+l[1](r)+"</td>"}).join("")+"</tr>"}).join("")+
     "<tr><td>Moves with Nifty 500</td>"+rows.map(function(r){return "<td style=\"text-align:left\" data-cor=\""+esc(r.id)+"\">…</td>"}).join("")+"</tr></tbody></table></div>";
   var txt=briefText(rows);
@@ -1431,7 +1508,7 @@ function drawInd(boxId,pre,bare){
   var box=$(boxId);if(!box)return;
   if(S.ind==null){box.innerHTML="";return}
   var d=ind12(),hasA=d.some(function(x){return x.aum!=null}),hasS=d.some(function(x){return x.sch!=null});
-  var head=bare?"":"<img class=\"dd dr s\" src=\"/img/sapling-growth.webp\" width=\"158\" height=\"160\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><h2 class=\"t\">SIF industry: AUM and number of schemes</h2>";
+  var head=bare?"":"<img class=\"dd dr s\" src=\"/img/sapling-growth.webp\" width=\"158\" height=\"160\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><h2 class=\"t\">SIF industry: AUM and number of schemes<span class=\"asof2\">"+(function(){var q=null;d.forEach(function(x){if(x.aum!=null)q=x});return q?" · as of "+monLabel(q.k):""})()+"</span></h2>";
   if(!d.length||(!hasA&&!hasS)){
     box.innerHTML=head+"<p class=\"lead\">"+(S.indMissing?"The Industry tab is not in the SIF Returns sheet yet. Add Industry.gs to Apps Script and run runIndustryNow once; the chart fills in after that.":"No industry data yet.")+"</p>";return}
   var lastA=null,prevA=null,lastS=null;
@@ -1457,11 +1534,20 @@ function drawInd(boxId,pre,bare){
     line.forEach(function(p){svg+="<circle cx=\""+p[0].toFixed(1)+"\" cy=\""+p[1].toFixed(1)+"\" r=\"3.5\" fill=\"var(--surface)\" stroke=\"var(--q3)\" stroke-width=\"2\"/>"})}
   d.forEach(function(x,i){svg+="<rect class=\"indhit\" data-i=\""+i+"\" x=\""+(L+pw*i/n)+"\" y=\""+T+"\" width=\""+(pw/n)+"\" height=\""+ph+"\" fill=\"transparent\" style=\"cursor:pointer\"/>"});
   svg+="<text x=\""+L+"\" y=\"9\" style=\"font-size:10px\">AUM, ₹ Cr (bars)</text><text x=\""+(W-R)+"\" y=\"9\" text-anchor=\"end\" style=\"font-size:10px\">Schemes (line)</text></svg>";
-  var m="<div class=\"grid\" style=\"grid-template-columns:repeat(auto-fit,minmax(150px,1fr))\">"+
-    "<div class=\"cell\"><small>Industry AUM"+(lastA?" · "+monLabel(lastA.k):"")+"</small><span class=\"val\">"+(lastA?crFmt(lastA.aum):"–")+"</span></div>"+
-    "<div class=\"cell\"><small>Change in the month</small><span class=\"val "+(mom==null?"":mom>=0?"pos":"neg")+"\">"+(mom==null?"–":(mom>=0?"+":"")+mom.toFixed(1)+"%")+"</span></div>"+
-    "<div class=\"cell\"><small>Net inflow"+(lastA?" · "+monLabel(lastA.k):"")+"</small><span class=\"val\">"+(lastA&&lastA.flow!=null?crFmt(lastA.flow):"–")+"</span></div>"+
-    "<div class=\"cell\"><small>Schemes tracked"+(lastS?" · "+monLabel(lastS.k):"")+"</small><span class=\"val\">"+(lastS?lastS.sch:"–")+"</span></div></div>";
+  var A=d.filter(function(x){return x.aum!=null}),first=A.length?A[0]:null,fl=d.filter(function(x){return x.flow!=null}),avgFl=fl.length?fl.slice(-3).reduce(function(t,x){return t+x.flow},0)/fl.slice(-3).length:null;
+  var grow=lastA&&first&&first!==lastA&&first.aum>0?(lastA.aum/first.aum-1)*100:null;
+  var reg=S.rows.filter(function(r){return r.growth&&r.plan==="Regular"&&r.cat}),houses={};reg.forEach(function(r){houses[r.sif]=1});
+  var pc=function(v){return v==null?"–":(v>=0?"+":"")+v.toFixed(1)+"%"},cl=function(v){return v==null?"":v>=0?"pos":"neg"};
+  var cell=function(l,v,c){return "<div class=\"cell\"><small>"+l+"</small><span class=\"val "+(c||"")+"\">"+v+"</span></div>"};
+  var m="<div class=\"grid indcells\">"+
+    cell("Industry AUM",lastA?crFmt(lastA.aum):"–")+
+    cell("Month change",pc(mom),cl(mom))+
+    cell("Since "+(first&&first!==lastA?monLabel(first.k):"start"),pc(grow),cl(grow))+
+    cell("Net inflow",lastA&&lastA.flow!=null?crFmt(lastA.flow):"–")+
+    cell("Avg inflow, 3M",avgFl==null?"–":crFmt(avgFl))+
+    cell("Schemes tracked",lastS?String(lastS.sch):"–")+
+    cell("SIF houses",reg.length?String(Object.keys(houses).length):"–")+
+    cell("Regular schemes",reg.length?String(reg.length):"–")+"</div>";
   box.innerHTML=head+(bare?"":"<p class=\"lead\">Last 12 months. Month-end industry AUM as published by AMFI, and the number of Regular Growth schemes with a NAV in our data. Tap a month for its figures.</p>"+m)+
     "<div class=\"chartbox\">"+svg+"<div class=\"tip\" id=\""+pre+"tip\">Tap a month to see its figures.</div></div>"+
     "<p class=\"note\">AUM and net inflow come from the AMFI SIF Monthly Report. A month with no bar has no AUM entered yet. Schemes tracked counts our own NAV history, so it can differ from AMFI’s count of operating strategies.</p>";
@@ -1588,7 +1674,7 @@ function atOrBefore(pts,t){var best=null;for(var i=0;i<pts.length;i++){if(pts[i]
 async function openDetail(id){
   var r=S.rows.find(function(x){return x.id===id});if(!r)return;
   var rk=S.risk[id]||{};
-  var h="<div class=\"top\"><div><h2>"+esc(shortName(r.name))+"</h2><div class=\"nmrow\" style=\"margin-top:4px\">"+tagsHtml(r)+"</div><div class=\"note\">"+esc(r.sif)+" · "+esc(r.cat||"")+" · "+esc(r.plan)+" Growth · "+esc(r.id)+"</div></div><button class=\"btn\" id=\"close\" type=\"button\">Close</button></div>";
+  var h="<div class=\"top\"><div><h2>"+esc(shortName(r.name))+"</h2><div class=\"nmrow"+medalCls(r)+"\" style=\"margin-top:4px\">"+tagsHtml(r)+"</div><div class=\"note\">"+esc(r.sif)+" · "+esc(r.cat||"")+" · "+esc(r.plan)+" Growth · "+esc(r.id)+"</div></div><button class=\"btn\" id=\"close\" type=\"button\">Close</button></div>";
   h+="<div class=\"note\">NAV "+(r.nav!=null?r.nav.toFixed(4):"–")+" on "+esc(r.navDate)+"</div><div class=\"grid\">";
   PERIODS.forEach(function(p,i){h+="<div class=\"cell\"><small>"+esc(p[0])+"</small><span class=\"val "+cls(r.ret[i])+"\">"+fmtPct(r.ret[i])+"</span></div>"});
   h+="<div class=\"cell\"><small>Since first NAV</small><span class=\"val "+cls(r.since)+"\">"+fmtPct(r.since)+"</span></div></div>";
@@ -1600,7 +1686,7 @@ async function openDetail(id){
   if(cc){
     h+='<div class="cbox"><small class="note">Consistency score</small>';
     if(cc.score!=null){
-      h+='<div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><span class="big">C'+cc.mode+'</span><span>Most months in Q'+cc.mode+' ('+cc.cnt[cc.mode-1]+' of '+cc.n+') · score '+cc.score+' of 100, '+esc(consBand(cc.score).toLowerCase())+'</span></div>';
+      h+='<div style="display:flex;gap:12px;align-items:baseline;flex-wrap:wrap"><span class="big">C'+cc.mode+'</span><span>Most months in Q'+cc.mode+' ('+cc.cnt[cc.mode-1]+' of '+cc.n+') · score '+cc.score+' of 100, '+esc(consBand(cc.score).toLowerCase())+'</span>'+(cc.medal?'<span class="cm" data-m="'+cc.medal+'">'+(cc.medal==='gold'?'Gold':'Silver')+'</span>':'')+'</div><div class="note">'+(cc.n>=GOLD_MIN?'In Q1 for '+cc.q1p.toFixed(1)+'% of '+cc.n+' ranked months.':'Gold and Silver need '+GOLD_MIN+' ranked months. This fund has '+cc.n+'.')+'</div>';
     }else h+='<div>Needs '+CMIN+' ranked months. This fund has '+cc.n+' so far.</div>';
     if(cc.n){h+='<div class="cbar" role="img" aria-label="Months in each quartile">'+cc.cnt.map(function(c,i){return c?'<span data-q="'+(i+1)+'" style="width:'+(c/cc.n*100)+'%"></span>':''}).join('')+'</div><div class="note">'+cc.cnt.map(function(c,i){return 'Q'+(i+1)+': '+c}).join(' · ')+' ('+cc.n+' ranked months)</div>'}
     h+='<div class="note">The C badge is the quartile the fund sits in most often: C1 mostly Q1, C2 mostly Q2, and so on. The score adds detail: Q1 counts 4 points, Q2 3, Q3 2, Q4 1, averaged to 0 to 100.</div></div>';
@@ -1709,7 +1795,7 @@ function bind(){
     if(th&&th.dataset.k){var k=th.dataset.k;S.sort=S.sort.k===k?{k:k,d:-S.sort.d}:{k:k,d:k==="name"?1:(k==="dd"||k==="worst"||k==="vol")?1:-1};renderScreen();return}
     var tr=ev.target.closest("tr[data-id]");if(tr)openDetail(tr.dataset.id);
   };
-  $("monthly").onclick=function(ev){var tr=ev.target.closest("tr[data-id]");if(tr)openDetail(tr.dataset.id)};
+  $("monthly").onclick=function(ev){var th=ev.target.closest("th[data-mk]");if(th){var k=th.dataset.mk,m=S.mSort||(S.mSort={k:null,d:-1});if(m.k===k)m.d=-m.d;else{m.k=k;m.d=k==="name"?1:-1}renderMonthly();return}var tr=ev.target.closest("tr[data-id]");if(tr)openDetail(tr.dataset.id)};
   $("boards").onclick=function(ev){var b=ev.target.closest(".row");if(b&&b.dataset.id)openDetail(b.dataset.id)};
   $("bells").onclick=function(ev){var c=ev.target.closest("circle");if(c){var r=S.rows.find(function(x){return x.id===c.dataset.id});if(r)$("bellTip").textContent=shortName(r.name)+" · "+PERIODS[S.qp][0]+" "+fmtPct(r.ret[S.qp])}};
   $("topland").onclick=function(ev){var b=ev.target.closest(".tli[data-id]");if(b)openDetail(b.dataset.id)};
