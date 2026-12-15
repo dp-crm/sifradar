@@ -1340,7 +1340,7 @@ function drawInd(boxId,pre,bare){
     "<div class=\"cell\"><small>Schemes tracked"+(lastS?" · "+monLabel(lastS.k):"")+"</small><span class=\"val\">"+(lastS?lastS.sch:"–")+"</span></div></div>";
   box.innerHTML=head+(bare?"":"<p class=\"lead\">Last 12 months. Month-end industry AUM as published by AMFI, and the number of Regular Growth schemes with a NAV in our data. Tap a month for its figures.</p>"+m)+
     "<div class=\"chartbox\">"+svg+"<div class=\"tip\" id=\""+pre+"tip\">Tap a month to see its figures.</div></div>"+
-    "<p class=\"note\">AUM and net inflow come from the AMFI Monthly Note (SIF section). A month with no bar has no AUM entered yet. Schemes tracked counts our own NAV history, so it can differ from AMFI’s count of operating strategies.</p>";
+    "<p class=\"note\">AUM and net inflow come from the AMFI SIF Monthly Report. A month with no bar has no AUM entered yet. Schemes tracked counts our own NAV history, so it can differ from AMFI’s count of operating strategies.</p>";
   var sv=$(pre+"svg");
   if(sv)sv.onclick=function(ev){var t=ev.target;if(!t||!t.classList||!t.classList.contains("indhit"))return;
     var x=d[+t.getAttribute("data-i")];
