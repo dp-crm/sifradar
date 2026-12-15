@@ -1499,7 +1499,7 @@ function ind12(){
   if(!d.length)return [];
   var end=(withA.length?withA[withA.length-1]:d[d.length-1]).k,y=+end.slice(0,4),m=+end.slice(5,7),keys=[],map={};
   d.forEach(function(x){map[x.k]=x});
-  for(var i=0;i<12;i++){keys.unshift(y+"-"+(m<10?"0":"")+m);m--;if(m<1){m=12;y--}}
+  for(var i=0;i<60;i++){var kk=y+"-"+(m<10?"0":"")+m;if(kk<"2025-11")break;keys.unshift(kk);m--;if(m<1){m=12;y--}}   // industry data starts Nov 2025
   return keys.map(function(k){return map[k]||{k:k,aum:null,flow:null,sch:null,src:""}});
 }
 function renderInd(){drawInd("ind","ind",false);drawInd("nind","nind",true)}
@@ -1548,7 +1548,7 @@ function drawInd(boxId,pre,bare){
     cell("Schemes tracked",lastS?String(lastS.sch):"–")+
     cell("SIF houses",reg.length?String(Object.keys(houses).length):"–")+
     cell("Regular schemes",reg.length?String(reg.length):"–")+"</div>";
-  box.innerHTML=head+(bare?"":"<p class=\"lead\">Last 12 months. Month-end industry AUM as published by AMFI, and the number of Regular Growth schemes with a NAV in our data. Tap a month for its figures.</p>"+m)+
+  box.innerHTML=head+(bare?"":"<p class=\"lead\">From Nov 2025. Month-end industry AUM as published by AMFI, and the number of Regular Growth schemes with a NAV in our data. Tap a month for its figures.</p>"+m)+
     "<div class=\"chartbox\">"+svg+"<div class=\"tip\" id=\""+pre+"tip\">Tap a month to see its figures.</div></div>"+
     "<p class=\"note\">AUM and net inflow come from the AMFI SIF Monthly Report. A month with no bar has no AUM entered yet. Schemes tracked counts our own NAV history, so it can differ from AMFI’s count of operating strategies.</p>";
   var sv=$(pre+"svg");
