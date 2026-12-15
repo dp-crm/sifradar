@@ -584,6 +584,25 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
 .legal-b{padding:14px 18px 20px;overflow-y:auto;font-size:13.5px;line-height:1.6}
 .pt.hs{background:var(--accent-s);color:var(--accent-d);border-color:transparent;font-weight:600}
 .legal-b h4{margin:14px 0 4px;font-size:14px}.legal-b p,.legal-b ul{margin:0 0 8px}.legal-b ul{padding-left:20px}
+
+.bhead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;margin-top:18px}
+.bhead h2{margin:0}
+.bnote{margin:6px 0 10px}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr));gap:12px}
+.bcard{padding:12px 14px;min-width:0}
+.bcard h3{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:0 0 8px;font-size:15px}
+.bn{font:500 11.5px var(--sans,inherit);color:var(--muted)}
+.bcols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.bcols>div{min-width:0}
+.bh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.bh.up{color:var(--pos,#1a7f4b)}.bh.dn{color:var(--neg,#b3382c)}
+.bcard .row{width:100%;padding:6px 4px}
+@media (max-width:700px){.bcols{grid-template-columns:1fr}}
+.bcard .row .nm>span:last-child{display:none}
+.bcard .row{gap:8px;align-items:center}
+.bcard .nmrow{gap:4px}
+.bcard .nmrow b{flex-basis:100%}
+.bcard .row .rk{min-width:18px}
 </style>
 </head><body>
 
@@ -627,7 +646,8 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
       <div class="lq lq-fom"><div id="topland"></div></div>
       <div class="lq lq-news"><div id="newsHome"></div></div>
     </section>
-    <div class="seg" role="group" aria-label="Ranking" style="margin-top:12px"><button type="button" id="mTop" aria-pressed="true">Top 5</button><button type="button" id="mBot" aria-pressed="false">Bottom 5</button></div>
+    <div class="bhead"><h2 class="t">Top 5 and bottom 5 by category</h2><div class="seg" role="group" aria-label="Return period" id="bPeriods"></div></div>
+    <p class="note bnote" id="bNote"></p>
     <div id="boards"></div>
     <div id="fom"></div>
   </section>
@@ -821,30 +841,22 @@ function quartiles(items){
 }
 
 /* ---------- boards ---------- */
+var BP=[["1 Day",0],["1 Week",1],["1 Month",2],["3 Months",3],["6 Months",4],["1 Year",5]];   // index into PERIODS
+function boardRow(r,i,pi){return "<button class=\"row\" type=\"button\" data-id=\""+esc(r.id)+"\"><span class=\"rk\">"+i+"</span><span class=\"nm\">"+nameRow(r)+"<span>"+esc(r.sif)+"</span></span><span class=\"val "+cls(r.ret[pi])+"\">"+fmtPct(r.ret[pi])+"</span></button>"}
 function renderBoards(){
-  var host=$("boards");host.textContent="";
-  var rows=peers(),any=false;
-  PERIODS.forEach(function(p,pi){
-    var cards=CATS.map(function(c){
-      var list=rows.filter(function(r){return r.cat===c[0]&&r.ret[pi]!=null});
-      list.sort(function(a,b){return S.mode==="top"?b.ret[pi]-a.ret[pi]:a.ret[pi]-b.ret[pi]});
-      return [c[0],list.slice(0,5)];
-    });
-    if(!cards.some(function(c){return c[1].length}))return;
-    any=true;
-    var sec=document.createElement("div");
-    var h="<h2 class=\"t\">"+esc(p[0])+"</h2><div class=\"rail\" tabindex=\"0\" aria-label=\""+esc(p[0])+" categories, swipe sideways\">";
-    cards.forEach(function(c){
-      h+="<div class=\"card\"><h3>"+esc(c[0])+"</h3>";
-      if(!c[1].length)h+="<div class=\"empty\">No scheme has this much history yet.</div>";
-      c[1].forEach(function(r,i){
-        h+="<button class=\"row\" type=\"button\" data-id=\""+esc(r.id)+"\"><span class=\"rk\">"+(i+1)+"</span><span class=\"nm\">"+nameRow(r)+"<span>"+esc(r.sif)+"</span></span><span class=\"val "+cls(r.ret[pi])+"\">"+fmtPct(r.ret[pi])+"</span></button>";
-      });
-      h+="</div>";
-    });
-    sec.innerHTML=h+"</div>";host.appendChild(sec);
+  var host=$("boards"),seg=$("bPeriods");if(!host||!seg)return;
+  if(S.bp==null)S.bp=0;
+  seg.innerHTML=BP.map(function(b){return "<button type=\"button\" data-bp=\""+b[1]+"\" aria-pressed=\""+(S.bp===b[1])+"\">"+esc(b[0])+"</button>"}).join("");
+  var pi=S.bp,rows=peers(),nd=rows.length?rows[0].navDate:"",any=false,h="";
+  CATS.forEach(function(c){
+    var list=rows.filter(function(r){return r.cat===c[0]&&r.ret[pi]!=null}).sort(function(a,b){return b.ret[pi]-a.ret[pi]});
+    if(!list.length)return;any=true;
+    var top=list.slice(0,5),rest=list.slice(5),bot=rest.slice(-5).reverse();   // the bottom list never repeats a fund shown in the top list
+    h+="<div class=\"card bcard\"><h3>"+esc(c[0])+"<span class=\"bn\">"+list.length+(list.length===1?" fund":" funds")+"</span></h3><div class=\"bcols\"><div><div class=\"bh up\">Top "+top.length+"</div>"+top.map(function(r,i){return boardRow(r,i+1,pi)}).join("")+"</div>"
+      +"<div><div class=\"bh dn\">Bottom "+(bot.length||"")+"</div>"+(bot.length?bot.map(function(r,i){return boardRow(r,list.length-bot.length+ (bot.length-i),pi)}).join(""):"<div class=\"empty\">"+(list.length<=5?"All funds are already shown in the top list.":"No more funds.")+"</div>")+"</div></div></div>";
   });
-  if(!any)host.innerHTML="<div class=\"empty\">"+(S.rows.length?"No returns to show for this plan yet.":"No data loaded yet.")+"</div>";
+  host.innerHTML=any?"<div class=\"bgrid\">"+h+"</div>":"<div class=\"empty\">"+(S.rows.length?"No scheme has a "+esc(PERIODS[pi][0])+" return yet.":"No data loaded yet.")+"</div>";
+  var nt=$("bNote");if(nt)nt.textContent=S.rows.length?S.plan+" Growth plans, ranked inside each category on the "+PERIODS[pi][0].toLowerCase()+" return"+(nd?" up to the NAV of "+nd:"")+". Funds with less history than this period are left out. Past returns do not indicate future returns.":"";
 }
 
 /* ---------- bell curve ---------- */
@@ -1885,8 +1897,7 @@ async function load(force){
 }
 function bind(){
   function pr(a,b,on){a.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-pressed",on?"false":"true")}
-  $("mTop").onclick=function(){S.mode="top";pr($("mTop"),$("mBot"),true);renderAll()};
-  $("mBot").onclick=function(){S.mode="bottom";pr($("mTop"),$("mBot"),false);renderAll()};
+  $("bPeriods").onclick=function(ev){var b=ev.target.closest("[data-bp]");if(!b)return;S.bp=+b.dataset.bp;renderBoards()};
   $("pReg").onclick=function(){S.plan="Regular";S.fom=null;pr($("pReg"),$("pDir"),true);renderAll()};
   $("pDir").onclick=function(){S.plan="Direct";S.fom=null;pr($("pReg"),$("pDir"),false);renderAll()};
   $("refresh").onclick=function(){load(true)};
