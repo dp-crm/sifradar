@@ -6,7 +6,8 @@ import json, re, sys, datetime as dt
 import requests
 
 INDICES = ["NIFTY 100", "NIFTY 500", "NIFTY TOTAL MARKET", "NIFTY MIDCAP 150", "NIFTY SMALLCAP 250",
-           "NIFTY MIDSMALLCAP400 50:50", "NIFTY500 MULTICAP 50:25:25"]
+           "NIFTY MIDSMALLCAP400 50:50", "NIFTY500 MULTICAP 50:25:25",
+           "NIFTY 50", "NIFTY MIDSMALLCAP 400"]
 URL = "https://www.niftyindices.com/BackPage/getTotalReturnIndexString"
 PAGE = "https://www.niftyindices.com/reports/historical-data"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -33,18 +34,26 @@ def main():
     s = requests.Session(); s.headers["User-Agent"] = UA
     try: s.get(PAGE, timeout=30)
     except Exception as e: print("warning: page visit failed:", e)
-    end = dt.date.today(); start = end - dt.timedelta(days=20)
-    f = lambda d: d.strftime("%d-%b-%Y")
+    end = dt.date.today(); f = lambda d: d.strftime("%d-%b-%Y")
+    FIRST = dt.date(2025, 10, 1)   # a new index (or one with a short history) is loaded from here, in 150-day pieces
     failed = []
     for name in INDICES:
-        cinfo = "{'name':'%s','startDate':'%s','endDate':'%s','indexName':'%s'}" % (name, f(start), f(end), name)
+        have = store["series"].get(name, {})
+        full = (not have) or min(have) > "2025-10-10"
+        wins, a = [], (FIRST if full else end - dt.timedelta(days=20))
+        while a <= end:
+            b = min(a + dt.timedelta(days=150), end); wins.append((a, b)); a = b + dt.timedelta(days=1)
         try:
-            r = s.post(URL, data=json.dumps({"cinfo": cinfo}), timeout=60, headers={
-                "Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
-                "Referer": PAGE, "Accept": "application/json, text/javascript, */*; q=0.01"})
-            if r.status_code != 200:
-                raise RuntimeError("HTTP %s: %s" % (r.status_code, r.text[:200].replace("\n", " ")))
-            rows = json.loads(r.text); rows = json.loads(rows["d"] or "[]") if isinstance(rows, dict) else rows
+            rows = []
+            for start, stop in wins:
+                cinfo = "{'name':'%s','startDate':'%s','endDate':'%s','indexName':'%s'}" % (name, f(start), f(stop), name)
+                r = s.post(URL, data=json.dumps({"cinfo": cinfo}), timeout=60, headers={
+                    "Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
+                    "Referer": PAGE, "Accept": "application/json, text/javascript, */*; q=0.01"})
+                if r.status_code != 200:
+                    raise RuntimeError("HTTP %s: %s" % (r.status_code, r.text[:200].replace("\n", " ")))
+                part = json.loads(r.text); part = json.loads(part["d"] or "[]") if isinstance(part, dict) else part
+                rows += part
             got = 0
             for row in rows:
                 d = iso(next((row[k] for k in row if k.lower() in ("date", "historicaldate")), ""))
