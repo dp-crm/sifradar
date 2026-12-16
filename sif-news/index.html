@@ -920,6 +920,30 @@ html.mm #chatDock>*{pointer-events:auto}
 html.mm #chatFab{min-height:44px;padding:0 18px;font-size:14px;box-shadow:0 4px 16px rgba(10,40,45,.3)}
 html.mm #chatPanel{width:100%}
 html.mm footer{padding-bottom:88px}
+/* 16 Dec 2026: bigger logo and name; brand-green phrase in the headline; Consistency Ranking pill */
+.hdr-logo svg{width:42px;height:42px}
+.hdr-logo{font-size:28px;gap:12px}
+.hdr-tag{font-size:11.5px}
+.hgr{color:var(--accent)}
+.usp{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 18px;padding:10px 16px;border:1.5px solid var(--accent);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;max-width:100%}
+.usp:hover{box-shadow:0 4px 16px rgba(11,110,110,.2)}
+.usp .uh{display:flex;align-items:center;gap:10px}
+.usp .ut{font-family:var(--serif);font-weight:800;font-size:24px;line-height:1.1;background:linear-gradient(90deg,#0f9d8a,#e0a100,#e4572e,#8b5cf6,#0f9d8a);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;animation:uspg 4s linear infinite}
+.usp .us{font-size:14px;color:var(--muted);line-height:1.35}
+.usp .unew{padding:3px 9px;border-radius:999px;color:#fff;font-size:11px;font-weight:800;letter-spacing:.1em;background:#e4572e;animation:uspn 1.4s linear infinite}
+@keyframes uspg{to{background-position:300% 0}}
+@keyframes uspn{0%{background:#e4572e;opacity:1}25%{background:#e0a100;opacity:.35}50%{background:#8b5cf6;opacity:1}75%{background:#0f9d8a;opacity:.35}100%{background:#e4572e;opacity:1}}
+@media (prefers-reduced-motion:reduce){.usp .ut{animation:none;background-size:100% 100%}.usp .unew{animation:none}}
+html.mm .usp .ut{font-size:21px}
+.dsr .dbd{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
+@media (max-width:1099px){.hdr-logo svg{width:36px;height:36px}.hdr-logo{font-size:24px}}
+html.mm .hdr-bar .hdr-logo{font-size:19px;gap:6px}
+html.mm .hdr-bar .hdr-logo svg{width:30px;height:30px}
+html.mm .hdr-bar .hdr-tag{font-size:9px}
+@media (max-width:400px){html.mm .hdr-bar .hdr-logo{font-size:18px}html.mm .hdr-bar .hdr-logo svg{width:28px;height:28px}}
+@media (max-width:375px){html.mm .hdr-bar .hdr-logo{font-size:17px;gap:5px}html.mm .hdr-bar .hdr-logo svg{width:26px;height:26px}html.mm .hdr-bar .hdr-tag{font-size:8px}}
+@media (max-width:339px){html.mm .hdr-bar .hdr-logo{font-size:0;gap:0}html.mm .hdr-bar .hdr-logo svg{width:28px;height:28px}}
+html.mm .hdr-bar .hdr-meta{font-size:8px;letter-spacing:-.15px}
 </style>
 </head><body>
 
@@ -956,7 +980,8 @@ html.mm footer{padding-bottom:88px}
     <section class="land" aria-label="SIF Radar at a glance">
       <div class="lq lq-head">
         <p class="eyebrow">Specialised Investment Funds</p>
-        <h1 class="hero-h">The Most Trusted Specialised Investment Fund (SIF) Platform in India</h1>
+        <h1 class="hero-h">The Most Trusted <span class="hgr">Specialised Investment Fund (SIF)</span> Platform in India</h1>
+        <button type="button" class="usp" data-go="quart" aria-label="Consistency Ranking, new. Open the ranking"><span class="uh"><span class="ut">Consistency Ranking</span><span class="unew">NEW</span></span><span class="us">See which SIFs stay in the top 25%, month after month.</span></button>
         <p class="hero-p">Every SIF in one place: daily NAV, returns, risk and a monthly ranking, in plain words.</p>
         <div class="cta"><button type="button" class="btn btn-p" data-go="quart">See the ranking</button><button type="button" class="btn btn-g" data-go="find">Find My SIF</button></div>
         <p class="muted asof" id="asof">Loading data…</p>
@@ -2611,14 +2636,29 @@ function bind(){
     var T=function(x){return newsNorm(x)};
     function words(q){return T(q).trim().split(/\s+/).filter(Boolean)}
     function hit(hay,ws){for(var i=0;i<ws.length;i++)if(hay.indexOf(ws[i])<0)return false;return true}
+    /* pages and sections of the site, searchable by name or topic */
+    var PAGES=[["Home","boards","Saved funds, top and bottom funds by category, industry AUM and latest news","home saved funds top bottom category industry aum assets"],
+      ["Ranking","quart","Month-by-month ranking of every SIF within its category","ranking month by month quartile top 25% bottom 25% category rank"],
+      ["Consistency Ranking","quart","Gold, Silver and C1 to C4 badges: which funds stay in the top group month after month","consistency ranking gold silver badge c1 c2 c3 c4 steady"],
+      ["Screener","screen","Filter every SIF by category, fund house, rank, consistency, return and fall","screener filter table sort columns"],
+      ["Find My SIF","find","Answer three questions and see up to three matching funds","find my sif match questions"],
+      ["What if","whatif","See what a past start date would have felt like","what if past start date sip lumpsum"],
+      ["Fall Cushion","cush","How much each fund fell when the market fell","fall cushion downside market fall"],
+      ["\u20b910 lakh Pain Meter","pain","What \u20b910 lakh would have gone through since the fund's first NAV","pain meter 10 lakh worst dip drawdown"],
+      ["Fund Personality","persona","One plain line on how each fund behaves","fund personality behaviour"],
+      ["Compare funds","short","Put funds side by side","compare side by side shortlist"],
+      ["SIF News","news","Headlines and a monthly archive of SIF news","sif news headlines archive"],
+      ["Feedback","feedback","Tell us what to improve","feedback contact suggestion report"]];
+    function pages(ws){return PAGES.filter(function(x){return hit(T(x[0]+" "+x[3]),ws)}).sort(function(a,b){return (T(b[0]).indexOf(ws[0])===0)-(T(a[0]).indexOf(ws[0])===0)}).slice(0,4)}
     function run(q){
-      var ws=words(q),out={f:[],h:[],n:[],nAll:0,fAll:0};if(!ws.length)return out;
+      var ws=words(q),out={f:[],h:[],n:[],p:[],nAll:0,fAll:0};if(!ws.length)return out;
       var seenName={};
       peers().forEach(function(r){
         var hs=houseOf(r),nm=T(shortName(r.name)),hz=T(r.sif+" "+(hs?hs.full+" "+hs.short:"")),ct=T(r.cat||"");
         if(!hit(nm+" "+hz+" "+ct,ws))return;
         var sc=hit(nm,ws)?(nm.indexOf(ws[0])===0?100:nm.indexOf(" "+ws[0])>=0?80:60):hit(hz,ws)?40:20;
         out.f.push({r:r,sc:sc,nm:nm})});
+      out.p=pages(ws);
       out.f.sort(function(a,b){return b.sc-a.sc||a.nm.localeCompare(b.nm)});out.fAll=out.f.length;out.f=out.f.slice(0,6);
       var hm={};peers().forEach(function(r){var hs=houseOf(r),k=hs?hs.short:"Other";var o=hm[k]||(hm[k]={k:k,full:hs?hs.full:"Other",n:0});o.n++});
       Object.keys(hm).forEach(function(k){var o=hm[k];if(hit(T(o.k+" "+o.full),ws))out.h.push(o)});
@@ -2630,12 +2670,13 @@ function bind(){
       var q=inp.value.trim();items=[];act=-1;
       if(q.length<1){box.hidden=true;inp.setAttribute("aria-expanded","false");return}
       var o=run(q),h="";
-      if(o.f.length){h+=g("Funds");o.f.forEach(function(x){var r=x.r,hs=houseOf(r);items.push({t:"f",id:r.id});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(shortName(r.name))+'</b><span>'+esc((hs?hs.short:r.sif)+" · "+(r.cat||""))+'</span></button>'});
+      if(o.f.length){h+=g("Funds");o.f.forEach(function(x){var r=x.r,q=latestQ(r);items.push({t:"f",id:r.id});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(shortName(r.name))+'</b><span class="dbd">'+(q?'<span class="qb" data-q="'+q.q+'">'+QW[q.q]+'</span>':'')+cBadge(consOf(r))+'</span></button>'});
         if(o.fAll>o.f.length){items.push({t:"fa",q:q});h+='<button type="button" class="di more" role="option" data-i="'+(items.length-1)+'">See all '+o.fAll+' matching funds</button>'}}
       if(o.h.length){h+=g("Fund houses");o.h.forEach(function(x){items.push({t:"h",k:x.k});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(x.k)+'</b><span>'+esc(x.full)+" · "+x.n+" fund"+(x.n===1?"":"s")+'</span></button>'})}
       if(S.news==null){h+=g("News")+'<div class="dn">Loading news…</div>';if(S.mcp)loadNews().then(function(){if(inp.value.trim()===q)draw()},function(){})}
       else if(o.n.length){h+=g("News");o.n.forEach(function(n){items.push({t:"n",n:n});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(n.h)+'</b><span>'+esc(fdate(n.d))+'</span></button>'});
         if(o.nAll>o.n.length){items.push({t:"na",q:q});h+='<button type="button" class="di more" role="option" data-i="'+(items.length-1)+'">See all '+o.nAll+' matching headlines</button>'}}
+      if(o.p&&o.p.length){h+=g("Website content");o.p.forEach(function(x){items.push({t:"p",tab:x[1]});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span></button>'})}
       if(!items.length&&S.news!=null)h='<div class="dn">Nothing matches all of these words. Try fewer or shorter words.</div>';
       box.innerHTML=h;box.hidden=false;inp.setAttribute("aria-expanded","true")}
     function close(){box.hidden=true;inp.setAttribute("aria-expanded","false")}
@@ -2646,6 +2687,7 @@ function bind(){
       else if(it.t==="h"){S.fQ="";$("fQ").value="";S.fCat="";S.f={house:it.k};var hs=$("fHouse");if(hs)hs.value=it.k;setTab("screen");renderScreen();var h=$("fHouse");if(h)h.value=it.k}
       else if(it.t==="n"){var n=it.n;S.nf={y:n.d.slice(0,4),m:n.d.slice(5,7),q:"",lim:50};setTab("news");renderNews();
         setTimeout(function(){var ds=document.querySelectorAll("#nfOut details.nws");for(var i=0;i<ds.length;i++){var h3=ds[i].querySelector("h3");if(h3&&h3.textContent===n.h){ds[i].open=true;ds[i].scrollIntoView({block:"center"});break}}},120)}
+      else if(it.t==="p"){setTab(it.tab);window.scrollTo(0,0)}
       else if(it.t==="na"){S.nf={y:S.nf&&S.nf.y,m:S.nf&&S.nf.m,q:it.q,lim:50};setTab("news");renderNews()}}
     /* animated hint: types out, waits, erases, next line. Plain static text for people who prefer reduced motion. */
     var ph=document.createElement("span");ph.className="ph";ph.setAttribute("aria-hidden","true");inp.parentNode.appendChild(ph);
