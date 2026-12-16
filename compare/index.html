@@ -720,6 +720,68 @@ html.mm .lq-news .nwsw{height:auto!important;min-height:0;overflow:visible;-webk
 html.mm .lq-news .rdrd{display:none}
 html.mm .lq-news .rdrh{font-size:15px;line-height:1.35}
 html.mm .lq-news .radh{flex-direction:row;justify-content:space-between;align-items:center}
+/* ---- round 2 (16 Dec 2026): compact tables, collapsible intros, footer grid, Labs side menu, News headlines ---- */
+details.hd{margin:0 0 6px}
+details.hd>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;min-height:40px}
+details.hd>summary::-webkit-details-marker{display:none}
+details.hd>summary h2{margin:0}
+details.hd>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 6px 3px 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+details.hd[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+details.hd>.lead{margin:2px 0 10px}
+html.mm details.hd>summary{min-height:44px}
+html.mm details.hd>summary h2{font-size:21px}
+html.mm .view>details.hd:first-child,html.mm .view>img+details.hd{margin-top:0}
+/* scheme cell: name 1 to 2 lines, rank badge at the end of the name, Add to compare below. Same on Ranking and Screener */
+td:first-child .nmrow{display:block;line-height:1.3}
+td:first-child .nmrow b{display:inline;white-space:normal;overflow-wrap:anywhere}
+td:first-child .nmrow .qb,td:first-child .nmrow .pt,td:first-child .nmrow .chip,td:first-child .nmrow .stale{display:inline-block;margin-left:6px;vertical-align:1px}
+td:first-child .cmpb{display:inline-flex;align-items:center;margin-top:4px;min-height:26px}
+.mtab td,#tbl td{padding-top:6px;padding-bottom:6px}
+html.mm td:first-child .cmpb{position:relative;min-height:28px;margin-top:3px}
+html.mm td:first-child .cmpb::after{content:"";position:absolute;inset:-8px -6px}
+html.mm #tbl td:first-child .note{display:none}
+html.mm td:first-child .nmrow b{font-size:12.5px;letter-spacing:-.005em}
+html.mm td:first-child,html.mm th:first-child{width:204px;min-width:204px;max-width:204px}
+html.mm td:first-child .nmrow .qb,html.mm td:first-child .nmrow .pt{font-size:10px;padding:1px 5px;margin-left:4px}
+html.mm .view>.dd{display:none}
+html.mm .sfn{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+html.mm .sfn #sfOpen{grid-column:1;justify-content:center}
+html.mm .sfn #sfCols{grid-column:2;margin-left:0!important;justify-content:center}
+html.mm .sfn #sfCount{grid-column:1/-1;order:3;font-size:12px}
+html.mm .sfn #sfClear{grid-column:1/-1;order:4}
+html.mm #newsAll .wfg{display:grid!important;grid-template-columns:1fr 1fr;max-width:none!important;gap:8px}
+html.mm .mtab td,html.mm #tbl td{padding-top:5px;padding-bottom:5px}
+/* footer: columns that fit the screen */
+@media (max-width:900px){.ft-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.ft-brand{grid-column:1/-1}}
+html.mm .ft-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;padding-top:18px}
+html.mm .ft-col[aria-label="Explore"]{display:none}
+html.mm .ft-brand{grid-column:1/-1}
+html.mm .ft-col{gap:0}
+html.mm .ft-col h4{margin-bottom:2px}
+html.mm .ft-base{flex-direction:column;gap:4px}
+/* SIF Labs: menu down the left side, the chosen tool opens on the right */
+.lab:not([hidden]){display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:24px;align-items:start}
+.lab>.labstrip{grid-column:1;grid-row:1/span 30;position:sticky;top:116px;margin:0;overflow:visible}
+.lab>*:not(.labstrip){grid-column:2;min-width:0}
+.labnav{display:flex;flex-direction:column;gap:6px;width:100%;max-width:100%;background:none;border:0;padding:0;overflow:visible}
+.labnav button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;line-height:1.25;text-align:left;white-space:normal}
+.labnav button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.labnav .ln{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent-s);color:var(--accent);font-size:11px;font-weight:700}
+.labnav button[aria-pressed="true"] .ln{background:rgba(255,255,255,.22);color:#fff}
+html.mm .lab:not([hidden]){grid-template-columns:100px minmax(0,1fr);column-gap:10px}
+.lab>h2.t{margin-top:0}
+html.mm .lab>.labstrip{top:72px}
+html.mm .labnav button{padding:6px 5px;gap:4px;font-size:11.5px;overflow-wrap:anywhere}
+html.mm .labnav .ln{width:16px;height:16px;font-size:10px}
+html.mm .lab>.dd{display:none}
+/* SIF News: headline only, arrow opens the explanation */
+.nws{padding:0 14px;gap:0}
+.nws>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:44px;padding:10px 0}
+.nws>summary::-webkit-details-marker{display:none}
+.nws>summary h3{flex:1 1 auto;font-size:16px;margin:0}
+.nws>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 4px 3px 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
+.nws[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
+.nws .nwb{display:flex;flex-direction:column;gap:6px;padding:0 0 12px;border-top:1px solid var(--line);padding-top:10px}
 /* ---- phone-only upgrades (16 Dec 2026). Everything below is under html.mm or hidden by default, so tablets, laptops and desktop windows keep the full site ---- */
 /* filter sheet */
 .sf-h,.sf-f,#sfOpen,#sfBack{display:none}
@@ -764,11 +826,10 @@ html.mm .inst-b .instgo{background:var(--accent);border-color:var(--accent);colo
 /* brand tagline under the name, all screen sizes */
 .hdr-nm{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.1}
 .hdr-tag{display:block;margin-top:2px;font:500 10px/1.1 var(--sans,inherit);letter-spacing:.06em;color:var(--muted);white-space:nowrap}
-html.mm .hdr-bar .hdr-logo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:6px;row-gap:0}
-html.mm .hdr-bar .hdr-logo svg{grid-row:1;grid-column:1}
-html.mm .hdr-bar .hdr-nm{display:contents}
-html.mm .hdr-bar .hdr-name{grid-row:1;grid-column:2}
-html.mm .hdr-bar .hdr-tag{grid-row:2;grid-column:1/-1;font-size:8.5px;letter-spacing:0;margin-top:1px}
+html.mm .hdr-bar .hdr-logo{gap:5px}
+html.mm .hdr-bar .hdr-tag{font-size:9px;letter-spacing:0;margin-top:1px}
+@media (max-width:400px){html.mm .hdr-bar .hdr-tag{font-size:8.5px;letter-spacing:-.01em}}
+@media (max-width:370px){html.mm .hdr-bar .hdr-tag{font-size:8px}}
 /* ---- phone menu (16 Dec 2026): html.mm is set by the device check (phone in any orientation, or any window up to 720px); tablets and laptops keep the tab row ---- */
 .mbtn{display:none}
 html.mm .mbtn{display:inline-flex;gap:8px;min-height:44px;padding:0 12px;font-size:15px}
@@ -778,14 +839,18 @@ html.mm .mbtn svg{flex:none}
 /* phone top bar (16 Dec 2026): one sticky row = Menu, logo, Regular/Direct, theme. JS (hdrPlace) moves these into #hdrBar on phones and back on bigger screens. The menu list opens right under the bar. */
 .hdr-bar{display:contents}
 html.mm header.hdr{display:contents}
-html.mm .hdr-bar{display:flex;align-items:center;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);margin:0 -16px;padding:6px 16px;border-bottom:1px solid var(--line)}
+html.mm .hdr-bar{display:flex;align-items:center;gap:5px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);margin:0 -16px;padding:6px 16px;border-bottom:1px solid var(--line)}
 html.mm .hdr-bar .mbtn{order:1;flex:none;width:44px;min-width:44px;padding:0;justify-content:center}
 html.mm .hdr-bar .mbtn span{display:none}
 html.mm .hdr-bar .hdr-logo{order:2;flex:1 1 auto;min-width:0;gap:6px;font-size:16px;white-space:nowrap}
 html.mm .hdr-bar .hdr-logo svg{width:24px;height:24px;flex:none}
-html.mm .hdr-bar .plan{order:3;flex:none}
+html.mm .hdr-bar .hdr-pc{order:3;flex:none;display:flex;flex-direction:column;align-items:stretch;gap:1px}
+html.mm .hdr-bar .plan{flex:none}
+html.mm .hdr-bar .hdr-meta{display:block;margin:0;padding:0;border:0;width:auto;text-align:center;font-size:10.5px;line-height:1.2;white-space:nowrap}
 html.mm .hdr-bar .plan .seg{padding:2px;gap:2px}
-html.mm .hdr-bar .plan .seg button{min-height:44px;padding:0 8px;font-size:13px}
+html.mm .hdr-bar .plan .seg{padding:2px;gap:2px}
+html.mm .hdr-bar .plan .seg button{position:relative;min-height:28px;padding:0 8px;font-size:12px;border-radius:7px}
+html.mm .hdr-bar .plan .seg button::after{content:"";position:absolute;inset:-8px -2px}
 html.mm .hdr-bar .thm{order:4;flex:none;padding:0;width:44px;min-width:44px;min-height:44px;justify-content:center}
 html.mm .thm .thm-t,html.mm .plan-l,html.mm #refresh{display:none}
 .mbtn{display:none}
@@ -798,8 +863,7 @@ html.mm .hdr-bar .hdr-nav.open{display:flex}
 html.mm .hdr-nav button{width:100%;min-height:48px;padding:0 20px;text-align:left;font-size:16px;font-weight:500;color:var(--ink);border:0;border-left:3px solid transparent;border-bottom:1px solid var(--line);border-radius:0;background:none}
 html.mm .hdr-nav button:last-child{border-bottom:0}
 html.mm .hdr-nav button[aria-pressed="true"]{color:var(--accent);font-weight:700;background:var(--accent-s);border-left-color:var(--accent)}
-html.mm .hdr-search{margin:8px 0 0;width:100%}
-html.mm header.hdr .hdr-meta{display:block;margin:4px 0 0;padding:0 0 8px;width:auto;text-align:left;font-size:12px;white-space:nowrap;border-bottom:1px solid var(--line)}
+html.mm .hdr-search{margin:8px 0;width:100%}
 html.mm .hdr-meta span:not(:nth-child(2)){display:none}
 @media (max-width:375px){html.mm .hdr-bar .hdr-logo{font-size:15px;gap:5px}html.mm .hdr-bar .hdr-logo svg{width:22px;height:22px}}
 @media (max-width:339px){html.mm .hdr-bar .hdr-nm{display:none}html.mm .hdr-bar .hdr-logo{font-size:0;gap:0}html.mm .hdr-bar .hdr-logo svg{width:26px;height:26px}}
@@ -881,7 +945,7 @@ html.mm footer{padding-bottom:88px}
     </div>
   </section>
 
-  <section class="view" id="v-find" hidden>
+  <section class="view lab" id="v-find" hidden>
     <div class="labstrip"></div>
     <img class="dd dr s" src="/img/telescope.webp" width="180" height="164" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">Find My SIF</h2>
     <p class="lead">Answer three questions. You get up to three funds from the data in this page, ordered by consistency first. This is a screening aid built on past data, not a recommendation.</p>
@@ -889,12 +953,12 @@ html.mm footer{padding-bottom:88px}
     <div id="fndr" style="margin-top:14px"></div>
   </section>
 
-  <section class="view" id="v-labs" hidden><h2 class="t">SIF Labs</h2><p class="lead">Five tools that turn past NAV data into plain words. Pick one to start. Everything here is built on past data, not a prediction or a recommendation.</p><div id="labsBox"></div></section>
-  <section class="view" id="v-cush" hidden><div class="labstrip"></div><h2 class="t">Fall Cushion</h2><p class="lead">On the days the Nifty 500 fell, how much did each fund fall? A strong cushion means the fund fell far less than the market on those days.</p><div id="cushBox"></div></section>
-  <section class="view" id="v-pain" hidden><div class="labstrip"></div><h2 class="t">₹10 lakh Pain Meter</h2><p class="lead">The minimum SIF ticket is ₹10 lakh. If you had put that in on the fund's first NAV day, this is the worst dip you would have sat through and how long it took to recover.</p><div id="painBox"></div></section>
-  <section class="view" id="v-persona" hidden><div class="labstrip"></div><h2 class="t">Fund Personality</h2><p class="lead">One plain line for each fund: how bumpy it is, how it behaves when the market falls, and whether it follows the market. Funds are compared only with others in their own category.</p><div id="personaBox"></div></section>
+  <section class="view lab" id="v-labs" hidden><div class="labstrip"></div><h2 class="t">SIF Labs</h2><p class="lead">Five tools that turn past NAV data into plain words. Pick one to start. Everything here is built on past data, not a prediction or a recommendation.</p><div id="labsBox"></div></section>
+  <section class="view lab" id="v-cush" hidden><div class="labstrip"></div><h2 class="t">Fall Cushion</h2><p class="lead">On the days the Nifty 500 fell, how much did each fund fall? A strong cushion means the fund fell far less than the market on those days.</p><div id="cushBox"></div></section>
+  <section class="view lab" id="v-pain" hidden><div class="labstrip"></div><h2 class="t">₹10 lakh Pain Meter</h2><p class="lead">The minimum SIF ticket is ₹10 lakh. If you had put that in on the fund's first NAV day, this is the worst dip you would have sat through and how long it took to recover.</p><div id="painBox"></div></section>
+  <section class="view lab" id="v-persona" hidden><div class="labstrip"></div><h2 class="t">Fund Personality</h2><p class="lead">One plain line for each fund: how bumpy it is, how it behaves when the market falls, and whether it follows the market. Funds are compared only with others in their own category.</p><div id="personaBox"></div></section>
   <section class="view" id="v-news" hidden><h2 class="t">SIF news archive</h2><p class="lead">The top 5 items are added each morning from SEBI circulars, AMFI data and trusted news. Each item links to its reference page.</p><div id="newsAll"></div></section>
-  <section class="view" id="v-whatif" hidden><div class="labstrip"></div><img class="dd dr s" src="/img/tip.webp" width="180" height="173" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">What if I had invested?</h2><p class="lead">See what a past start date would have felt like, including the rough patches, using the fund's real NAV history.</p><div id="wfc"></div><div id="wfOut"></div></section>
+  <section class="view lab" id="v-whatif" hidden><div class="labstrip"></div><img class="dd dr s" src="/img/tip.webp" width="180" height="173" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">What if I had invested?</h2><p class="lead">See what a past start date would have felt like, including the rough patches, using the fund's real NAV history.</p><div id="wfc"></div><div id="wfOut"></div></section>
   <section class="view" id="v-feedback" hidden><h2 class="t">Feedback and suggestions</h2><p class="lead">Found something wrong, confusing or missing? Tell us. Every message reaches our inbox and is read by a person.</p><div id="fbBox"></div></section>
   <div id="cmpToast" role="status" aria-live="polite" hidden></div>
   <section class="view" id="v-short" hidden><h2 class="t">Compare funds</h2><p class="lead">Compare up to 5 funds side by side on every parameter and take the questions to your Personal Finance Professional.</p><div id="shortBox"></div></section>
@@ -1488,7 +1552,7 @@ function renderScreen(){
 var LABS=[["find","Find My SIF","Answer three questions and get up to three funds that match, ordered by consistency."],["whatif","What if","See what a past start date would have felt like, rough patches included."],["cush","Fall Cushion","How much each fund fell on the days the market fell."],["pain","₹10 lakh Pain Meter","The worst dip and the recovery time on the minimum ticket."],["persona","Fund Personality","A plain-words profile of each fund: swings, falls and market link."]];
 var LABTABS=["labs","find","whatif","cush","pain","persona"];
 function labStrip(t){[].forEach.call(document.querySelectorAll(".labstrip"),function(el){
-  el.innerHTML="<div class=\"seg labnav\" role=\"group\" aria-label=\"SIF Labs\"><button type=\"button\" data-go=\"labs\" aria-pressed=\"false\">All Labs</button>"+LABS.map(function(l){return "<button type=\"button\" data-go=\""+l[0]+"\" aria-pressed=\""+(l[0]===t?"true":"false")+"\">"+esc(l[1])+"</button>"}).join("")+"</div>"})}
+  el.innerHTML="<div class=\"seg labnav\" role=\"group\" aria-label=\"SIF Labs\"><button type=\"button\" data-go=\"labs\" aria-pressed=\""+(t==="labs"?"true":"false")+"\">All Labs</button>"+LABS.map(function(l,i){return "<button type=\"button\" data-go=\""+l[0]+"\" aria-pressed=\""+(l[0]===t?"true":"false")+"\"><span class=\"ln\">"+(i+1)+"</span><span>"+esc(l[1])+"</span></button>"}).join("")+"</div>"})}
 function renderLabs(){var b=$("labsBox");if(!b)return;
   b.innerHTML="<div class=\"labgrid\">"+LABS.map(function(l,i){return "<button type=\"button\" class=\"labcard\" data-go=\""+l[0]+"\"><span class=\"labn\">"+(i+1)+"</span><b>"+esc(l[1])+"</b><span>"+esc(l[2])+"</span><span class=\"labgo\">Open</span></button>"}).join("")+"</div><p class=\"note\">"+esc(PFP)+"</p>"}
 function fmtD(t){var d=new Date(t);return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+String(d.getUTCFullYear()).slice(2)}
@@ -1741,7 +1805,7 @@ async function loadNews(){
 }
 function newsItem(n){
   var host="";try{host=new URL(n.url).hostname.replace(/^www\./,"")}catch(e){}
-  return "<article class=\"nws\"><div class=\"nwh\"><span class=\"pt\">"+esc(n.cat||"News")+"</span><span class=\"muted\">"+esc(fdate(n.d))+"</span></div><h3>"+esc(n.h)+"</h3><p>"+esc(n.w)+"</p><div class=\"nwf\"><span class=\"muted\">"+esc(n.src)+"</span>"+(n.url?"<a href=\""+esc(n.url)+"\" target=\"_blank\" rel=\"noopener noreferrer\">Open the reference"+(host?" · "+esc(host):"")+" ↗</a>":"")+"</div></article>";
+  return "<details class=\"nws\"><summary><h3>"+esc(n.h)+"</h3></summary><div class=\"nwb\"><div class=\"nwh\"><span class=\"pt\">"+esc(n.cat||"News")+"</span><span class=\"muted\">"+esc(fdate(n.d))+"</span></div><p>"+esc(n.w)+"</p><div class=\"nwf\"><span class=\"muted\">"+esc(n.src)+"</span>"+(n.url?"<a href=\""+esc(n.url)+"\" target=\"_blank\" rel=\"noopener noreferrer\">Open the reference"+(host?" · "+esc(host):"")+" ↗</a>":"")+"</div></div></details>";
 }
 function fdate(d){var t=new Date(d+"T00:00:00Z");return t.getUTCDate()+" "+MON[t.getUTCMonth()]+" "+t.getUTCFullYear()}
 function renderNewsHome(){
@@ -1798,7 +1862,7 @@ function renderNews(){
   if(nf.m==null||(nf.m!==""&&!ms[nf.y][nf.m]))nf.m=mk[0];
   var list=S.news.filter(function(n){return n.d.slice(0,4)===nf.y&&(nf.m===""||n.d.slice(5,7)===nf.m)});
   var MONF=["January","February","March","April","May","June","July","August","September","October","November","December"];
-  var h="<h3 class=\"nwd\">4. SIF news archive</h3><div class=\"wfg\" style=\"max-width:520px\"><label>Year<select id=\"nfY\">"+yl.map(function(y){return "<option value=\""+y+"\""+(y===nf.y?" selected":"")+">"+y+"</option>"}).join("")+"</select></label><label>Month<select id=\"nfM\"><option value=\"\""+(nf.m===""?" selected":"")+">All months</option>"+mk.map(function(m){return "<option value=\""+m+"\""+(m===nf.m?" selected":"")+">"+MONF[+m-1]+"</option>"}).join("")+"</select></label></div>";
+  var h="<div class=\"wfg\" style=\"max-width:520px\"><label>Year<select id=\"nfY\">"+yl.map(function(y){return "<option value=\""+y+"\""+(y===nf.y?" selected":"")+">"+y+"</option>"}).join("")+"</select></label><label>Month<select id=\"nfM\"><option value=\"\""+(nf.m===""?" selected":"")+">All months</option>"+mk.map(function(m){return "<option value=\""+m+"\""+(m===nf.m?" selected":"")+">"+MONF[+m-1]+"</option>"}).join("")+"</select></label></div>";
   h+="<p class=\"note\">"+list.length+" item"+(list.length===1?"":"s")+" · "+(nf.m===""?nf.y:MONF[+nf.m-1]+" "+nf.y)+"</p>";
   var cur="",grp="";
   list.forEach(function(n){var m=n.d.slice(0,7);if(m!==cur){if(grp)h+="</div>";cur=m;h+="<h3 class=\"nwd nwm\">"+MONF[+m.slice(5,7)-1]+" "+m.slice(0,4)+"</h3><div class=\"nwl\">";grp=1}h+=newsItem(n)});
@@ -2248,12 +2312,21 @@ function hdrPlace(){
   var bar=$("hdrBar");if(!bar)return;
   var ph=document.documentElement.classList.contains("mm");
   if(!HP.items.length){
-    var ids=[$("menuBtn"),$("logo"),document.querySelector(".plan"),$("themeBtn"),$("tabs")];
-    ids.forEach(function(el){if(!el)return;var c=document.createComment("hp");el.parentNode.insertBefore(c,el);HP.items.push({el:el,c:c})})}
+    HP.pc=document.createElement("div");HP.pc.className="hdr-pc";HP.pc.id="hdrPc";
+    [[$("menuBtn"),bar],[$("logo"),bar],[HP.pc,bar,1],[document.querySelector(".plan"),HP.pc],[document.querySelector(".hdr-meta"),HP.pc],[$("themeBtn"),bar],[$("tabs"),bar]].forEach(function(a){
+      var el=a[0];if(!el)return;var o={el:el,to:a[1]};
+      if(!a[2]){var c=document.createComment("hp");el.parentNode.insertBefore(c,el);o.c=c}
+      HP.items.push(o)})}
   if(ph===HP.on)return;HP.on=ph;
-  HP.items.forEach(function(o){if(ph)bar.appendChild(o.el);else o.c.parentNode.insertBefore(o.el,o.c.nextSibling)});
+  HP.items.forEach(function(o){if(ph)o.to.appendChild(o.el);else if(o.c)o.c.parentNode.insertBefore(o.el,o.c.nextSibling);else o.el.remove()});
   if(!ph){menuOpen(false);sfSheet(false)}
 }
+/* headings with a long intro: heading only, arrow opens the explanation */
+function foldLeads(ids){ids.forEach(function(id){var v=$(id);if(!v)return;[].slice.call(v.querySelectorAll("h2.t")).forEach(function(h){
+  var n=h.nextElementSibling;if(!n||!n.classList.contains("lead"))return;
+  var d=document.createElement("details");d.className="hd";var sm=document.createElement("summary");h.parentNode.insertBefore(d,h);sm.appendChild(h);d.appendChild(sm);d.appendChild(n);
+  sm.addEventListener("click",function(){d.dataset.u="1"})})})}
+function leadSync(){var big=!document.documentElement.classList.contains("mm")&&window.innerWidth>=1100;[].forEach.call(document.querySelectorAll("details.hd"),function(d){if(!d.dataset.u)d.open=big})}
 function sfSheet(on){var f=$("sflt"),bk=$("sfBack"),o=$("sfOpen");if(!f||!bk)return;on=!!on&&document.documentElement.classList.contains("mm");f.classList.toggle("on",on);bk.hidden=!on;document.documentElement.classList.toggle("sfo-lock",on);if(o)o.setAttribute("aria-expanded",on?"true":"false");
   if(on){f.setAttribute("role","dialog");f.setAttribute("aria-modal","true");f.setAttribute("aria-label","Filters");var d=$("sfDone");if(d)d.focus()}else{f.removeAttribute("role");f.removeAttribute("aria-modal")}}
 function menuOpen(on){var n=$("tabs"),b=$("menuBtn");if(!n||!b)return;n.classList.toggle("open",!!on);b.setAttribute("aria-expanded",on?"true":"false");b.setAttribute("aria-label",on?"Close menu":"Open menu")}
@@ -2434,6 +2507,7 @@ async function load(force){
   $("refresh").disabled=false;
 }
 function bind(){
+  foldLeads(["v-quart","v-screen","v-news"]);leadSync();window.addEventListener("resize",leadSync);window.addEventListener("orientationchange",leadSync);
   hdrPlace();window.addEventListener("resize",hdrPlace);window.addEventListener("orientationchange",hdrPlace);
   function pr(a,b,on){a.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-pressed",on?"false":"true")}
   $("bPeriods").onclick=function(ev){var b=ev.target.closest("[data-bp]");if(!b)return;S.bp=+b.dataset.bp;renderBoards()};
