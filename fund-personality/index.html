@@ -13,6 +13,7 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b6e6e">
+<script>(function(){var h=document.documentElement;function d(){try{var coarse=matchMedia("(pointer:coarse)").matches,sm=Math.min(screen.width,screen.height),w=window.innerWidth,t=coarse&&sm<600?"phone":(coarse&&sm<1100?"tablet":"desktop");h.setAttribute("data-device",t);h.classList.toggle("mm",t==="phone"||w<=720)}catch(e){}}d();window.addEventListener("resize",d);window.addEventListener("orientationchange",d)})()</script>
 <script>(function(){try{var t=localStorage.getItem("sifTheme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0a1616":"#faf8f3")}catch(e){}})()</script>
 <style>
 /* Layout: masthead, sticky tab + filter bar, three views (Boards, Quartiles, Screener), detail sheet on tap. */
@@ -681,20 +682,19 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
 .bcols .row:nth-child(odd),.bcols2 .row:nth-child(even){--bk:#8a5cc2}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .bcols .row,:root:not([data-theme="light"]) .bcols2 .row{background:rgba(255,255,255,.04)}:root:not([data-theme="light"]) .bcols .row:nth-child(even){--bk:#6ea4e8}:root:not([data-theme="light"]) .bcols .row:nth-child(odd){--bk:#b28ae6}}
 :root[data-theme="dark"] .bcols .row,:root[data-theme="dark"] .bcols2 .row{background:rgba(255,255,255,.04)}:root[data-theme="dark"] .bcols .row:nth-child(even),:root[data-theme="dark"] .bcols2 .row:nth-child(odd){--bk:#6ea4e8}:root[data-theme="dark"] .bcols .row:nth-child(odd),:root[data-theme="dark"] .bcols2 .row:nth-child(even){--bk:#b28ae6}
-/* ---- phone menu (16 Dec 2026): on phones the tabs fold into one Menu button; tablets and laptops keep the tab row ---- */
+/* ---- phone menu (16 Dec 2026): html.mm is set by the device check (phone in any orientation, or any window up to 720px); tablets and laptops keep the tab row ---- */
 .mbtn{display:none}
-@media (max-width:720px){
-  .mbtn{display:inline-flex;gap:8px;min-height:44px;padding:0 12px;font-size:15px}
-  .mbtn svg{flex:none}
-  .mbtn .ic-x{display:none}.mbtn[aria-expanded="true"] .ic-x{display:inline}.mbtn[aria-expanded="true"] .ic-b{display:none}
-  .mbtn[aria-expanded="true"]{background:var(--accent-s)}
-  header.hdr .hdr-nav{display:none;order:5;flex:1 1 100%;flex-direction:column;flex-wrap:nowrap;overflow:visible;gap:0;margin:2px 0 8px;padding:4px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px}
-  header.hdr .hdr-nav.open{display:flex}
-  header.hdr .hdr-nav button{width:100%;min-height:48px;padding:0 16px;text-align:left;font-size:16px;font-weight:500;color:var(--ink);border:0;border-left:3px solid transparent;border-bottom:1px solid var(--line);border-radius:0;background:none}
-  header.hdr .hdr-nav button:last-child{border-bottom:0}
-  header.hdr .hdr-nav button[aria-pressed="true"]{color:var(--accent);font-weight:700;background:var(--accent-s);border-left-color:var(--accent)}
-  header.hdr .hdr-meta{order:6}
-}
+html.mm .mbtn{display:inline-flex;gap:8px;min-height:44px;padding:0 12px;font-size:15px}
+html.mm .mbtn svg{flex:none}
+.mbtn .ic-x{display:none}.mbtn[aria-expanded="true"] .ic-x{display:inline}.mbtn[aria-expanded="true"] .ic-b{display:none}
+.mbtn[aria-expanded="true"]{background:var(--accent-s)}
+html.mm header.hdr .hdr-nav{display:none;order:5;flex:1 1 100%;flex-direction:column;flex-wrap:nowrap;overflow:visible;gap:0;margin:2px 0 8px;padding:4px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px}
+html.mm header.hdr .hdr-nav.open{display:flex}
+html.mm header.hdr .hdr-nav button{width:100%;min-height:48px;padding:0 16px;text-align:left;font-size:16px;font-weight:500;color:var(--ink);border:0;border-left:3px solid transparent;border-bottom:1px solid var(--line);border-radius:0;background:none}
+html.mm header.hdr .hdr-nav button:last-child{border-bottom:0}
+html.mm header.hdr .hdr-nav button[aria-pressed="true"]{color:var(--accent);font-weight:700;background:var(--accent-s);border-left-color:var(--accent)}
+html.mm header.hdr .hdr-meta{order:6}
+html.mm header.hdr .hdr-r{order:2}
 </style>
 </head><body>
 
@@ -2252,7 +2252,7 @@ function bind(){
   $("menuBtn").onclick=function(ev){ev.stopPropagation();menuOpen(!$("tabs").classList.contains("open"))};
   document.addEventListener("click",function(ev){var n=$("tabs");if(n&&n.classList.contains("open")&&!ev.target.closest("#tabs,#menuBtn"))menuOpen(false)});
   document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&$("tabs").classList.contains("open")){menuOpen(false);$("menuBtn").focus()}});
-  window.addEventListener("resize",function(){if(window.innerWidth>720)menuOpen(false)});
+  window.addEventListener("resize",function(){if(!document.documentElement.classList.contains("mm"))menuOpen(false)});
   $("tabs").onclick=function(ev){var b=ev.target.closest("button");if(b)setTab(b.dataset.t)};
   $("qPeriods").onclick=function(ev){var b=ev.target.closest("button");if(b){S.qp=+b.dataset.p;renderQuart()}};
   $("fCat").onchange=function(){S.fCat=this.value;renderScreen()};
