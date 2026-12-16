@@ -14,7 +14,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b6e6e">
 <script>(function(){var h=document.documentElement;function d(){try{var coarse=matchMedia("(pointer:coarse)").matches,sm=Math.min(screen.width,screen.height),w=window.innerWidth,t=coarse&&sm<600?"phone":(coarse&&sm<1100?"tablet":"desktop");h.setAttribute("data-device",t);h.classList.toggle("mm",t==="phone"||w<=720)}catch(e){}}d();window.addEventListener("resize",d);window.addEventListener("orientationchange",d)})()</script>
-<script>(function(){try{var t=localStorage.getItem("sifTheme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0a1616":"#faf8f3")}catch(e){}})()</script>
+<script>(function(){try{var t=localStorage.getItem("sifTheme");if(t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0a1616":"#faf8f3")}catch(e){document.documentElement.setAttribute("data-theme","light")}})()</script>
 <style>
 /* Layout: masthead, sticky tab + filter bar, three views (Boards, Quartiles, Screener), detail sheet on tap. */
 :root{
@@ -857,6 +857,14 @@ html.mm .hdr-bar .hdr-tag{font-size:9px;letter-spacing:0;margin-top:1px}
 @media (max-width:400px){html.mm .hdr-bar .hdr-tag{font-size:8.5px;letter-spacing:-.01em}}
 @media (max-width:370px){html.mm .hdr-bar .hdr-tag{font-size:8px}}
 /* ---- phone menu (16 Dec 2026): html.mm is set by the device check (phone in any orientation, or any window up to 720px); tablets and laptops keep the tab row ---- */
+/* 16 Dec 2026: small square theme button level with the Regular/Direct capsule; NAV date no wider than the capsule; scheme column edge */
+html.mm .hdr-bar #themeBtn{align-self:flex-start;position:relative;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:8px;margin-top:1px}
+html.mm .hdr-bar #themeBtn::after{content:"";position:absolute;inset:-6px}
+html.mm .hdr-bar #themeBtn svg{width:16px;height:16px}
+html.mm .hdr-bar .hdr-pc{align-items:stretch}
+html.mm .hdr-bar .hdr-meta{width:0;min-width:100%;font-size:8.5px;letter-spacing:-.1px;overflow:hidden;text-overflow:clip}
+html.mm .hdr-bar .hdr-meta b{margin-left:2px}
+html.mm td:first-child,html.mm th:first-child{box-shadow:1px 0 0 var(--line)}
 .mbtn{display:none}
 html.mm .mbtn{display:inline-flex;gap:8px;min-height:44px;padding:0 12px;font-size:15px}
 html.mm .mbtn svg{flex:none}
@@ -2655,7 +2663,7 @@ bind();bindX();
 (function(){var t=routeTab();chatInit();if(!t){try{history.replaceState({},"",BASE+"/home/")}catch(e){}t="boards"}setTab(t,true);window.addEventListener("popstate",function(){setTab(routeTab()||"boards",true)})})();
 (function(){
   var btn=document.getElementById("themeBtn");if(!btn)return;
-  function isDark(){var t=document.documentElement.getAttribute("data-theme");return t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+  function isDark(){return document.documentElement.getAttribute("data-theme")==="dark"}
   function label(){var d=isDark();btn.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");var t=btn.querySelector(".thm-t");if(t)t.textContent=d?"Light":"Dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0a1616":"#faf8f3")}
   btn.addEventListener("click",function(){var n=isDark()?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("sifTheme",n)}catch(e){}label()});
   label();
