@@ -13,11 +13,12 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b6e6e">
+<script>(function(){try{var t=localStorage.getItem("sifTheme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t);var d=t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0a1616":"#faf8f3")}catch(e){}})()</script>
 <style>
 /* Layout: masthead, sticky tab + filter bar, three views (Boards, Quartiles, Screener), detail sheet on tap. */
 :root{
-  --bg:#f3f7f6; --surface:#ffffff; --ink:#0d2a2a; --muted:#4c6463; --line:#d8e2e0; --soft:#e7f0ee; --line2:#d8e2e0; --bd:#d8e2e0;
-  --accent:#0b6e6e; --accent-d:#084f4f; --accent-s:#e7f0ee;
+  --bg:#faf8f3; --surface:#fffefb; --ink:#14282a; --muted:#566362; --line:#e4dfd2; --soft:#f1eee5; --line2:#e4dfd2; --bd:#e4dfd2;
+  --accent:#0b6e6e; --accent-d:#084f4f; --accent-s:#e8f0ee;
   --gold:#0B6E6E; --good:#0f7a49; --bad:#b3382c; --chart:#0d2a2a;
   --q1:#0f7a49; --q2:#0b6e6e; --q3:#8a5a00; --q4:#b3382c;
   --q1s:#DDF0E5; --q2s:#E1EDF6; --q3s:#F7ECD2; --q4s:#F7DEDB;
@@ -36,6 +37,11 @@
   --gold:#3fb7b0; --good:#4cc88a; --bad:#f0746a; --chart:#e5f0ee;
   --q1:#4cc88a; --q2:#3fb7b0; --q3:#f1c76a; --q4:#f0746a;
   --q1s:#173226; --q2s:#1A2D3C; --q3s:#33291A; --q4s:#3A2220; --cs:#2B2247; --csi:#BBA6F5; --goldline:#8A6F1E; --goldbg1:#2A2412; --goldbg2:#1C1A10; color-scheme:dark}
+.thm{display:inline-flex;align-items:center;gap:6px;padding:0 12px;cursor:pointer}
+.thm .ico-sun{display:none}
+:root[data-theme="dark"] .thm .ico-sun{display:inline}:root[data-theme="dark"] .thm .ico-moon{display:none}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .thm .ico-sun{display:inline}:root:not([data-theme="light"]) .thm .ico-moon{display:none}}
+@media (max-width:640px){.thm .thm-t{display:none}.thm{padding:0 10px}}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--ink);font:14px/1.45 var(--sans);padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
@@ -683,6 +689,7 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
     <div class="hdr-meta" aria-label="Data status"><span>Schemes <b id="stN">–</b></span><span>NAV date <b id="stD">–</b></span><span>Updated <b id="stL">–</b></span></div>
     <div class="hdr-r">
       <div class="plan" role="group" aria-label="Plan: Regular or Direct"><span class="plan-l">Plan</span><div class="seg" id="planSeg"><button type="button" id="pReg" aria-pressed="true">Regular</button><button type="button" id="pDir" aria-pressed="false">Direct</button></div></div>
+      <button class="btn thm" id="themeBtn" type="button" aria-label="Switch to dark mode" title="Switch light / dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ico-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><g class="ico-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg><span class="thm-t">Dark</span></button>
       <button class="btn" id="refresh" type="button">Refresh</button>
     </div>
   </header>
@@ -2178,6 +2185,13 @@ function bind(){
 }
 bind();bindX();
 (function(){var t=routeTab();chatInit();if(!t){try{history.replaceState({},"",BASE+"/home/")}catch(e){}t="boards"}setTab(t,true);window.addEventListener("popstate",function(){setTab(routeTab()||"boards",true)})})();
+(function(){
+  var btn=document.getElementById("themeBtn");if(!btn)return;
+  function isDark(){var t=document.documentElement.getAttribute("data-theme");return t==="dark"||(t!=="light"&&window.matchMedia&&matchMedia("(prefers-color-scheme: dark)").matches)}
+  function label(){var d=isDark();btn.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");var t=btn.querySelector(".thm-t");if(t)t.textContent=d?"Light":"Dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0a1616":"#faf8f3")}
+  btn.addEventListener("click",function(){var n=isDark()?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("sifTheme",n)}catch(e){}label()});
+  label();
+})();
 try{var c=JSON.parse(localStorage.getItem("sifdesk2")||"null");if(c&&c.rows){S.rows=c.rows;S.loadedAt=c.at+" (saved)";renderAll()}}catch(e){}
 (async function(){
   try{S.mcp=window.claude?await window.claude.use("mcp"):null}catch(e){S.mcp=null}
