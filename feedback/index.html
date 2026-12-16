@@ -935,6 +935,11 @@ html.mm footer{padding-bottom:88px}
 @keyframes uspn{0%{background:#e4572e;opacity:1}25%{background:#e0a100;opacity:.35}50%{background:#8b5cf6;opacity:1}75%{background:#0f9d8a;opacity:.35}100%{background:#e4572e;opacity:1}}
 @media (prefers-reduced-motion:reduce){.usp .ut{animation:none;background-size:100% 100%}.usp .unew{animation:none}}
 html.mm .usp .ut{font-size:21px}
+.dsr .dtop{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;width:100%}
+.dsr .dtop .dbd{display:inline-flex;flex-wrap:wrap;align-items:center;gap:4px 6px;margin:0}
+.dsr .di .dtop{font-size:inherit;color:var(--ink)}
+.dsr .di .dk{font-size:10.5px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.dsr .di .dbd .qb,.dsr .di .dbd .ct,.dsr .di .dbd .cm{font-size:12px}
 .dsr .dbd{display:flex;gap:6px;flex-wrap:wrap;margin-top:2px}
 @media (max-width:1099px){.hdr-logo svg{width:36px;height:36px}.hdr-logo{font-size:24px}}
 html.mm .hdr-bar .hdr-logo{font-size:19px;gap:6px}
@@ -2670,7 +2675,7 @@ function bind(){
       var q=inp.value.trim();items=[];act=-1;
       if(q.length<1){box.hidden=true;inp.setAttribute("aria-expanded","false");return}
       var o=run(q),h="";
-      if(o.f.length){h+=g("Funds");o.f.forEach(function(x){var r=x.r,q=latestQ(r);items.push({t:"f",id:r.id});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(shortName(r.name))+'</b><span class="dbd">'+(q?'<span class="qb" data-q="'+q.q+'">'+QW[q.q]+'</span>':'')+cBadge(consOf(r))+'</span></button>'});
+      if(o.f.length){h+=g("Funds");o.f.forEach(function(x){var r=x.r,q=latestQ(r),cb=cBadge(consOf(r));items.push({t:"f",id:r.id});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><span class="dtop"><b>'+esc(shortName(r.name))+'</b><span class="dbd">'+(q?'<span class="dk">Rank</span><span class="qb" data-q="'+q.q+'">'+QW[q.q]+'</span>':'')+(cb?'<span class="dk">Consistency</span>'+cb:'')+'</span></span></button>'});
         if(o.fAll>o.f.length){items.push({t:"fa",q:q});h+='<button type="button" class="di more" role="option" data-i="'+(items.length-1)+'">See all '+o.fAll+' matching funds</button>'}}
       if(o.h.length){h+=g("Fund houses");o.h.forEach(function(x){items.push({t:"h",k:x.k});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(x.k)+'</b><span>'+esc(x.full)+" · "+x.n+" fund"+(x.n===1?"":"s")+'</span></button>'})}
       if(S.news==null){h+=g("News")+'<div class="dn">Loading news…</div>';if(S.mcp)loadNews().then(function(){if(inp.value.trim()===q)draw()},function(){})}
