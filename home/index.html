@@ -1134,7 +1134,7 @@ function pd(s){var m=/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/.exec(String(s||"").trim
 function fmtPct(n){return n==null?"–":(n>0?"+":"")+n.toFixed(2)+"%"}
 function f2(n){return n==null?"–":n.toFixed(2)}
 function cls(n){return n==null?"":n>0?"pos":n<0?"neg":""}
-var DIMS={"radar-wave": [245, 300], "telescope": [180, 164], "anil-meera": [180, 152], "tip": [180, 173], "magnify-card": [180, 153], "radar-learn": [180, 137], "sapling-growth": [158, 160], "no-results": [132, 170], "empty-box": [170, 143], "hourglass": [150, 128], "sprout": [115, 130], "loading": [134, 150], "shield": [93, 100], "error": [144, 170]};
+var DIMS={"radar-wave": [245, 300], "telescope": [180, 164], "tip": [180, 173], "magnify-card": [180, 153], "sapling-growth": [158, 160], "no-results": [132, 170], "empty-box": [170, 143], "hourglass": [150, 128], "sprout": [115, 130], "loading": [134, 150], "error": [144, 170]};
 function emp(n,msg){var d=DIMS[n]||[72,72];return "<div class=\"emp\"><img src=\""+BASE+"/img/"+n+".webp\" width=\""+d[0]+"\" height=\""+d[1]+"\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><div>"+msg+"</div></div>"}
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function catOf(c){for(var i=0;i<CATS.length;i++)if(CATS[i][1].test(c))return CATS[i][0];return null}
