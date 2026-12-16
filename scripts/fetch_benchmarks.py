@@ -11,6 +11,7 @@ INDICES = ["NIFTY 100", "NIFTY 500", "NIFTY TOTAL MARKET", "NIFTY MIDCAP 150", "
            "NIFTY 50 HYBRID COMPOSITE DEBT 50:50"]
 ALIASES = {"NIFTY 50 HYBRID COMPOSITE DEBT 50:50": ["NIFTY 50 HYBRID COMPOSITE DEBT 50:50 INDEX", "Nifty 50 Hybrid Composite Debt 50:50 Index", "NIFTY 50 Hybrid Composite debt 50:50 Index", "NIFTY 50 HYBRID COMPOSITE DEBT 50:50 Index"]}
 URL = "https://www.niftyindices.com/BackPage/getTotalReturnIndexString"
+PRICE_URL = "https://www.niftyindices.com/Backpage.aspx/getHistoricaldatatabletoString"
 PAGE = "https://www.niftyindices.com/reports/historical-data"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36")
@@ -59,6 +60,18 @@ def main():
                     part = json.loads(r.text); part = json.loads(part["d"] or "[]") if isinstance(part, dict) else part
                     if part:
                         print("  name accepted by niftyindices:", nm); break
+                if not part and name in ALIASES:   # TRI not published for this index: use the price index (no dividends) and say so
+                    for nm in [name] + ALIASES[name]:
+                        cinfo = "{'name':'%s','startDate':'%s','endDate':'%s','indexName':'%s'}" % (nm, f(start), f(stop), nm)
+                        r = s.post(PRICE_URL, data=json.dumps({"cinfo": cinfo}), timeout=60, headers={
+                            "Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
+                            "Referer": PAGE, "Accept": "application/json, text/javascript, */*; q=0.01"})
+                        print("  price endpoint", nm, "HTTP", r.status_code, r.text[:120].replace("\n", " "))
+                        if r.status_code == 200:
+                            pp = json.loads(r.text); pp = json.loads(pp["d"] or "[]") if isinstance(pp, dict) else pp
+                            if pp:
+                                part = [{"Date": x.get("HistoricalDate") or x.get("Date"), "Total Returns Index": x.get("CLOSE") or x.get("Close")} for x in pp]
+                                print("  price index used (no dividends):", nm); break
                 rows += part
             got = 0
             for row in rows:
