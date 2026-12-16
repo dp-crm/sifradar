@@ -1,18 +1,20 @@
 import re,json,requests
 s=requests.Session();s.headers["User-Agent"]="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
 P="https://www.niftyindices.com/reports/historical-data"
-pg=s.get(P,timeout=30).text
-m=re.search(r'id="HistoricalMenu"[^>]*>([^<]*)<',pg);print("PROBE menu",m.group(1) if m else None)
+s.get(P,timeout=30)
 H={"X-Requested-With":"XMLHttpRequest","Referer":P}
-r=s.post("https://www.niftyindices.com/BackPage/gethistoricaltypedata1",headers=H,timeout=30)
-print("PROBE types",r.status_code,r.text[:600])
-types=[x["indextype"] for x in json.loads(r.text) if x.get("indextype")]
-groups=[m.group(1) if m else ""]+["Historical Data","Equity","Multi Asset/Hybrid","HYBRID"]
-for g in dict.fromkeys(groups):
-  for t in types:
-    rr=s.post("https://www.niftyindices.com/BackPage/gethistoricaltypeindexdata",data={"cinfo[indextype]":t,"cinfo[indexgroup]":g},headers=H,timeout=30)
-    try:
-        names=[x["indextype"] for x in json.loads(rr.text)]
-    except Exception: names=[]
-    hits=[n for n in names if re.search(r"hybrid",n,re.I)]
-    print("PROBE list",repr(g),repr(t),len(names),hits[:10])
+t=requests.Session().get("https://www.niftyindices.com/assets/js/developer.js",timeout=30).text
+i=t.find("gethistoricaltypeSubindexdata");print("PROBE subjs",t[max(0,i-900):i+500].replace("\n"," ").replace("\r"," "))
+def post(u,d):
+    r=s.post("https://www.niftyindices.com/BackPage/"+u,data=d,headers=H,timeout=30);return r
+for key in ("cinfo[indextype]",):
+  for ty in ("Multi Asset","Equity"):
+    r=post("gethistoricaltypeSubindexdata",{key:ty,"cinfo[indexgroup]":"Historical Index Data"})
+    print("PROBE sub",ty,r.status_code,r.text[:500])
+    try: subs=[x.get("indextype") for x in json.loads(r.text)]
+    except Exception: subs=[]
+    for sb in subs:
+        rr=post("gethistoricaltypeindexdata",{"cinfo[indextype]":sb,"cinfo[indexgroup]":"Historical Index Data"})
+        try: names=[x["indextype"] for x in json.loads(rr.text)]
+        except Exception: names=[]
+        print("PROBE names",ty,"/",sb,len(names),[n for n in names if re.search("hybrid",n,re.I)])
