@@ -3,8 +3,14 @@
    - data/*.json: network first (always fresh when online), saved copy after 4 seconds or offline
    - images and icons: saved copy first, refreshed in the background
    Bump VERSION to clear old saved files. */
-var VERSION = 'sifradar-v1', SCOPE = self.registration.scope;
-self.addEventListener('install', function (e) { self.skipWaiting(); e.waitUntil(caches.open(VERSION).then(function (c) { return c.addAll([SCOPE + 'home/', SCOPE + 'icons/icon-192.png']).catch(function () {}); })); });
+var VERSION = 'sifradar-v2', SCOPE = self.registration.scope;
+self.addEventListener('install', function (e) {
+  self.skipWaiting();
+  var urls = ['home/', 'icons/icon-192.png', 'data/data.json', 'data/news.json', 'data/parameters.json'];
+  e.waitUntil(caches.open(VERSION).then(function (c) {
+    return Promise.all(urls.map(function (u) { return c.add(SCOPE + u).catch(function () {}); }));
+  }));
+});
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
@@ -24,13 +30,32 @@ function staleWhileRevalidate(req) {
     return m || net;
   });
 }
+/* data/*.json: answer from the saved copy straight away (a repeat visitor on a weak network sees data in milliseconds), fetch the new copy in the background, save it, and tell open pages if it changed so they can refresh themselves. With no saved copy (first visit) it simply waits for the network. */
+function dataFast(req, e) {
+  return caches.match(req).then(function (old) {
+    var oldCopy = old ? old.clone() : null;
+    var net = fetch(req.url, { cache: 'no-cache' }).then(function (res) {
+      if (!res || !res.ok) return res;
+      var copy = res.clone();
+      var done = Promise.all([oldCopy ? oldCopy.text() : Promise.resolve(null), copy.clone().text()]).then(function (t) {
+        return caches.open(VERSION).then(function (c) { return c.put(req, copy); }).then(function () {
+          if (old && t[0] !== t[1]) return self.clients.matchAll({ type: 'window' }).then(function (cl) { cl.forEach(function (w) { w.postMessage({ type: 'sif-data-fresh', url: req.url }); }); });
+        });
+      }).catch(function () {});
+      e.waitUntil(done);
+      return res;
+    });
+    if (old) { e.waitUntil(net.catch(function () {})); return old; }
+    return net.catch(function () { return Response.error(); });
+  });
+}
 self.addEventListener('fetch', function (e) {
   var req = e.request;
   if (req.method !== 'GET') return;
   var u = new URL(req.url);
   if (u.origin !== location.origin || u.href.indexOf(SCOPE) !== 0) return;
   var p = u.pathname;
-  if (req.mode === 'navigate') { e.respondWith(networkFirst(req, 3500, SCOPE + 'home/')); return; }
-  if (/\/data\/[^/]+\.json$/.test(p)) { e.respondWith(networkFirst(req, 4000)); return; }
+  if (req.mode === 'navigate') { e.respondWith(networkFirst(req, 2500, SCOPE + 'home/')); return; }
+  if (/\/data\/[^/]+\.json$/.test(p)) { e.respondWith(dataFast(req, e)); return; }
   if (/\/(img|icons)\//.test(p) || /\.(webp|png|svg|webmanifest)$/.test(p)) { e.respondWith(staleWhileRevalidate(req)); return; }
 });

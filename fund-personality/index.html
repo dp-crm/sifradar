@@ -2689,6 +2689,10 @@ bind();bindX();
     var ai=document.createElement("link");ai.rel="apple-touch-icon";ai.href=BASE+"/icons/apple-touch-icon.png";document.head.appendChild(ai);
     if("serviceWorker" in navigator&&(location.protocol==="https:"||location.hostname==="localhost"))
       window.addEventListener("load",function(){navigator.serviceWorker.register(BASE+"/sw.js",{scope:BASE+"/"}).catch(function(){})});
+    /* the saved data is shown first; when the service worker later gets newer data it tells the page, and the page reads it again by itself (waits while a fund sheet is open) */
+    if("serviceWorker" in navigator){var fT=null;navigator.serviceWorker.addEventListener("message",function(ev){
+      if(!ev.data||ev.data.type!=="sif-data-fresh")return;clearTimeout(fT);
+      (function go(n){fT=setTimeout(function(){var sh=$("sheet"),rb=$("refresh");if((sh&&sh.classList.contains("open")||rb&&rb.disabled)&&n<8)return go(n+1);load(true)},n?4000:1500)})(0)})}
   }catch(e){}
   var bar=null;
   function ago(ms){var m=Math.round(ms/6e4);if(m<1)return "just now";if(m<60)return m+" min ago";var h=Math.round(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");var d=Math.round(h/24);return d+(d===1?" day ago":" days ago")}
