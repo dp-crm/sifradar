@@ -8,7 +8,8 @@ import requests
 INDICES = ["NIFTY 100", "NIFTY 500", "NIFTY TOTAL MARKET", "NIFTY MIDCAP 150", "NIFTY SMALLCAP 250",
            "NIFTY MIDSMALLCAP400 50:50", "NIFTY500 MULTICAP 50:25:25",
            "NIFTY 50", "NIFTY MIDSMALLCAP 400",
-           "NIFTY 50 Hybrid Composite debt 50:50 Index"]
+           "NIFTY 50 HYBRID COMPOSITE DEBT 50:50"]
+ALIASES = {"NIFTY 50 HYBRID COMPOSITE DEBT 50:50": ["NIFTY 50 HYBRID COMPOSITE DEBT 50:50 INDEX", "Nifty 50 Hybrid Composite Debt 50:50 Index", "NIFTY 50 Hybrid Composite debt 50:50 Index", "NIFTY 50 HYBRID COMPOSITE DEBT 50:50 Index"]}
 URL = "https://www.niftyindices.com/BackPage/getTotalReturnIndexString"
 PAGE = "https://www.niftyindices.com/reports/historical-data"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
@@ -47,13 +48,17 @@ def main():
         try:
             rows = []
             for start, stop in wins:
-                cinfo = "{'name':'%s','startDate':'%s','endDate':'%s','indexName':'%s'}" % (name, f(start), f(stop), name)
-                r = s.post(URL, data=json.dumps({"cinfo": cinfo}), timeout=60, headers={
-                    "Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
-                    "Referer": PAGE, "Accept": "application/json, text/javascript, */*; q=0.01"})
-                if r.status_code != 200:
-                    raise RuntimeError("HTTP %s: %s" % (r.status_code, r.text[:200].replace("\n", " ")))
-                part = json.loads(r.text); part = json.loads(part["d"] or "[]") if isinstance(part, dict) else part
+                part = []
+                for nm in [name] + ALIASES.get(name, []):
+                    cinfo = "{'name':'%s','startDate':'%s','endDate':'%s','indexName':'%s'}" % (nm, f(start), f(stop), nm)
+                    r = s.post(URL, data=json.dumps({"cinfo": cinfo}), timeout=60, headers={
+                        "Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
+                        "Referer": PAGE, "Accept": "application/json, text/javascript, */*; q=0.01"})
+                    if r.status_code != 200:
+                        raise RuntimeError("HTTP %s: %s" % (r.status_code, r.text[:200].replace("\n", " ")))
+                    part = json.loads(r.text); part = json.loads(part["d"] or "[]") if isinstance(part, dict) else part
+                    if part:
+                        print("  name accepted by niftyindices:", nm); break
                 rows += part
             got = 0
             for row in rows:
