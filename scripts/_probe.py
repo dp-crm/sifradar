@@ -1,14 +1,9 @@
-import re,json,requests
-s=requests.Session();s.headers["User-Agent"]="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"
-P="https://www.niftyindices.com/reports/historical-data"
-s.get(P,timeout=60)
-H={"X-Requested-With":"XMLHttpRequest","Referer":P}
-rr=s.post("https://www.niftyindices.com/BackPage/gethistoricaltypeindexdata",data={"cinfo[indextype]":"Hybrid Indices","cinfo[indexgroup]":"Historical Index Data"},headers=H,timeout=60)
-names=[x["indextype"] for x in json.loads(rr.text)]
-print("PROBE names",names)
-J={"Content-Type":"application/json; charset=UTF-8","X-Requested-With":"XMLHttpRequest","Referer":P}
-for nm in names:
-    for ep in ("getTotalReturnIndexString","getHistoricaldatatabletoString"):
-        ci="{'name':'%s','startDate':'01-Dec-2026','endDate':'15-Dec-2026','indexName':'%s'}"%(nm,nm)
-        r=s.post("https://www.niftyindices.com/BackPage/"+ep,data=json.dumps({"cinfo":ci}),headers=J,timeout=60)
-        print("PROBE call",ep,repr(nm),r.status_code,r.text[:260].replace("\n"," "))
+import requests,re
+h={"User-Agent":"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/124.0 Safari/537.36"}
+for u in ("https://www.niftyindices.com/Daily_Snapshot/ind_close_all_15122026.csv","https://niftyindices.com/Daily_Snapshot/ind_close_all_15122026.csv","https://archives.nseindia.com/content/indices/ind_close_all_15122026.csv"):
+    try:
+        r=requests.get(u,headers=h,timeout=60);t=r.text
+        print("PROBE file",u,r.status_code,len(t),t[:200].replace("\n"," | "))
+        for l in t.splitlines():
+            if re.search("hybrid|NIFTY 50,|Nifty 50,",l,re.I):print("PROBE row",l[:300])
+    except Exception as e:print("PROBE err",u,e)
