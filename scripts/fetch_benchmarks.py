@@ -35,7 +35,11 @@ def main():
     except Exception: store = {"series": {}}
     store.setdefault("series", {})
     s = requests.Session(); s.headers["User-Agent"] = UA
-    try: s.get(PAGE, timeout=30)
+    try:
+        pg = s.get(PAGE, timeout=30).text
+        print("index names with HYBRID on the page:", sorted(set(re.findall(r">([^<>]*HYBRID[^<>]*)<", pg, re.I)))[:20])
+    except Exception as e: pg = ""
+    try: pass
     except Exception as e: print("warning: page visit failed:", e)
     end = dt.date.today(); f = lambda d: d.strftime("%d-%b-%Y")
     FIRST = dt.date(2025, 10, 1)   # a new index (or one with a short history) is loaded from here, in 150-day pieces
