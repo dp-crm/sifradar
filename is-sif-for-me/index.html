@@ -2813,9 +2813,24 @@ async function fillMq(r){var box=$("mq12");if(!box)return;
   if(!q){box.innerHTML="";return}
   var cur=lastCompleteKey(),ks=Object.keys(q).filter(function(k){return k<=cur&&q[k]>=1&&q[k]<=4}).sort();
   if(!ks.length){box.innerHTML="<div class=\"mqh\"><b>Monthly quartile</b></div><div class=\"note\">No completed month with a rank yet.</div>";return}
-  var all=ks.length,show=ks.slice(-12),n=show.length,low=show.filter(function(k){return q[k]>=3}).length,top=show.filter(function(k){return q[k]===1}).length;
-  box.innerHTML="<div class=\"mqh\"><b>Monthly quartile · "+(all>12?"last 12 months":"since first ranked month ("+n+(n===1?" month":" months")+")")+"</b><small>Q1 in "+top+" of "+n+" · lower half (Q3 or Q4) in "+low+"</small></div><div class=\"mqg\">"
-   +show.map(function(k){var v=q[k],rk=M.rank&&M.rank[r.id]?M.rank[r.id][k]:null;return "<div class=\"mqb"+(v>=3?" low":"")+"\" data-q=\""+v+"\" title=\""+esc(QW[v])+(rk?", rank "+esc(rk):"")+"\"><small>"+esc(monLabel(k))+"</small><b>Q"+v+"</b>"+(rk?"<em>#"+esc(rk)+"</em>":"")+"</div>"}).join("")+"</div><div class=\"note\">Q1 is the top 25% of the fund's category that month, Q4 the bottom 25%. A relative ranking on past data.</div>"}
+  var all=ks.length,show=ks.slice(-12),n=show.length,low=show.filter(function(k){return q[k]>=4}).length,top=show.filter(function(k){return q[k]===1}).length;
+  box.innerHTML="<div class=\"mqh\"><b>Monthly quartile · "+(all>12?"last 12 months":"since first ranked month ("+n+(n===1?" month":" months")+")")+"</b><small>Q1 in "+top+" of "+n+" · Q4 (bottom quarter) in "+low+"</small></div><div class=\"mqg\">"
+   +show.map(function(k){var v=q[k],rk=M.rank&&M.rank[r.id]?M.rank[r.id][k]:null;return "<div class=\"mqb"+(v>=4?" low":"")+"\" data-q=\""+v+"\" title=\""+esc(QW[v])+(rk?", rank "+esc(rk):"")+"\"><small>"+esc(monLabel(k))+"</small><b>Q"+v+"</b>"+(rk?"<em>#"+esc(rk)+"</em>":"")+"</div>"}).join("")+"</div><div class=\"note\">Q1 is the top 25% of the fund's category that month, Q4 the bottom 25%. A relative ranking on past data.</div>"}
+/* rolling 3-month return for one fund, from its daily NAVs; needs at least 6 months of NAV */
+async function fillRoll(r){var box=$("rl3");if(!box)return;
+  box.innerHTML="<div class=\"mqh\"><b>Rolling 3-month return</b></div><div class=\"note\">Working it out…</div>";
+  var pts=[];try{pts=cleanPts(await navSeries(r.id,1500,50))}catch(e){pts=[]}
+  box=$("rl3");if(!box)return;
+  var T0=pts.length?pts[0][0]:0,TN=pts.length?pts[pts.length-1][0]:0,d6=new Date(T0);d6.setUTCMonth(d6.getUTCMonth()+6);
+  if(pts.length<20||TN<d6.getTime()){box.innerHTML="<div class=\"mqh\"><b>Rolling 3-month return</b></div><div class=\"note\">Shown once a fund has at least 6 months of daily NAV. This one has "+(pts.length?Math.round((TN-T0)/2592000000*10)/10:0)+" months so far.</div>";return}
+  var out=[],j=0;
+  pts.forEach(function(p){var d=new Date(p[0]);d.setUTCMonth(d.getUTCMonth()-3);var t=d.getTime();if(t<T0)return;while(j+1<pts.length&&pts[j+1][0]<=t)j++;if(pts[j][0]>t)return;out.push([p[0],(p[1]/pts[j][1]-1)*100])});
+  if(out.length<20){box.innerHTML="";return}
+  var v=out.map(function(o){return o[1]}),sv=v.slice().sort(function(a,b){return a-b}),n=v.length,med=n%2?sv[(n-1)/2]:(sv[n/2-1]+sv[n/2])/2,pos=v.filter(function(x){return x>0}).length,last=v[n-1];
+  var W=320,H=110,L=6,R=6,Tt=8,B=8,lo=Math.min(sv[0],0),hi=Math.max(sv[n-1],0),X=function(t){return L+(t-out[0][0])/((out[n-1][0]-out[0][0])||1)*(W-L-R)},Y=function(y){return Tt+(1-(y-lo)/((hi-lo)||1))*(H-Tt-B)};
+  var d=out.map(function(o,i){return (i?"L":"M")+X(o[0]).toFixed(1)+" "+Y(o[1]).toFixed(1)}).join("");
+  var svg="<svg viewBox=\"0 0 "+W+" "+H+"\" width=\"100%\" role=\"img\" aria-label=\"Rolling 3-month return of "+esc(shortName(r.name))+"\"><line x1=\""+L+"\" x2=\""+(W-R)+"\" y1=\""+Y(0).toFixed(1)+"\" y2=\""+Y(0).toFixed(1)+"\" stroke=\"var(--line2,#c9d6d3)\" stroke-width=\"1\"/><path d=\""+d+"\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><circle cx=\""+X(out[n-1][0]).toFixed(1)+"\" cy=\""+Y(last).toFixed(1)+"\" r=\"3\" fill=\"var(--accent)\"/></svg>";
+  box.innerHTML="<div class=\"mqh\"><b>Rolling 3-month return</b><small>"+n+" daily windows, "+fmtD(out[0][0])+" to "+fmtD(out[n-1][0])+"</small></div><div class=\"grid\"><div class=\"cell\"><small>Latest</small><span class=\"val "+cls(last)+"\">"+fmtPct(last)+"</span></div><div class=\"cell\"><small>Median</small><span class=\"val "+cls(med)+"\">"+fmtPct(med)+"</span></div><div class=\"cell\"><small>Best</small><span class=\"val pos\">"+fmtPct(sv[n-1])+"</span></div><div class=\"cell\"><small>Worst</small><span class=\"val "+cls(sv[0])+"\">"+fmtPct(sv[0])+"</span></div><div class=\"cell\"><small>Positive in</small><span class=\"val\">"+Math.round(pos/n*100)+"% of windows</span></div></div>"+svg+"<div class=\"note\">Each point is the return over the 3 months ending that day. Windows overlap, so they are not independent. This is past data, not a forecast.</div>"}
 async function openDetail(id){
   var r=S.rows.find(function(x){return x.id===id});if(!r)return;track("open",id);
   var rk=S.risk[id]||{};
@@ -2824,7 +2839,7 @@ async function openDetail(id){
   PERIODS.forEach(function(p,i){h+="<div class=\"cell\"><small>"+esc(p[0])+"</small><span class=\"val "+cls(r.ret[i])+"\">"+fmtPct(r.ret[i])+"</span></div>"});
   h+="<div class=\"cell\"><small>Since first NAV</small><span class=\"val "+cls(r.since)+"\">"+fmtPct(r.since)+"</span></div></div>";
   if(r.ret.some(function(x){return x==null}))h+="<div class=\"note\">Insufficient data for the blank periods, since "+esc(shortName(r.name))+" has started on "+esc(r.first||"a recent date")+".</div>";
-  h+="<div class=\"mq\" id=\"mq12\"></div>";
+  h+="<div class=\"mq\" id=\"mq12\"></div><div class=\"mq\" id=\"rl3\"></div>";
   var rg="";
   if(rk.vol!=null||rk.dd!=null)rg+="<div class=\"grid\"><div class=\"cell\"><small>"+gl("vol")+"</small><span class=\"val\">"+(rk.vol!=null?rk.vol.toFixed(2)+"%":"–")+"</span></div><div class=\"cell\"><small>"+gl("dd")+"</small><span class=\"val neg\">"+(rk.dd!=null?rk.dd.toFixed(2)+"%":"–")+"</span></div><div class=\"cell\"><small>"+gl("best")+"</small><span class=\"val pos\">"+fmtPct(rk.best)+"</span></div><div class=\"cell\"><small>"+gl("worst")+"</small><span class=\"val neg\">"+fmtPct(rk.worst)+"</span></div></div>";
   if(parOf(r))rg+="<div class=\"grid\"><div class=\"cell\"><small>"+gl("psd")+"</small><span class=\"val\">"+pf(r,"sd",1)+"</span></div><div class=\"cell\"><small>"+gl("pdd")+"</small><span class=\"val\">"+pf(r,"dd",1)+"</span></div><div class=\"cell\"><small>"+gl("pso")+"</small><span class=\"val\">"+pf(r,"sortino")+"</span></div><div class=\"cell\"><small>"+gl("psh")+"</small><span class=\"val\">"+pf(r,"sharpe")+"</span></div></div><p class=\"note\">"+PARNOTE+"</p>";
@@ -2846,7 +2861,7 @@ async function openDetail(id){
   h+="<div class=\"cbox\" id=\"evid\"><small class=\"note\">Track record</small><div class=\"note\">Working it out…</div></div><div class=\"cta\" style=\"margin-top:10px\"><button type=\"button\" class=\"btn savb\" id=\"saveFund\" aria-pressed=\"false\">Save fund</button> <button type=\"button\" class=\"btn\" id=\"addShort\">Add to compare</button> "+waBtn(waFund(r))+" "+shareBtn(r)+"</div>";
   h+="<div class=\"seg\" role=\"group\" aria-label=\"Chart range\" id=\"ranges\"><button type=\"button\" data-d=\"30\" aria-pressed=\"true\">30D</button><button type=\"button\" data-d=\"90\" aria-pressed=\"false\">90D</button><button type=\"button\" data-d=\"180\" aria-pressed=\"false\">180D</button><button type=\"button\" data-d=\"365\" aria-pressed=\"false\">365D</button></div><div id=\"bm\" class=\"note\" style=\"margin-top:8px\"></div><div class=\"chartbox\" id=\"chart\"><div class=\"empty\">Loading NAV history…</div></div><div class=\"tip\" id=\"tip\"></div>";
   $("panel").innerHTML=h;$("sheet").classList.add("open");$("close").onclick=closeSheet;
-  fillMq(r);
+  fillMq(r);fillRoll(r);
   var ownBm=schemeBm(r),bmNames=bmOptions(r),bmOn={};
   if(ownBm)bmOn[ownBm]=true;
   function bmChips(){
