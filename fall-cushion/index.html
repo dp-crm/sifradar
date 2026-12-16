@@ -1122,6 +1122,16 @@ html.mm .hdr-nav .ngp button{min-height:44px;font-size:15px;border-bottom:1px so
 .mqb small{font-size:11px;color:var(--muted);white-space:nowrap}.mqb b{font-size:16px}.mqb em{font-style:normal;font-size:10.5px;color:var(--muted)}
 .mqb[data-q="1"]{border-top-color:var(--q1,#2e9e6a)}.mqb[data-q="2"]{border-top-color:var(--q2,#6aa84f)}.mqb[data-q="3"]{border-top-color:var(--q3,#e0a030)}.mqb[data-q="4"]{border-top-color:var(--q4,#c4473a)}
 .mqb.low{background:var(--accent-s)}
+/* 16 Dec 2026 audit fixes: touch screens get 16px form text (stops the iPhone zoom on focus) and larger tap areas */
+@media (pointer:coarse){
+ input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{font-size:16px!important}
+ .asof a,.lsrc a,.ft a,.ft-col button{display:inline-block;padding:11px 0}
+ .cmpb{min-height:40px}.starb{min-width:40px;min-height:40px}
+ .ldr .seg button,.sctabs button{min-height:44px}
+ .radmore{display:inline-flex;align-items:center;min-height:40px}.nmlnk{padding:8px 0}
+ #pReg,#pDir{position:relative}
+ #pReg::after,#pDir::after{content:"";position:absolute;left:-2px;right:-2px;top:-8px;bottom:-8px}
+}
 </style>
 </head><body>
 
