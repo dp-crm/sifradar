@@ -41,6 +41,17 @@ def main():
     except Exception as e: pg = ""
     try: pass
     except Exception as e: print("warning: page visit failed:", e)
+    try:
+        for pu in ("https://www.niftyindices.com/BackPage/getHistoricaldatatabletoString",):
+            for nm in ("NIFTY 50", "NIFTY 50 Hybrid Composite Debt 50:50 Index"):
+                ci = "{'name':'%s','startDate':'01-Dec-2026','endDate':'15-Dec-2026','indexName':'%s'}" % (nm, nm)
+                rr = s.post(pu, data=json.dumps({"cinfo": ci}), timeout=60, headers={"Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest", "Referer": PAGE})
+                print("PROBE", nm, rr.status_code, rr.text[:300].replace("\n", " "))
+        for nm in ("NIFTY 50 Hybrid Composite Debt 50:50 Index",):
+            ci = "{'name':'%s','startDate':'01-Dec-2026','endDate':'15-Dec-2026','indexName':'%s'}" % (nm, nm)
+            rr = s.post(URL, data=json.dumps({"cinfo": ci}), timeout=60, headers={"Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest", "Referer": PAGE})
+            print("PROBE TRI", nm, rr.status_code, rr.text[:300].replace("\n", " "))
+    except Exception as e: print("PROBE error", e)
     end = dt.date.today(); f = lambda d: d.strftime("%d-%b-%Y")
     FIRST = dt.date(2025, 10, 1)   # a new index (or one with a short history) is loaded from here, in 150-day pieces
     failed = []
