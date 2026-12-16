@@ -759,20 +759,20 @@ html.mm .ft-brand{grid-column:1/-1}
 html.mm .ft-col{gap:0}
 html.mm .ft-col h4{margin-bottom:2px}
 html.mm .ft-base{flex-direction:column;gap:4px}
-/* SIF Labs: menu down the left side, the chosen tool opens on the right */
-.lab:not([hidden]){display:grid;grid-template-columns:200px minmax(0,1fr);column-gap:24px;align-items:start}
-.lab>.labstrip{grid-column:1;grid-row:1/span 30;position:sticky;top:116px;margin:0;overflow:visible}
-.lab>*:not(.labstrip){grid-column:2;min-width:0}
-.labnav{display:flex;flex-direction:column;gap:6px;width:100%;max-width:100%;background:none;border:0;padding:0;overflow:visible}
-.labnav button{display:flex;align-items:center;gap:8px;width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;line-height:1.25;text-align:left;white-space:normal}
+.pick .nmrow{flex-wrap:wrap;row-gap:4px}
+.pick .nmrow b{flex:1 1 100%;white-space:normal;line-height:1.3}
+/* SIF Labs: heading, then the five tools as a row of tabs; the chosen tool opens below */
+.labstrip{margin:0 0 8px;overflow:visible}
+.labstrip h2.t{margin:0 0 8px}
+.labnav{display:flex;flex-direction:row;flex-wrap:nowrap;gap:6px;width:100%;max-width:100%;background:none;border:0;padding:0 0 4px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.labnav::-webkit-scrollbar{display:none}
+.labnav button{flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink);font-size:14px;font-weight:600;white-space:nowrap}
 .labnav button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .labnav .ln{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent-s);color:var(--accent);font-size:11px;font-weight:700}
 .labnav button[aria-pressed="true"] .ln{background:rgba(255,255,255,.22);color:#fff}
-html.mm .lab:not([hidden]){grid-template-columns:100px minmax(0,1fr);column-gap:10px}
-.lab>h2.t{margin-top:0}
-html.mm .lab>.labstrip{top:72px}
-html.mm .labnav button{padding:6px 5px;gap:4px;font-size:11.5px;overflow-wrap:anywhere}
-html.mm .labnav .ln{width:16px;height:16px;font-size:10px}
+.lab>h2.t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+html.mm .labnav button{padding:0 12px;font-size:13px;gap:6px}
+html.mm .labnav .ln{width:18px;height:18px;font-size:10px}
 html.mm .lab>.dd{display:none}
 /* SIF News: headline only, arrow opens the explanation */
 .nws{padding:0 14px;gap:0}
@@ -1552,7 +1552,8 @@ function renderScreen(){
 var LABS=[["find","Find My SIF","Answer three questions and get up to three funds that match, ordered by consistency."],["whatif","What if","See what a past start date would have felt like, rough patches included."],["cush","Fall Cushion","How much each fund fell on the days the market fell."],["pain","₹10 lakh Pain Meter","The worst dip and the recovery time on the minimum ticket."],["persona","Fund Personality","A plain-words profile of each fund: swings, falls and market link."]];
 var LABTABS=["labs","find","whatif","cush","pain","persona"];
 function labStrip(t){[].forEach.call(document.querySelectorAll(".labstrip"),function(el){
-  el.innerHTML="<div class=\"seg labnav\" role=\"group\" aria-label=\"SIF Labs\"><button type=\"button\" data-go=\"labs\" aria-pressed=\""+(t==="labs"?"true":"false")+"\">All Labs</button>"+LABS.map(function(l,i){return "<button type=\"button\" data-go=\""+l[0]+"\" aria-pressed=\""+(l[0]===t?"true":"false")+"\"><span class=\"ln\">"+(i+1)+"</span><span>"+esc(l[1])+"</span></button>"}).join("")+"</div>"})}
+  el.innerHTML="<h2 class=\"t\">SIF Labs</h2><div class=\"seg labnav\" role=\"group\" aria-label=\"SIF Labs\">"+LABS.map(function(l,i){return "<button type=\"button\" data-go=\""+l[0]+"\" aria-pressed=\""+(l[0]===t?"true":"false")+"\"><span class=\"ln\">"+(i+1)+"</span><span>"+esc(l[1])+"</span></button>"}).join("")+"</div>";
+  var nv=el.querySelector(".labnav"),on=el.querySelector('[aria-pressed="true"]');if(nv&&on)nv.scrollLeft=Math.max(0,on.offsetLeft-16)})}
 function renderLabs(){var b=$("labsBox");if(!b)return;
   b.innerHTML="<div class=\"labgrid\">"+LABS.map(function(l,i){return "<button type=\"button\" class=\"labcard\" data-go=\""+l[0]+"\"><span class=\"labn\">"+(i+1)+"</span><b>"+esc(l[1])+"</b><span>"+esc(l[2])+"</span><span class=\"labgo\">Open</span></button>"}).join("")+"</div><p class=\"note\">"+esc(PFP)+"</p>"}
 function fmtD(t){var d=new Date(t);return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+String(d.getUTCFullYear()).slice(2)}
@@ -2331,6 +2332,7 @@ function sfSheet(on){var f=$("sflt"),bk=$("sfBack"),o=$("sfOpen");if(!f||!bk)ret
   if(on){f.setAttribute("role","dialog");f.setAttribute("aria-modal","true");f.setAttribute("aria-label","Filters");var d=$("sfDone");if(d)d.focus()}else{f.removeAttribute("role");f.removeAttribute("aria-modal")}}
 function menuOpen(on){var n=$("tabs"),b=$("menuBtn");if(!n||!b)return;n.classList.toggle("open",!!on);b.setAttribute("aria-expanded",on?"true":"false");b.setAttribute("aria-label",on?"Close menu":"Open menu")}
 function setTab(t,noPush){
+  if(t==="labs")t="find";
   menuOpen(false);sfSheet(false);S.prevTab=S.tab;S.tab=t;track("view",t);
   if(!noPush){try{var u=BASE+"/"+ROUTES[t]+"/";if(location.pathname!==u){history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
   var dk=$("chatDock");if(dk){dk.hidden=(t!=="boards");if(t!=="boards")chatOpen(false)}
