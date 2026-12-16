@@ -696,7 +696,23 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
 .mfact small{display:block;color:var(--muted);margin-top:2px}
 .savb[aria-pressed="true"]{background:var(--accent);color:#fff}
 .totop{display:none;position:fixed;z-index:39;right:max(16px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--surface);color:var(--accent);box-shadow:0 4px 14px rgba(10,40,45,.25);align-items:center;justify-content:center;cursor:pointer}
-html.mm .totop.show{display:flex}
+.totop.show{display:flex}
+html:not(.mm) .totop{bottom:max(76px,calc(env(safe-area-inset-bottom,0px) + 70px))}
+.cmphint{display:none;margin:0 0 6px}
+.cmpact{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.cmprm[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
+.cmprm{min-height:32px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--muted);font:inherit;font-size:12.5px;cursor:pointer}
+.cmpt th.cmph{text-align:left;white-space:normal;min-width:150px;vertical-align:top}
+.cmpt th.cmph .nmrow{display:block}
+.cbest{background:var(--accent-s);font-weight:600}
+.cok{color:var(--good,#0f7a49);font-size:12px}
+html.mm .cmphint{display:block}
+html.mm .cmpw{max-height:none;overflow-x:auto;overflow-y:visible;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
+html.mm .cmpt{table-layout:fixed;width:max-content;min-width:100%;font-size:13.5px}
+html.mm .cmpt th:first-child,html.mm .cmpt td:first-child{width:100px;min-width:100px;max-width:100px;position:sticky;left:0;z-index:2;background:var(--surface);box-shadow:1px 0 0 var(--line);padding:8px 6px 8px 10px;font-size:12.5px;color:var(--muted);white-space:normal}
+html.mm .cmpt th.cmph,html.mm .cmpt td{width:146px;min-width:146px;max-width:146px;padding:8px 10px;scroll-snap-align:start;white-space:normal}
+html.mm .cmpt th.cmph{font-size:13px}
+html.mm .cmpt .nmlnk{font-size:13px;line-height:1.3;text-align:left}
 /* ---- phone menu (16 Dec 2026): html.mm is set by the device check (phone in any orientation, or any window up to 720px); tablets and laptops keep the tab row ---- */
 .mbtn{display:none}
 html.mm .mbtn{display:inline-flex;gap:8px;min-height:44px;padding:0 12px;font-size:15px}
@@ -1923,11 +1939,12 @@ function renderShort(){
   if(!rows.length){b.innerHTML=bar+"<div class=\"empty\">Nothing to compare yet. Tap Add to compare on a fund in the Screener or Ranking, or open any fund and add it there. You can compare up to 5 funds.</div>";addInit();return}
   var lines=[["Category",function(r){return esc(r.cat||"–")}],["Fund house",function(r){var h=houseOf(r);return esc(h?h.short:"–")}],["Type",function(r){return esc(peerOf(r)||"–")}],["Latest rank in category",function(r){var q=latestQ(r);return q?QW[q.q]:"–"}],["Steadiness",function(r){var c=consOf(r);return c&&c.score!=null?"C"+c.mode+" · "+c.score+"/100":"–"}],
     ["Track record",function(r){var a=ageInfo(r);return a?esc(a.lv)+" · "+a.days+" days":"–"}],
-    ["1 month",function(r){return fmtPct(r.ret[2])}],["3 months",function(r){return fmtPct(r.ret[3])}],["6 months",function(r){return fmtPct(r.ret[4])}],["12 months",function(r){return fmtPct(r.ret[5])}],["Since first NAV",function(r){return fmtPct(r.since)}],
-    ["How bumpy",function(r){var k=S.risk[r.id]||{};return k.vol!=null?k.vol.toFixed(2)+"%":"–"}],["Worst fall",function(r){var k=S.risk[r.id]||{};return k.dd!=null?k.dd.toFixed(2)+"%":"–"}],["Best day",function(r){return fmtPct((S.risk[r.id]||{}).best)}],["Worst day",function(r){return fmtPct((S.risk[r.id]||{}).worst)}],
-    ["Ups and downs, 6M",function(r){return pf(r,"sd",1)}],["Fall bumpiness, 6M",function(r){return pf(r,"dd",1)}],["Reward for fall risk, 6M",function(r){return pf(r,"sortino")}],["Reward for bumpiness, 6M",function(r){return pf(r,"sharpe")}]];
-  var t=bar+"<div class=\"scroll\"><table><thead><tr><th></th>"+rows.map(function(r){return "<th class=\"nmrow"+medalCls(r)+"\" style=\"text-align:left;white-space:normal;min-width:150px\">"+"<button type=\"button\" class=\"nmlnk\" data-open=\""+esc(r.id)+"\" title=\"Open fund details\">"+esc(shortName(r.name))+"</button>"+staleChip(r)+"<br><button type=\"button\" class=\"btn\" style=\"min-height:30px;padding:0 10px;margin-top:4px\" data-rm=\""+esc(r.id)+"\">Remove</button></th>"}).join("")+"</tr></thead><tbody>"+
-    lines.map(function(l){return "<tr><td>"+l[0]+"</td>"+rows.map(function(r){return "<td style=\"text-align:left\">"+l[1](r)+"</td>"}).join("")+"</tr>"}).join("")+
+    ["1 month",function(r){return fmtPct(r.ret[2])},function(r){return r.ret[2]},1],["3 months",function(r){return fmtPct(r.ret[3])},function(r){return r.ret[3]},1],["6 months",function(r){return fmtPct(r.ret[4])},function(r){return r.ret[4]},1],["12 months",function(r){return fmtPct(r.ret[5])},function(r){return r.ret[5]},1],["Since first NAV",function(r){return fmtPct(r.since)},function(r){return r.since},1],
+    ["How bumpy",function(r){var k=S.risk[r.id]||{};return k.vol!=null?k.vol.toFixed(2)+"%":"–"},function(r){return (S.risk[r.id]||{}).vol},-1],["Worst fall",function(r){var k=S.risk[r.id]||{};return k.dd!=null?k.dd.toFixed(2)+"%":"–"},function(r){return (S.risk[r.id]||{}).dd},-1],["Best day",function(r){return fmtPct((S.risk[r.id]||{}).best)},function(r){return (S.risk[r.id]||{}).best},1],["Worst day",function(r){return fmtPct((S.risk[r.id]||{}).worst)},function(r){return (S.risk[r.id]||{}).worst},1],
+    ["Ups and downs, 6M",function(r){return pf(r,"sd",1)},function(r){return (parOf(r)||{}).sd},-1],["Fall bumpiness, 6M",function(r){return pf(r,"dd",1)},function(r){return (parOf(r)||{}).dd},-1],["Reward for fall risk, 6M",function(r){return pf(r,"sortino")},function(r){return (parOf(r)||{}).sortino},1],["Reward for bumpiness, 6M",function(r){return pf(r,"sharpe")},function(r){return (parOf(r)||{}).sharpe},1]];
+  var best=lines.map(function(l){if(!l[2])return null;var v=rows.map(function(r){var x=l[2](r);return x==null||isNaN(x)?null:x}),ok=v.filter(function(x){return x!=null});if(ok.length<2)return null;var m=l[3]>0?Math.max.apply(null,ok):Math.min.apply(null,ok);return ok.every(function(x){return x===m})?null:v.map(function(x){return x===m})});
+  var t=bar+"<p class=\"note cmphint\">Swipe sideways to see every fund. The best value in each row is marked \u2713.</p><div class=\"scroll cmpw\"><table class=\"cmpt\"><thead><tr><th></th>"+rows.map(function(r){return "<th class=\"cmph\"><div class=\"nmrow"+medalCls(r)+"\"><button type=\"button\" class=\"nmlnk\" data-open=\""+esc(r.id)+"\" title=\"Open fund details\">"+esc(shortName(r.name))+"</button>"+staleChip(r)+"</div><div class=\"cmpact\"><button type=\"button\" class=\"cmprm\" data-sv=\""+esc(r.id)+"\" aria-pressed=\""+(svGet().indexOf(r.id)>=0?"true":"false")+"\">"+(svGet().indexOf(r.id)>=0?"\u2605 Saved":"\u2606 Save")+"</button><button type=\"button\" class=\"cmprm\" data-rm=\""+esc(r.id)+"\">Remove</button></div></th>"}).join("")+"</tr></thead><tbody>"+
+    lines.map(function(l,li){return "<tr><td>"+l[0]+"</td>"+rows.map(function(r,ri){var bst=best[li]&&best[li][ri];return "<td class=\""+(bst?"cbest":"")+"\" style=\"text-align:left\">"+l[1](r)+(bst?" <span class=\"cok\" aria-label=\"best in this row\">\u2713</span>":"")+"</td>"}).join("")+"</tr>"}).join("")+
     "<tr><td>Moves with Nifty 500</td>"+rows.map(function(r){return "<td style=\"text-align:left\" data-cor=\""+esc(r.id)+"\">…</td>"}).join("")+"</tr></tbody></table></div>";
   var txt=briefText(rows);
   b.innerHTML=t+"<h3 class=\"nwd\">Questions to ask before you invest</h3><ol class=\"rdl\" style=\"list-style:decimal;padding-left:20px\">"+ASK.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ol>"+
@@ -1949,6 +1966,7 @@ function bindX(){
   $("v-short").addEventListener("click",function(ev){
     if(ev.target.closest("#cmpAddBtn")){S.addOpen=!S.addOpen;S.addFocus=true;renderShort();return}
     var ad=ev.target.closest("[data-add]");if(ad){cmpToggle(ad.dataset.add);S.addFocus=true;if(S.short.length>=CMPMAX)S.addOpen=false;renderShort();return}
+    var sv=ev.target.closest("[data-sv]");if(sv){var on=svToggle(sv.dataset.sv);sv.textContent=on?"\u2605 Saved":"\u2606 Save";sv.setAttribute("aria-pressed",on?"true":"false");if(on)cmpToast("Saved. You will see it on Home.");return}
     var rm=ev.target.closest("[data-rm]");if(rm){S.short=S.short.filter(function(x){return x!==rm.dataset.rm});saveShort();renderShort();return}
     var op=ev.target.closest("[data-open]");if(op){openDetail(op.dataset.open);return}
     if(ev.target.id==="copyBrief"){var t=$("briefTxt").value,done=function(){ev.target.textContent="Copied"};
