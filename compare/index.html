@@ -774,6 +774,10 @@ html.mm .ft-base{flex-direction:column;gap:4px}
 html.mm .labnav button{padding:0 12px;font-size:13px;gap:6px}
 html.mm .labnav .ln{width:18px;height:18px;font-size:10px}
 html.mm .lab>.dd{display:none}
+.nsr{position:relative;margin:4px 0 12px}
+.nsr svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.nsr input{width:100%;min-height:48px;padding:0 14px 0 42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
+.searching .wfg{opacity:.45}
 /* SIF News: headline only, arrow opens the explanation */
 .nws{padding:0 14px;gap:0}
 .nws>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:44px;padding:10px 0}
@@ -1797,7 +1801,7 @@ async function loadNews(){
   if(S.news||S.newsBusy||!S.mcp)return;
   S.newsBusy=true;
   try{
-    var v=await getVals(NEWS_ID,"Sheet1!A1:H4000"),out=[];
+    var v=await getVals(NEWS_ID,"Sheet1!A1:H20000"),out=[];
     for(var i=1;i<v.length;i++){var r=v[i];if(!r||!/^\d{4}-\d{2}-\d{2}/.test(String(r[0]||"")))continue;
       out.push({d:String(r[0]).slice(0,10),rank:num(r[1])||99,h:r[2]||"",cat:r[3]||"",w:r[4]||"",src:r[5]||"",url:safeUrl(r[6]),idate:String(r[7]||"")})}
     out.sort(function(a,b){return a.d<b.d?1:a.d>b.d?-1:a.rank-b.rank});S.news=out;
@@ -1852,6 +1856,8 @@ function renderNewsTop(){
     "<li>Exit load and lock-in differ by fund. They are in each fund's offer document.</li></ul><p class=\"note\">Source: <a href=\"https://www.sebi.gov.in/sebi_data/faqfiles/sep-2026/1790074512985.pdf\" target=\"_blank\" rel=\"noopener noreferrer\">SEBI SIF FAQ</a>. "+esc(PFP)+"</p></div>";
   box.innerHTML=h;renderInd();
 }
+var NEWS_MON=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function newsNorm(t){var x=String(t||"").toLowerCase();try{x=x.normalize("NFKD").replace(/[\u0300-\u036f]/g,"")}catch(e){}return x}
 function renderNews(){
   var b=$("newsAll");if(!b)return;
   if(S.news==null){b.innerHTML="<div class=\"empty\">Loading news…</div>";loadNews();return}
@@ -1861,14 +1867,34 @@ function renderNews(){
   if(!nf.y||!yrs[nf.y])nf.y=yl[0];
   var mk=Object.keys(ms[nf.y]).sort().reverse();
   if(nf.m==null||(nf.m!==""&&!ms[nf.y][nf.m]))nf.m=mk[0];
-  var list=S.news.filter(function(n){return n.d.slice(0,4)===nf.y&&(nf.m===""||n.d.slice(5,7)===nf.m)});
-  var MONF=["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var MONF=NEWS_MON;
   var h="<div class=\"wfg\" style=\"max-width:520px\"><label>Year<select id=\"nfY\">"+yl.map(function(y){return "<option value=\""+y+"\""+(y===nf.y?" selected":"")+">"+y+"</option>"}).join("")+"</select></label><label>Month<select id=\"nfM\"><option value=\"\""+(nf.m===""?" selected":"")+">All months</option>"+mk.map(function(m){return "<option value=\""+m+"\""+(m===nf.m?" selected":"")+">"+MONF[+m-1]+"</option>"}).join("")+"</select></label></div>";
-  h+="<p class=\"note\">"+list.length+" item"+(list.length===1?"":"s")+" · "+(nf.m===""?nf.y:MONF[+nf.m-1]+" "+nf.y)+"</p>";
+  h+="<div class=\"nsr\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M12.5 12.5L16 16\"/></svg><input id=\"nfQ\" type=\"search\" placeholder=\"Search all news headlines\" aria-label=\"Search all news headlines\" autocomplete=\"off\" enterkeyhint=\"search\" value=\""+esc(nf.q||"")+"\"></div><div id=\"nfOut\" aria-live=\"polite\"></div>";
+  b.innerHTML=h;fillNews();
+}
+/* the list under the selectors. A typed search looks through the whole history and ignores year and month. Only the first 50 are drawn, "Show more" adds 50. */
+function fillNews(){
+  var o=$("nfOut"),b=$("newsAll");if(!o||!S.news)return;
+  var nf=S.nf||{},q=newsNorm(nf.q||"").trim(),list,note,MONF=NEWS_MON,srch=q.length>=2;
+  if(b)b.classList.toggle("searching",srch);
+  if(srch){
+    var words=q.split(/\s+/);
+    if(!S.newsIdx||S.newsIdx.n!==S.news.length)S.newsIdx={n:S.news.length,a:S.news.map(function(n){return newsNorm(n.h)})};
+    list=S.news.filter(function(n,i){var t=S.newsIdx.a[i];for(var k=0;k<words.length;k++)if(t.indexOf(words[k])<0)return false;return true});
+    var oldest=S.news.length?S.news[S.news.length-1].d:"";
+    note=list.length+" headline"+(list.length===1?"":"s")+" match \u201c"+esc((nf.q||"").trim())+"\u201d in all news"+(oldest?" since "+esc(fdate(oldest)):"");
+  }else{
+    list=S.news.filter(function(n){return n.d.slice(0,4)===nf.y&&(nf.m===""||n.d.slice(5,7)===nf.m)});
+    note=list.length+" item"+(list.length===1?"":"s")+" \u00b7 "+(nf.m===""?nf.y:MONF[+nf.m-1]+" "+nf.y);
+  }
+  var lim=nf.lim||50,shown=list.slice(0,lim);
+  var h="<p class=\"note\">"+note+"</p>";
+  if(!list.length&&srch)h+="<div class=\"empty\">No headline has all of these words. Try fewer or shorter words.</div>";
   var cur="",grp="";
-  list.forEach(function(n){var m=n.d.slice(0,7);if(m!==cur){if(grp)h+="</div>";cur=m;h+="<h3 class=\"nwd nwm\">"+MONF[+m.slice(5,7)-1]+" "+m.slice(0,4)+"</h3><div class=\"nwl\">";grp=1}h+=newsItem(n)});
+  shown.forEach(function(n){var m=n.d.slice(0,7);if(m!==cur){if(grp)h+="</div>";cur=m;h+="<h3 class=\"nwd nwm\">"+MONF[+m.slice(5,7)-1]+" "+m.slice(0,4)+"</h3><div class=\"nwl\">";grp=1}h+=newsItem(n)});
   if(grp)h+="</div>";
-  b.innerHTML=h;
+  if(list.length>shown.length)h+="<button type=\"button\" class=\"btn\" id=\"nfMore\" style=\"margin:10px 0\">Show "+Math.min(50,list.length-shown.length)+" more ("+(list.length-shown.length)+" left)</button>";
+  o.innerHTML=h;
 }
 /* readiness check */
 var RD_Q=[
@@ -2097,7 +2123,9 @@ function bindX(){
   try{var a=JSON.parse(localStorage.getItem("sifshort")||"[]");S.short=Array.isArray(a)?a.slice(0,CMPMAX):[]}catch(e){S.short=[]}
   saveShort();
   document.addEventListener("keydown",function(ev){if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("radar")){ev.preventDefault();setTab("news")}});
-  $("v-news").addEventListener("change",function(ev){var t=ev.target;if(t.id==="nfY"){S.nf={y:t.value,m:null};renderNews()}else if(t.id==="nfM"){S.nf.m=t.value;renderNews()}});
+  $("v-news").addEventListener("change",function(ev){var t=ev.target;if(t.id==="nfY"){S.nf={y:t.value,m:null,q:(S.nf||{}).q};renderNews()}else if(t.id==="nfM"){S.nf.m=t.value;S.nf.lim=50;renderNews()}});
+  var nT=null;$("v-news").addEventListener("input",function(ev){if(ev.target.id!=="nfQ")return;var v=ev.target.value;clearTimeout(nT);nT=setTimeout(function(){S.nf=S.nf||{};S.nf.q=v;S.nf.lim=50;fillNews()},150)});
+  $("v-news").addEventListener("click",function(ev){if(ev.target.id==="nfMore"){S.nf.lim=(S.nf.lim||50)+50;fillNews()}});
   document.addEventListener("change",function(ev){var t=ev.target;if(t&&t.hasAttribute&&t.hasAttribute("data-labcat")){S.labCat=t.value;if(S.tab==="cush")renderCush();else if(S.tab==="pain")renderPain();else if(S.tab==="persona")renderPersona()}});
   ["v-cush","v-pain","v-persona"].forEach(function(id){$(id).addEventListener("click",function(ev){var cb=ev.target.closest("[data-cmp]");if(cb){cmpToggle(cb.dataset.cmp);return}var op=ev.target.closest("[data-open]");if(op)openDetail(op.dataset.open)})});
   $("v-short").addEventListener("input",function(ev){if(ev.target.id==="cmpQ"){S.addQ=ev.target.value;addFill()}});
