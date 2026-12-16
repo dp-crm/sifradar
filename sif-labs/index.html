@@ -778,6 +778,20 @@ html.mm .lab>.dd{display:none}
 .nsr svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
 .nsr input{width:100%;min-height:48px;padding:0 14px 0 42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 .searching .wfg{opacity:.45}
+/* phones: the news search bar is a permanent bar at the bottom of the screen (16 Dec 2026). Not a floating button: it has its own solid band, and the page above it scrolls. */
+html.mm #v-news:not([hidden]){padding-bottom:84px}
+html.mm #v-news .nsr{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+html.mm #v-news .nsr svg{left:calc(max(12px,env(safe-area-inset-left,0px)) + 14px)}
+html.mm #v-news .nsr input{min-height:46px}
+/* install pop-up (phones only) */
+.instm{display:none}
+html.mm .instm{display:block;position:fixed;inset:0;z-index:200}
+html.mm .instm .ib{position:absolute;inset:0;background:rgba(10,20,20,.55)}
+html.mm .instm .is{position:absolute;left:0;right:0;bottom:0;background:var(--surface);color:var(--ink);border-radius:18px 18px 0 0;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
+html.mm .instm h3{margin:0 0 6px;font-size:1.2rem}
+html.mm .instm p{margin:0 0 14px;color:var(--muted);line-height:1.5}
+html.mm .instm .row{display:flex;gap:10px}
+html.mm .instm .row .btn{flex:1;min-height:46px}
 /* SIF News: headline only, arrow opens the explanation */
 .nws{padding:0 14px;gap:0}
 .nws>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:44px;padding:10px 0}
@@ -2607,16 +2621,17 @@ bind();bindX();
     if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true)return;
     if(Date.now()-(+localStorage.getItem("sifInstNo")||0)<2592e6)return;
     var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-    if(!dp&&!ios)return;var host=document.getElementById("v-boards");if(!host)return;
-    var c=document.createElement("div");c.id="instCard";c.className="instc";c.setAttribute("role","region");c.setAttribute("aria-label","Add to Home Screen");
-    c.innerHTML='<div class="inst-t"><b>Open SIF Radar faster</b><span>'+(dp?"Add it to your home screen. It opens like an app.":"Tap Share, then Add to Home Screen.")+'</span></div><div class="inst-b">'+(dp?'<button type="button" class="btn instgo" id="instGo">Add</button>':"")+'<button type="button" class="btn" id="instNo">Not now</button></div>';
-    host.insertBefore(c,host.firstChild);
-    document.getElementById("instNo").onclick=function(){try{localStorage.setItem("sifInstNo",String(Date.now()))}catch(e){}c.remove()};
+    var c=document.createElement("div");c.id="instCard";c.className="instm";c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");c.setAttribute("aria-label","Add SIF Radar to your home screen");
+    var msg=dp?"Add it to your home screen. It opens like an app, with no address bar.":ios?"Tap the Share button in Safari, then choose Add to Home Screen.":"Open the browser menu (three dots, top right), then choose Add to Home screen. If you opened this from WhatsApp, first tap the menu there and choose Open in Chrome.";
+    c.innerHTML='<div class="ib"></div><div class="is"><h3>Open SIF Radar like an app</h3><p>'+msg+'</p><div class="row">'+(dp?'<button type="button" class="btn instgo" id="instGo">Add</button>':'')+'<button type="button" class="btn" id="instNo">'+(dp?"Not now":"Got it")+'</button></div></div>';
+    document.body.appendChild(c);
+    function shut(){try{localStorage.setItem("sifInstNo",String(Date.now()))}catch(e){}c.remove()}
+    document.getElementById("instNo").onclick=shut;c.firstChild.onclick=shut;
     var g=document.getElementById("instGo");if(g)g.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;c.remove()})};
   }catch(e){}}
   window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(ib)ib.hidden=false;instShow()});
   window.addEventListener("appinstalled",function(){track("install","");dp=null;if(ib)ib.hidden=true;var ic=document.getElementById("instCard");if(ic)ic.remove()});
-  window.addEventListener("load",function(){setTimeout(instShow,800)});
+  window.addEventListener("load",function(){setTimeout(instShow,2500)});
   if(ib)ib.addEventListener("click",function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;ib.hidden=true})});
   document.addEventListener("keydown",function(e){
     if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey)return;
