@@ -1,0 +1,15 @@
+{
+  "name": "SIF Radar",
+  "short_name": "SIF Radar",
+  "description": "Daily NAV, returns, risk and monthly ranking of every Specialised Investment Fund in India.",
+  "start_url": "./home/",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#faf8f3",
+  "theme_color": "#0b6e6e",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
