@@ -1848,7 +1848,7 @@ function evidenceHtml(r,ev){
 }
 async function detailExtras(r){
   var sb=$("saveFund");
-  if(sb){var us=function(){var on=svGet().indexOf(r.id)>=0;sb.textContent=on?"\u2605 Saved":"\u2606 Save fund";sb.setAttribute("aria-pressed",on?"true":"false")};us();sb.onclick=function(){var ok=svToggle(r.id);us();if(ok)cmpToast(shortName(r.name)+" saved. You will see it on Home.")}}
+  if(sb){var us=function(){var on=svGet().indexOf(r.id)>=0;sb.textContent=on?"\u2605 Saved":"\u2606 Save fund";sb.setAttribute("aria-pressed",on?"true":"false")};us();sb.onclick=function(){var ok=svToggle(r.id);us();}}
   var ab=$("addShort");
   if(ab){
     var upd=function(){var on=S.short.indexOf(r.id)>=0;ab.textContent=on?"Remove from compare":"Add to compare";ab.setAttribute("aria-pressed",on?"true":"false")};
@@ -1910,7 +1910,7 @@ var CMPMAX=5;
 function saveShort(){try{localStorage.setItem("sifshort",JSON.stringify(S.short))}catch(e){}var b=$("shortBtn");if(b)b.textContent="Compare ("+S.short.length+")";cmpSync()}
 function cmpBtn(r){var on=S.short.indexOf(r.id)>=0;return "<button type=\"button\" class=\"cmpb"+(on?" on":"")+"\" data-cmp=\""+esc(r.id)+"\" aria-pressed=\""+(on?"true":"false")+"\">"+(on?"Added to compare":"Add to compare")+"</button>"}
 function cmpSync(){[].forEach.call(document.querySelectorAll("[data-cmp]"),function(b){var on=S.short.indexOf(b.dataset.cmp)>=0;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Added to compare":"Add to compare"})}
-function cmpToast(m){var t=$("cmpToast");if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(cmpToast.h);cmpToast.h=setTimeout(function(){t.hidden=true},3200)}
+function cmpToast(m,ms){var t=$("cmpToast");if(!t)return;t.textContent=m;t.hidden=false;clearTimeout(cmpToast.h);cmpToast.h=setTimeout(function(){t.hidden=true},ms||3200)}
 function cmpToggle(id){var i=S.short.indexOf(id);if(i>=0){S.short.splice(i,1);saveShort();return "removed"}
   if(S.short.length>=CMPMAX){cmpToast("Compare is full ("+CMPMAX+" funds). Remove one first.");return "full"}
   S.short.push(id);saveShort();track("cmp",id);var r=S.rows.find(function(x){return x.id===id});cmpToast((r?shortName(r.name):"Fund")+" added. "+S.short.length+" of "+CMPMAX+" in Compare.");return "added"}
@@ -1966,7 +1966,7 @@ function bindX(){
   $("v-short").addEventListener("click",function(ev){
     if(ev.target.closest("#cmpAddBtn")){S.addOpen=!S.addOpen;S.addFocus=true;renderShort();return}
     var ad=ev.target.closest("[data-add]");if(ad){cmpToggle(ad.dataset.add);S.addFocus=true;if(S.short.length>=CMPMAX)S.addOpen=false;renderShort();return}
-    var sv=ev.target.closest("[data-sv]");if(sv){var on=svToggle(sv.dataset.sv);sv.textContent=on?"\u2605 Saved":"\u2606 Save";sv.setAttribute("aria-pressed",on?"true":"false");if(on)cmpToast("Saved. You will see it on Home.");return}
+    var sv=ev.target.closest("[data-sv]");if(sv){var on=svToggle(sv.dataset.sv);sv.textContent=on?"\u2605 Saved":"\u2606 Save";sv.setAttribute("aria-pressed",on?"true":"false");return}
     var rm=ev.target.closest("[data-rm]");if(rm){S.short=S.short.filter(function(x){return x!==rm.dataset.rm});saveShort();renderShort();return}
     var op=ev.target.closest("[data-open]");if(op){openDetail(op.dataset.open);return}
     if(ev.target.id==="copyBrief"){var t=$("briefTxt").value,done=function(){ev.target.textContent="Copied"};
@@ -2054,7 +2054,7 @@ function drawInd(boxId,pre,bare){
 var SV_KEY="sifSaved",SEEN_KEY="sifSeen";
 function svGet(){try{var a=JSON.parse(localStorage.getItem(SV_KEY)||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"}).slice(0,10):[]}catch(e){return []}}
 function svSet(a){try{localStorage.setItem(SV_KEY,JSON.stringify(a.slice(0,10)))}catch(e){}}
-function svToggle(id){var a=svGet(),i=a.indexOf(id);if(i>=0)a.splice(i,1);else{if(a.length>=10){cmpToast("You can save up to 10 funds. Remove one first.");return false}a.unshift(id)}svSet(a);renderMine();return i<0}
+function svToggle(id){var a=svGet(),i=a.indexOf(id);if(i>=0)a.splice(i,1);else{if(a.length>=10){cmpToast("You can save up to 10 funds. Remove one first.");return false}a.unshift(id)}svSet(a);renderMine();if(i<0)cmpToast("Saved on this "+(document.documentElement.classList.contains("mm")?"phone":"device")+". If you clear browser data, it will be erased.",2500);return i<0}
 function seenState(){
   var best=null,nav={};
   S.rows.forEach(function(r){var t=pd(r.navDate);if(t&&(!best||+t>best.t))best={t:+t,d:r.navDate};if(r.nav!=null)nav[r.id]=r.nav});
