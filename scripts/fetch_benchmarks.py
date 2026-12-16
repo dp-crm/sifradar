@@ -7,11 +7,8 @@ import requests
 
 INDICES = ["NIFTY 100", "NIFTY 500", "NIFTY TOTAL MARKET", "NIFTY MIDCAP 150", "NIFTY SMALLCAP 250",
            "NIFTY MIDSMALLCAP400 50:50", "NIFTY500 MULTICAP 50:25:25",
-           "NIFTY 50", "NIFTY MIDSMALLCAP 400",
-           "NIFTY 50 Hybrid Composite Debt 50:50 Index"]
-ALIASES = {"NIFTY 50 Hybrid Composite Debt 50:50 Index": ["NIFTY 50 HYBRID COMPOSITE DEBT 50:50 INDEX", "Nifty 50 Hybrid Composite Debt 50:50 Index", "NIFTY 50 Hybrid Composite debt 50:50 Index", "NIFTY 50 HYBRID COMPOSITE DEBT 50:50 Index"]}
+           "NIFTY 50", "NIFTY MIDSMALLCAP 400"]
 URL = "https://www.niftyindices.com/BackPage/getTotalReturnIndexString"
-PRICE_URLS = ["https://www.niftyindices.com/Backpage.aspx/getHistoricaldatatabletoString", "https://www.niftyindices.com/BackPage.aspx/getHistoricaldatatabletoString", "https://www.niftyindices.com/BackPage/getHistoricaldatatabletoString", "https://www.niftyindices.com/Backpage/getHistoricaldatatabletoString"]
 PAGE = "https://www.niftyindices.com/reports/historical-data"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
       "Chrome/124.0 Safari/537.36")
@@ -35,24 +32,8 @@ def main():
     except Exception: store = {"series": {}}
     store.setdefault("series", {})
     s = requests.Session(); s.headers["User-Agent"] = UA
-    try:
-        pg = s.get(PAGE, timeout=30).text
-        print("PROBE html:", [pg[max(0,m.start()-160):m.end()+60].replace("\n"," ") for m in re.finditer(r"Composite Debt 50:50", pg)][:2])
-        print("index names with HYBRID on the page:", sorted(set(re.findall(r">([^<>]*HYBRID[^<>]*)<", pg, re.I)))[:20])
-    except Exception as e: pg = ""
-    try: pass
+    try: s.get(PAGE, timeout=30)
     except Exception as e: print("warning: page visit failed:", e)
-    try:
-        for pu in ("https://www.niftyindices.com/BackPage/getHistoricaldatatabletoString",):
-            for nm in ("NIFTY 50", "NIFTY 50 Hybrid Composite Debt 50:50 Index"):
-                ci = "{'name':'%s','startDate':'01-Dec-2026','endDate':'15-Dec-2026','indexName':'%s'}" % (nm, nm)
-                rr = s.post(pu, data=json.dumps({"cinfo": ci}), timeout=60, headers={"Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest", "Referer": PAGE})
-                print("PROBE", nm, rr.status_code, rr.text[:300].replace("\n", " "))
-        for nm in ("NIFTY 50 Hybrid Composite Debt 50:50 Index",):
-            ci = "{'name':'%s','startDate':'01-Dec-2026','endDate':'15-Dec-2026','indexName':'%s'}" % (nm, nm)
-            rr = s.post(URL, data=json.dumps({"cinfo": ci}), timeout=60, headers={"Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest", "Referer": PAGE})
-            print("PROBE TRI", nm, rr.status_code, rr.text[:300].replace("\n", " "))
-    except Exception as e: print("PROBE error", e)
     end = dt.date.today(); f = lambda d: d.strftime("%d-%b-%Y")
     FIRST = dt.date(2025, 10, 1)   # a new index (or one with a short history) is loaded from here, in 150-day pieces
     failed = []
@@ -65,34 +46,13 @@ def main():
         try:
             rows = []
             for start, stop in wins:
-                part = []
-                for nm in [name] + ALIASES.get(name, []):
-                    cinfo = "{'name':'%s','startDate':'%s','endDate':'%s','indexName':'%s'}" % (nm, f(start), f(stop), nm)
-                    r = s.post(URL, data=json.dumps({"cinfo": cinfo}), timeout=60, headers={
-                        "Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
-                        "Referer": PAGE, "Accept": "application/json, text/javascript, */*; q=0.01"})
-                    if r.status_code != 200:
-                        raise RuntimeError("HTTP %s: %s" % (r.status_code, r.text[:200].replace("\n", " ")))
-                    part = json.loads(r.text); part = json.loads(part["d"] or "[]") if isinstance(part, dict) else part
-                    if part:
-                        print("  name accepted by niftyindices:", nm); break
-                if not part and name in ALIASES:   # TRI not published for this index: use the price index (no dividends) and say so
-                    for pu in PRICE_URLS:
-                        for nm in [name] + ALIASES[name][:2]:
-                            cinfo = "{'name':'%s','startDate':'%s','endDate':'%s','indexName':'%s'}" % (nm, f(start), f(stop), nm)
-                            r = s.post(pu, data=json.dumps({"cinfo": cinfo}), timeout=60, headers={
-                                "Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
-                                "Referer": PAGE, "Accept": "application/json, text/javascript, */*; q=0.01"})
-                            print("  price endpoint", pu.split("niftyindices.com")[1], nm, "HTTP", r.status_code, r.text[:60].replace("\n", " "))
-                            try:
-                                pp = json.loads(r.text); pp = json.loads(pp["d"] or "[]") if isinstance(pp, dict) else pp
-                            except Exception:
-                                pp = []
-                            if pp:
-                                print("  columns:", list(pp[0].keys()))
-                                part = [{"Date": x.get("HistoricalDate") or x.get("Date"), "Total Returns Index": x.get("CLOSE") or x.get("Close")} for x in pp]
-                                print("  price index used (no dividends):", nm); break
-                        if part: break
+                cinfo = "{'name':'%s','startDate':'%s','endDate':'%s','indexName':'%s'}" % (name, f(start), f(stop), name)
+                r = s.post(URL, data=json.dumps({"cinfo": cinfo}), timeout=60, headers={
+                    "Content-Type": "application/json; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
+                    "Referer": PAGE, "Accept": "application/json, text/javascript, */*; q=0.01"})
+                if r.status_code != 200:
+                    raise RuntimeError("HTTP %s: %s" % (r.status_code, r.text[:200].replace("\n", " ")))
+                part = json.loads(r.text); part = json.loads(part["d"] or "[]") if isinstance(part, dict) else part
                 rows += part
             got = 0
             for row in rows:
