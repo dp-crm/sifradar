@@ -37,6 +37,7 @@ def main():
     s = requests.Session(); s.headers["User-Agent"] = UA
     try:
         pg = s.get(PAGE, timeout=30).text
+        print("PROBE html:", [pg[max(0,m.start()-160):m.end()+60].replace("\n"," ") for m in re.finditer(r"Composite Debt 50:50", pg)][:2])
         print("index names with HYBRID on the page:", sorted(set(re.findall(r">([^<>]*HYBRID[^<>]*)<", pg, re.I)))[:20])
     except Exception as e: pg = ""
     try: pass
