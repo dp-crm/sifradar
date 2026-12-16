@@ -8,8 +8,8 @@ import requests
 INDICES = ["NIFTY 100", "NIFTY 500", "NIFTY TOTAL MARKET", "NIFTY MIDCAP 150", "NIFTY SMALLCAP 250",
            "NIFTY MIDSMALLCAP400 50:50", "NIFTY500 MULTICAP 50:25:25",
            "NIFTY 50", "NIFTY MIDSMALLCAP 400",
-           "NIFTY 50 HYBRID COMPOSITE DEBT 50:50"]
-ALIASES = {"NIFTY 50 HYBRID COMPOSITE DEBT 50:50": ["NIFTY 50 HYBRID COMPOSITE DEBT 50:50 INDEX", "Nifty 50 Hybrid Composite Debt 50:50 Index", "NIFTY 50 Hybrid Composite debt 50:50 Index", "NIFTY 50 HYBRID COMPOSITE DEBT 50:50 Index"]}
+           "NIFTY 50 Hybrid Composite Debt 50:50 Index"]
+ALIASES = {"NIFTY 50 Hybrid Composite Debt 50:50 Index": ["NIFTY 50 HYBRID COMPOSITE DEBT 50:50 INDEX", "Nifty 50 Hybrid Composite Debt 50:50 Index", "NIFTY 50 Hybrid Composite debt 50:50 Index", "NIFTY 50 HYBRID COMPOSITE DEBT 50:50 Index"]}
 URL = "https://www.niftyindices.com/BackPage/getTotalReturnIndexString"
 PRICE_URLS = ["https://www.niftyindices.com/Backpage.aspx/getHistoricaldatatabletoString", "https://www.niftyindices.com/BackPage.aspx/getHistoricaldatatabletoString", "https://www.niftyindices.com/BackPage/getHistoricaldatatabletoString", "https://www.niftyindices.com/Backpage/getHistoricaldatatabletoString"]
 PAGE = "https://www.niftyindices.com/reports/historical-data"
