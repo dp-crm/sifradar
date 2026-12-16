@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b6e6e">
+<script>(function(){try{var t=localStorage.getItem("sifTheme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<title>SIF Radar admin</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'; frame-ancestors 'none'">
+<meta name="referrer" content="no-referrer">
+<style>
+:root{color-scheme:light;--bg:#faf8f3;--surface:#fffefb;--ink:#14282a;--muted:#566362;--line:#e4dfd2;--soft:#f1eee5;--accent:#0b6e6e;--good:#0f7a49;--bad:#b3382c;--warn:#8a5a00;--warns:#f7ecd2;--bar:#0b6e6e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a1616;--surface:#112121;--ink:#e5f0ee;--muted:#9bb3b0;--line:#244040;--soft:#183030;--accent:#3fb7b0;--good:#4cc88a;--bad:#f0746a;--warn:#f1c76a;--warns:#33291a;--bar:#3fb7b0}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a1616;--surface:#112121;--ink:#e5f0ee;--muted:#9bb3b0;--line:#244040;--soft:#183030;--accent:#3fb7b0;--good:#4cc88a;--bad:#f0746a;--warn:#f1c76a;--warns:#33291a;--bar:#3fb7b0}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding-block:0 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1040px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:16px 0;border-bottom:1px solid var(--line)}
+h1{font:700 20px Georgia,"Iowan Old Style",serif;margin:0}h2{font:700 16px Georgia,serif;margin:28px 0 10px}
+.muted{color:var(--muted);font-size:13px}
+button,.btn{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:8px;min-height:38px;padding:0 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+button.p{background:var(--accent);border-color:var(--accent);color:#fff}
+input{font:inherit;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;min-height:38px;padding:0 10px;min-width:0;flex:1 1 220px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px}
+.card small{display:block;color:var(--muted);font-size:12px}.card b{display:block;font-size:22px;line-height:1.2;margin-top:2px;font-variant-numeric:tabular-nums}
+.card span{color:var(--muted);font-size:12px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{color:var(--muted);font-weight:600}td.n{text-align:right;font-variant-numeric:tabular-nums}
+.chip{display:inline-block;padding:1px 8px;border-radius:999px;font-size:12px;font-weight:600}
+.ok{background:var(--soft);color:var(--good)}.warn{background:var(--warns);color:var(--warn)}.bad{background:var(--warns);color:var(--bad)}
+.msg{padding:10px 12px;border-radius:10px;background:var(--soft);margin:12px 0}
+svg text{fill:var(--muted);font:10px system-ui,sans-serif}
+.links a{display:block;padding:8px 0;border-bottom:1px solid var(--line);color:var(--accent)}
+</style></head><body><div class="wrap">
+<header><div><h1>SIF Radar admin</h1><div class="muted">Private. Not listed on the site or in search. Visits are counted without names, phone numbers or emails.</div></div>
+<div class="row"><button type="button" id="th">Dark</button><a class="btn" href="../home/">Open site</a></div></header>
+
+<h2>Data health</h2>
+<div id="health" class="grid"><div class="card"><small>Loading</small><b>…</b></div></div>
+<div id="behind"></div>
+
+<h2>Visitors</h2>
+<div class="row" id="gate"><input id="key" type="password" placeholder="Admin key" autocomplete="current-password" aria-label="Admin key"><button type="button" class="p" id="go">Show visitors</button></div>
+<div id="vmsg" class="msg" hidden></div>
+<div id="vis" hidden>
+  <div class="grid" id="vcards"></div>
+  <h2>Visitors per day (last 30 days)</h2><div class="card" id="vchart"></div>
+  <div class="two">
+    <div><h2>Pages people open (30 days)</h2><div class="card" id="vpages"></div></div>
+    <div><h2>Funds opened most (30 days)</h2><div class="card" id="vfunds"></div></div>
+    <div><h2>What people do</h2><div class="card" id="vact"></div></div>
+    <div><h2>Where they come from</h2><div class="card" id="vref"></div></div>
+  </div>
+  <p class="muted" id="vnote"></p>
+</div>
+
+<h2>Quick links</h2>
+<div class="card links" id="links"></div>
+</div>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function th(){var d=document.documentElement.getAttribute("data-theme");var dark=d==="dark"||(d!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches);$("th").textContent=dark?"Light":"Dark";return dark}
+th();$("th").onclick=function(){var n=th()?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("sifTheme",n)}catch(e){}th()};
+var MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+function pd(s){var m=/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/.exec(String(s||"").trim());return m&&MON[m[2]]!=null?new Date(+m[3],MON[m[2]],+m[1]):null}
+function ago(d){var h=(Date.now()-d.getTime())/36e5;return h<1?"under an hour ago":h<48?Math.round(h)+" hours ago":Math.round(h/24)+" days ago"}
+function card(label,val,sub,chip){return '<div class="card"><small>'+esc(label)+'</small><b>'+esc(val)+'</b><span>'+(chip?'<span class="chip '+chip[0]+'">'+esc(chip[1])+'</span> ':'')+esc(sub||"")+'</span></div>'}
+
+/* ---- data health (public files, no key needed) ---- */
+var NAMES={};
+async function health(){
+  var out=[],behind="";
+  try{
+    var d=await (await fetch("../data/data.json",{cache:"no-cache"})).json();
+    var m=d.meta||{},ret=(d.sheets||{}).Returns||[],latest=0;
+    for(var i=1;i<ret.length;i++){NAMES[ret[i][0]]=String(ret[i][1]||"").replace(/\s*-?\s*(Regular|Direct)?\s*(Plan)?\s*-?\s*Growth.*$/i,"");var t=pd(ret[i][4]);if(t&&+t>latest)latest=+t}
+    var old=[];for(var j=1;j<ret.length;j++){var t2=pd(ret[j][4]);if(t2&&+t2<latest)old.push(NAMES[ret[j][0]]+" ("+ret[j][4]+")")}
+    var built=m.builtAt?new Date(m.builtAt):null,hrs=built?(Date.now()-built)/36e5:999;
+    out.push(card("Website data built",built?built.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"unknown",built?ago(built):"",hrs<30?["ok","fresh"]:["bad","old"]));
+    out.push(card("Latest NAV date",m.navDate||"?",(m.schemes||"?")+" schemes",pd(m.navDate)&&(Date.now()-pd(m.navDate))/864e5<4?["ok","current"]:["warn","check"]));
+    out.push(card("Funds behind latest NAV",String(old.length),old.length?"newer NAV not published for them":"all funds up to date",old.length?["warn","behind"]:["ok","none"]));
+    if(old.length)behind='<div class="msg"><b>Behind the latest NAV:</b> '+esc(old.join("; "))+'</div>';
+  }catch(e){out.push(card("Website data","could not load",String(e.message||e),["bad","error"]))}
+  try{var n=await (await fetch("../data/news.json",{cache:"no-cache"})).json();var nb=new Date(n.builtAt);out.push(card("News file",nb.toLocaleDateString("en-IN",{dateStyle:"medium"}),ago(nb),(Date.now()-nb)/36e5<30?["ok","fresh"]:["warn","old"]))}catch(e){}
+  try{var p=await (await fetch("../data/parameters.json",{cache:"no-cache"})).json();var pa=p.asof||p.asOf||p.as_of||p.date||(p.meta&&(p.meta.asOf||p.meta.date))||"";out.push(card("Risk parameters",String(pa||"loaded"),"6-month window"))}catch(e){}
+  try{var b=await (await fetch("../data/benchmarks.json",{cache:"no-cache"})).json(),ls="";Object.keys(b.series||{}).forEach(function(k){Object.keys(b.series[k]).forEach(function(dd){if(dd>ls)ls=dd})});out.push(card("Index values up to",ls||"?","",ls&&(Date.now()-new Date(ls))/864e5<5?["ok","current"]:["warn","check"]))}catch(e){}
+  $("health").innerHTML=out.join("");$("behind").innerHTML=behind;
+}
+health();
+
+/* ---- visitors (needs the admin key; asks Apps Script, which checks the key) ---- */
+async function endpoint(){try{var j=await (await fetch("../feedback-config.json",{cache:"no-cache"})).json();return {url:j.url||"",track:!!j.track}}catch(e){return {url:"",track:false}}}
+function bars(days){
+  var W=960,H=170,pl=28,pb=22,max=Math.max.apply(null,days.map(function(x){return x.v}).concat([1])),bw=(W-pl)/days.length;
+  var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Visitors per day"><line x1="'+pl+'" y1="'+(H-pb)+'" x2="'+W+'" y2="'+(H-pb)+'" stroke="var(--line)"/>';
+  [0,.5,1].forEach(function(f){var y=(H-pb)-(H-pb-8)*f;s+='<text x="0" y="'+(y+3)+'">'+Math.round(max*f)+'</text><line x1="'+pl+'" y1="'+y+'" x2="'+W+'" y2="'+y+'" stroke="var(--line)" stroke-dasharray="2 4"/>'});
+  days.forEach(function(x,i){var h=(H-pb-8)*x.v/max,xx=pl+i*bw+bw*.15;s+='<rect x="'+xx+'" y="'+(H-pb-h)+'" width="'+bw*.7+'" height="'+Math.max(h,x.v?1:0)+'" rx="2" fill="var(--bar)"><title>'+esc(x.day)+": "+x.v+" visitors, "+x.p+" page views</title></rect>";if(i%5===0||i===days.length-1)s+='<text x="'+xx+'" y="'+(H-6)+'">'+esc(x.day.slice(5))+'</text>'});
+  return s+'</svg>';
+}
+function list(rows,fmt){return rows.length?'<table><tbody>'+rows.map(function(r){return '<tr><td>'+fmt(r)+'</td><td class="n">'+r[1]+'</td></tr>'}).join("")+'</tbody></table>':'<span class="muted">Nothing yet.</span>'}
+async function visitors(){
+  var key=$("key").value.trim(),box=$("vmsg");box.hidden=false;
+  if(!key){box.textContent="Type the admin key first.";return}
+  var ep=await endpoint();
+  if(!ep.url){box.textContent="No Apps Script address in feedback-config.json.";return}
+  box.textContent="Loading…";
+  try{
+    var r=await fetch(ep.url+"?a=stats&k="+encodeURIComponent(key),{cache:"no-store"}),t=await r.text(),j;
+    try{j=JSON.parse(t)}catch(e){box.textContent="The Apps Script did not return visitor data. Add the analytics file and redeploy the web app (see the steps in 11_Analytics.gs).";return}
+    if(!j.ok){box.textContent=j.error==="locked"?"Too many wrong keys. Try again in 15 minutes.":j.error==="nokey"?"ADMIN_KEY is not set in the Apps Script project settings.":"The key was not accepted.";return}
+    box.hidden=true;$("vis").hidden=false;
+    $("vcards").innerHTML=card("Visitors today",j.today.v,j.today.p+" page views")+card("Last 7 days",j.d7.v,j.d7.p+" page views")+card("Last 30 days",j.d30.v,j.d30.p+" page views")+card("Phone share",(j.devices.m+j.devices.d?Math.round(100*j.devices.m/(j.devices.m+j.devices.d)):0)+"%",j.devices.m+" phone, "+j.devices.d+" computer");
+    $("vchart").innerHTML=bars(j.daily);
+    $("vpages").innerHTML=list(j.pages,function(r){return esc(r[0])});
+    $("vfunds").innerHTML=list(j.funds,function(r){return esc(NAMES[r[0]]||r[0])});
+    var a=j.actions;$("vact").innerHTML='<table><thead><tr><th></th><th class="n">7 days</th><th class="n">30 days</th></tr></thead><tbody>'+[["WhatsApp taps","wa"],["Added to compare","cmp"],["Opened a fund","open"],["Installed as app","install"]].map(function(x){var v=a[x[1]]||[0,0];return "<tr><td>"+x[0]+'</td><td class="n">'+v[0]+'</td><td class="n">'+v[1]+"</td></tr>"}).join("")+"</tbody></table>";
+    $("vref").innerHTML=list(j.refs,function(r){return esc(r[0])});
+    $("vnote").textContent="A visitor is a browser. The same person on two devices counts twice, and clearing browser data makes a new visitor. Counts update live. Visits older than 120 days are removed. Checked "+new Date(j.generatedAt).toLocaleTimeString("en-IN")+".";
+    try{sessionStorage.setItem("sifAdminK",key)}catch(e){}
+  }catch(e){box.textContent="Could not reach Apps Script: "+(e&&e.message||e)}
+}
+$("go").onclick=visitors;$("key").addEventListener("keydown",function(e){if(e.key==="Enter")visitors()});
+try{var k=sessionStorage.getItem("sifAdminK");if(k){$("key").value=k}}catch(e){}
+
+var L=[["Live site","../home/"],["GitHub repository","https://github.com/dp-crm/sifradar"],["GitHub Actions (daily jobs)","https://github.com/dp-crm/sifradar/actions"],["Apps Script projects","https://script.google.com/home"],["SIF Returns sheet","https://docs.google.com/spreadsheets/d/193cT1P9bg1rv70ONBxy5xRQXVB4E6WO47K_90iPUpro/edit"],["SIF NAV History sheet","https://docs.google.com/spreadsheets/d/1A-a4U-2jkGkz401GorDFONWiBrrKMS6BGUcRSMqZVYg/edit"],["SIF Tracker sheet (Holidays, Visits)","https://docs.google.com/spreadsheets/d/1sH5jeychgkkym1eaW_uoy9AICGBT8F4WanYWL691Plo/edit"],["SIF News sheet","https://docs.google.com/spreadsheets/d/1zC13fwyVzBaw8Fx-07_TnW8DzC7PHI7QwE7vWpa4Mos/edit"]];
+$("links").innerHTML=L.map(function(x){return '<a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a>'}).join("");
+})();
+</script></body></html>
