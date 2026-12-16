@@ -14,11 +14,11 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b6e6e">
 <script>(function(){var h=document.documentElement;function d(){try{var coarse=matchMedia("(pointer:coarse)").matches,sm=Math.min(screen.width,screen.height),w=window.innerWidth,t=coarse&&sm<600?"phone":(coarse&&sm<1100?"tablet":"desktop");h.setAttribute("data-device",t);h.classList.toggle("mm",t==="phone"||w<=720)}catch(e){}}d();window.addEventListener("resize",d);window.addEventListener("orientationchange",d)})()</script>
-<script>(function(){try{var t=localStorage.getItem("sifTheme");if(t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0a1616":"#faf8f3")}catch(e){document.documentElement.setAttribute("data-theme","light")}})()</script>
+<script>(function(){try{var t=localStorage.getItem("sifTheme");if(t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0a1616":"#ffffff")}catch(e){document.documentElement.setAttribute("data-theme","light")}})()</script>
 <style>
 /* Layout: masthead, sticky tab + filter bar, three views (Boards, Quartiles, Screener), detail sheet on tap. */
 :root{
-  --bg:#faf8f3; --surface:#fffefb; --ink:#14282a; --muted:#566362; --line:#e4dfd2; --soft:#f1eee5; --line2:#e4dfd2; --bd:#e4dfd2;
+  --bg:#ffffff; --surface:#fffefb; --ink:#14282a; --muted:#566362; --line:#e4dfd2; --soft:#f1eee5; --line2:#e4dfd2; --bd:#e4dfd2;
   --accent:#0b6e6e; --accent-d:#084f4f; --accent-s:#e8f0ee;
   --gold:#0B6E6E; --good:#0f7a49; --bad:#b3382c; --chart:#0d2a2a;
   --q1:#0f7a49; --q2:#0b6e6e; --q3:#8a5a00; --q4:#b3382c;
@@ -951,6 +951,34 @@ html.mm .hdr-bar .hdr-tag{font-size:9px}
 @media (max-width:375px){html.mm .hdr-bar .hdr-logo{font-size:17px;gap:5px}html.mm .hdr-bar .hdr-logo svg{width:26px;height:26px}html.mm .hdr-bar .hdr-tag{font-size:8px}}
 @media (max-width:339px){html.mm .hdr-bar .hdr-logo{font-size:0;gap:0}html.mm .hdr-bar .hdr-logo svg{width:28px;height:28px}}
 html.mm .hdr-bar .hdr-meta{font-size:8px;letter-spacing:-.15px}
+/* ===== calm look, 16 Dec 2026: white page, clean sans headings, more white space, flat hairline cards, one solid main button per section (colours use the existing tokens, so dark mode follows) ===== */
+:root{--bg:#ffffff;--surface:#ffffff;--soft:#f5f7f7;--line:#e5e8ea;--line2:#e5e8ea;--bd:#e5e8ea;--accent-s:#eef6f5}
+h1,h2.t,.hero-h,.panel h2,.usp .ut{font-family:var(--sans);font-weight:600;letter-spacing:-.02em}
+.hero-h{font-size:clamp(32px,6.4vw,54px)!important;line-height:1.12;margin:0 0 16px}
+.hero-p{font-size:clamp(16px,2.2vw,19px);line-height:1.6;max-width:56ch}
+.eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.1em}
+h2.t{font-size:28px;line-height:1.2;margin:40px 0 12px}
+html.mm h2.t{font-size:23px;margin:30px 0 10px}
+.lead,.view>p.note,.note{line-height:1.6}
+.lead{max-width:68ch;color:var(--muted)}
+.land{gap:24px;padding:24px 0 12px}
+@media (min-width:1100px){.land{height:clamp(660px,calc(100vh - 110px),980px)}}
+.lq-head{background:transparent;border:0;padding:6px 0}
+.lq{border-color:var(--line);box-shadow:none;border-radius:12px}
+.card,.mine,.cbox,.pick,details.more{box-shadow:none;border-color:var(--line);border-radius:12px}
+header.hdr{border-bottom:1px solid var(--line);box-shadow:none}
+.btn-p,.btn.primary{border-radius:8px;min-height:48px;padding:0 26px;font-weight:600;font-size:16px}
+.cta{gap:18px;align-items:center;flex-wrap:wrap}
+.cta .btn-g{border-color:transparent;background:transparent;color:var(--accent);padding:0 4px;font-weight:600;min-height:44px}
+.cta .btn-g::after{content:"\00a0\2192"}
+.cta .btn-g:hover{text-decoration:underline;background:transparent}
+.usp{border-radius:12px;border-color:var(--line);box-shadow:none}
+.usp:hover{border-color:var(--accent);box-shadow:none}
+.mine.top{border-color:var(--line)}
+th{background:var(--soft)}
+td:first-child,th:first-child{background:var(--surface)}
+th:first-child{background:var(--soft)}
+@media (min-width:1100px){.lq-fom .tlr,.lq-fom .tls{grid-column:1/-1;grid-row:auto;text-align:left;white-space:normal}.lq-fom .tlr{font-size:18px}.lq-fom .tls{font-size:11px}}
 </style>
 </head><body>
 
@@ -2742,7 +2770,7 @@ bind();bindX();
 (function(){
   var btn=document.getElementById("themeBtn");if(!btn)return;
   function isDark(){return document.documentElement.getAttribute("data-theme")==="dark"}
-  function label(){var d=isDark();btn.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");var t=btn.querySelector(".thm-t");if(t)t.textContent=d?"Light":"Dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0a1616":"#faf8f3")}
+  function label(){var d=isDark();btn.setAttribute("aria-label",d?"Switch to light mode":"Switch to dark mode");var t=btn.querySelector(".thm-t");if(t)t.textContent=d?"Light":"Dark";var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#0a1616":"#ffffff")}
   btn.addEventListener("click",function(){var n=isDark()?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("sifTheme",n)}catch(e){}label()});
   label();
 })();
