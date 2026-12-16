@@ -778,11 +778,6 @@ html.mm .lab>.dd{display:none}
 .nsr svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
 .nsr input{width:100%;min-height:48px;padding:0 14px 0 42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 .searching .wfg{opacity:.45}
-/* phones: the news search bar is a permanent bar at the bottom of the screen (16 Dec 2026). Not a floating button: it has its own solid band, and the page above it scrolls. */
-html.mm #v-news:not([hidden]){padding-bottom:84px}
-html.mm #v-news .nsr{position:fixed;left:0;right:0;bottom:0;z-index:40;margin:0;padding:8px max(12px,env(safe-area-inset-right,0px)) calc(8px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));background:var(--bg);border-top:1px solid var(--line);box-shadow:0 -4px 14px rgba(0,0,0,.06)}
-html.mm #v-news .nsr svg{left:calc(max(12px,env(safe-area-inset-left,0px)) + 14px)}
-html.mm #v-news .nsr input{min-height:46px}
 /* install pop-up (phones only) */
 .instm{display:none}
 html.mm .instm{display:block;position:fixed;inset:0;z-index:200}
@@ -800,6 +795,14 @@ html.mm .instm .row .btn{flex:1;min-height:46px}
 .dsr .di:hover,.dsr .di.on{background:var(--accent-s)}
 .dsr .di.more{color:var(--accent);font-weight:600;font-size:13.5px;min-height:40px;justify-content:center}
 .dsr .dn{padding:12px 14px;color:var(--muted);font-size:14px}
+.hdr-search .ph{position:absolute;left:42px;right:40px;top:0;bottom:0;display:flex;align-items:center;font-size:15px;color:var(--muted);pointer-events:none;white-space:nowrap;overflow:hidden}
+.hdr-search .ph::after{content:"";display:inline-block;width:1.5px;height:1.1em;margin-left:2px;background:var(--accent);animation:phb 1s steps(1) infinite}
+@keyframes phb{50%{opacity:0}}
+.hdr-search input::placeholder{color:transparent}
+.hdr-search input:not(:placeholder-shown)~.ph{display:none}
+@media (prefers-reduced-motion:reduce){.hdr-search .ph::after{animation:none;display:none}}
+.nchip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--accent-s);font-size:14px}
+.nchip button{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;min-height:36px;padding:0 6px;cursor:pointer;white-space:nowrap}
 /* SIF News: headline only, arrow opens the explanation */
 .nws{padding:0 14px;gap:0}
 .nws>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:44px;padding:10px 0}
@@ -1899,7 +1902,7 @@ function renderNews(){
   if(nf.m==null||(nf.m!==""&&!ms[nf.y][nf.m]))nf.m=mk[0];
   var MONF=NEWS_MON;
   var h="<div class=\"wfg\" style=\"max-width:520px\"><label>Year<select id=\"nfY\">"+yl.map(function(y){return "<option value=\""+y+"\""+(y===nf.y?" selected":"")+">"+y+"</option>"}).join("")+"</select></label><label>Month<select id=\"nfM\"><option value=\"\""+(nf.m===""?" selected":"")+">All months</option>"+mk.map(function(m){return "<option value=\""+m+"\""+(m===nf.m?" selected":"")+">"+MONF[+m-1]+"</option>"}).join("")+"</select></label></div>";
-  h+="<div class=\"nsr\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 18 18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" aria-hidden=\"true\"><circle cx=\"8\" cy=\"8\" r=\"5.5\"/><path d=\"M12.5 12.5L16 16\"/></svg><input id=\"nfQ\" type=\"search\" placeholder=\"Search all news headlines\" aria-label=\"Search all news headlines\" autocomplete=\"off\" enterkeyhint=\"search\" value=\""+esc(nf.q||"")+"\"></div><div id=\"nfOut\" aria-live=\"polite\"></div>";
+  h+="<div id=\"nfChip\"></div><div id=\"nfOut\" aria-live=\"polite\"></div>";
   b.innerHTML=h;fillNews();
 }
 /* the list under the selectors. A typed search looks through the whole history and ignores year and month. Only the first 50 are drawn, "Show more" adds 50. */
@@ -1918,6 +1921,7 @@ function fillNews(){
     note=list.length+" item"+(list.length===1?"":"s")+" \u00b7 "+(nf.m===""?nf.y:MONF[+nf.m-1]+" "+nf.y);
   }
   var lim=nf.lim||50,shown=list.slice(0,lim);
+  var ch=$("nfChip");if(ch)ch.innerHTML=srch?"<div class=\"nchip\"><span>Searching all news for \u201c"+esc((nf.q||"").trim())+"\u201d</span><button type=\"button\" id=\"nfClr\" aria-label=\"Clear news search\">Clear \u00d7</button></div>":"";
   var h="<p class=\"note\">"+note+"</p>";
   if(!list.length&&srch)h+="<div class=\"empty\">No headline has all of these words. Try fewer or shorter words.</div>";
   var cur="",grp="";
@@ -2155,7 +2159,7 @@ function bindX(){
   document.addEventListener("keydown",function(ev){if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("radar")){ev.preventDefault();setTab("news")}});
   $("v-news").addEventListener("change",function(ev){var t=ev.target;if(t.id==="nfY"){S.nf={y:t.value,m:null,q:(S.nf||{}).q};renderNews()}else if(t.id==="nfM"){S.nf.m=t.value;S.nf.lim=50;renderNews()}});
   var nT=null;$("v-news").addEventListener("input",function(ev){if(ev.target.id!=="nfQ")return;var v=ev.target.value;clearTimeout(nT);nT=setTimeout(function(){S.nf=S.nf||{};S.nf.q=v;S.nf.lim=50;fillNews()},150)});
-  $("v-news").addEventListener("click",function(ev){if(ev.target.id==="nfMore"){S.nf.lim=(S.nf.lim||50)+50;fillNews()}});
+  $("v-news").addEventListener("click",function(ev){if(ev.target.id==="nfMore"){S.nf.lim=(S.nf.lim||50)+50;fillNews()}else if(ev.target.id==="nfClr"){S.nf.q="";S.nf.lim=50;renderNews()}});
   document.addEventListener("change",function(ev){var t=ev.target;if(t&&t.hasAttribute&&t.hasAttribute("data-labcat")){S.labCat=t.value;if(S.tab==="cush")renderCush();else if(S.tab==="pain")renderPain();else if(S.tab==="persona")renderPersona()}});
   ["v-cush","v-pain","v-persona"].forEach(function(id){$(id).addEventListener("click",function(ev){var cb=ev.target.closest("[data-cmp]");if(cb){cmpToggle(cb.dataset.cmp);return}var op=ev.target.closest("[data-open]");if(op)openDetail(op.dataset.open)})});
   $("v-short").addEventListener("input",function(ev){if(ev.target.id==="cmpQ"){S.addQ=ev.target.value;addFill()}});
@@ -2628,12 +2632,22 @@ function bind(){
       else if(it.t==="n"){var n=it.n;S.nf={y:n.d.slice(0,4),m:n.d.slice(5,7),q:"",lim:50};setTab("news");renderNews();
         setTimeout(function(){var ds=document.querySelectorAll("#nfOut details.nws");for(var i=0;i<ds.length;i++){var h3=ds[i].querySelector("h3");if(h3&&h3.textContent===n.h){ds[i].open=true;ds[i].scrollIntoView({block:"center"});break}}},120)}
       else if(it.t==="na"){S.nf={y:S.nf&&S.nf.y,m:S.nf&&S.nf.m,q:it.q,lim:50};setTab("news");renderNews()}}
+    /* animated hint: types out, waits, erases, next line. Plain static text for people who prefer reduced motion. */
+    var ph=document.createElement("span");ph.className="ph";ph.setAttribute("aria-hidden","true");inp.parentNode.appendChild(ph);
+    var HINTS=["Search any SIF scheme","Search any fund house","Search the latest SIF news"],hi=0,ci=0,del=false,PT=null;
+    function tick(){
+      var w=HINTS[hi],d=70;
+      if(!del){ci++;ph.textContent=w.slice(0,ci);if(ci>=w.length){del=true;d=1700}}
+      else{ci--;ph.textContent=w.slice(0,ci);d=35;if(ci<=0){del=false;hi=(hi+1)%HINTS.length;d=350}}
+      PT=setTimeout(tick,d)}
+    if(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches){ph.textContent=HINTS[0]}else{tick()}
+    document.addEventListener("visibilitychange",function(){if(document.hidden){clearTimeout(PT)}else if(!(window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)){clearTimeout(PT);tick()}});
     inp.addEventListener("input",function(){draw()});
     inp.addEventListener("focus",function(){if(S.news==null&&S.mcp)loadNews().catch(function(){});if(inp.value.trim())draw()});
     inp.addEventListener("keydown",function(e){
       var bs=box.querySelectorAll(".di");
       if(e.key==="ArrowDown"||e.key==="ArrowUp"){if(!bs.length)return;e.preventDefault();act=(act+(e.key==="ArrowDown"?1:-1)+bs.length)%bs.length;[].forEach.call(bs,function(b,i){b.classList.toggle("on",i===act)});bs[act].scrollIntoView({block:"nearest"})}
-      else if(e.key==="Enter"){e.preventDefault();if(act>=0&&items[act])go(items[act]);else if(inp.value.trim())go({t:"fa",q:inp.value.trim()})}
+      else if(e.key==="Enter"){e.preventDefault();if(act>=0&&items[act])go(items[act]);else if(inp.value.trim())go({t:S.tab==="news"?"na":"fa",q:inp.value.trim()})}
       else if(e.key==="Escape"){close()}});
     box.addEventListener("mousedown",function(e){e.preventDefault()});
     box.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".di");if(b)go(items[+b.dataset.i])});
