@@ -979,6 +979,10 @@ th{background:var(--soft)}
 td:first-child,th:first-child{background:var(--surface)}
 th:first-child{background:var(--soft)}
 @media (min-width:1100px){.lq-fom .tlr,.lq-fom .tls{grid-column:1/-1;grid-row:auto;text-align:left;white-space:normal}.lq-fom .tlr{font-size:18px}.lq-fom .tls{font-size:11px}}
+/* 16 Dec 2026 tagline */
+.htag{margin:-2px 0 2px;font:600 clamp(17px,3.4vw,24px)/1.2 var(--sans,system-ui,sans-serif);letter-spacing:-.01em;color:var(--ink,inherit)}
+.htag span+span::before{content:"";}
+.htag span:last-child{color:var(--accent)}
 </style>
 </head><body>
 
@@ -1015,9 +1019,10 @@ th:first-child{background:var(--soft)}
     <section class="land" aria-label="SIF Radar at a glance">
       <div class="lq lq-head">
         <p class="eyebrow">Specialised Investment Funds</p>
-        <h1 class="hero-h">The Most Trusted <span class="hgr">Specialised Investment Fund (SIF)</span> Platform in India</h1>
+        <h1 class="hero-h">India's <span class="hgr">SIF Knowledge &amp; Research</span> Platform</h1>
+        <p class="htag"><span>Learn.</span> <span>Analyse.</span> <span>Invest.</span></p>
         <button type="button" class="usp" data-go="quart" aria-label="Consistency Ranking, new. Open the ranking"><span class="uh"><span class="ut">Consistency Ranking</span><span class="unew">NEW</span></span><span class="us">See which SIFs stay in the top 25%, month after month.</span></button>
-        <p class="hero-p">Every SIF in one place: daily NAV, returns, risk and a monthly ranking, in plain words.</p>
+        <p class="hero-p">Daily NAV, returns, risk and a monthly consistency ranking for every SIF, explained in plain words.</p>
         <div class="cta"><button type="button" class="btn btn-p" data-go="quart">See the ranking</button><button type="button" class="btn btn-g" data-go="find">Find My SIF</button></div>
         <p class="muted asof" id="asof">Loading data…</p>
         <p class="muted asof"><a href="https://wa.me/919943697216?text=Hi%2C%20I%20was%20on%20SIF%20Radar%20and%20would%20like%20to%20talk%20to%20someone." target="_blank" rel="noopener noreferrer">Talk to a person on WhatsApp</a></p>
