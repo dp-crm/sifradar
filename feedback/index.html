@@ -720,6 +720,55 @@ html.mm .lq-news .nwsw{height:auto!important;min-height:0;overflow:visible;-webk
 html.mm .lq-news .rdrd{display:none}
 html.mm .lq-news .rdrh{font-size:15px;line-height:1.35}
 html.mm .lq-news .radh{flex-direction:row;justify-content:space-between;align-items:center}
+/* ---- phone-only upgrades (16 Dec 2026). Everything below is under html.mm or hidden by default, so tablets, laptops and desktop windows keep the full site ---- */
+/* filter sheet */
+.sf-h,.sf-f,#sfOpen,#sfBack{display:none}
+html.mm #sfOpen{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;font-size:14px}
+html.mm .sfn{gap:8px}
+html.mm .sfn button{min-height:44px}
+html.mm #sflt{display:none}
+html.mm #sflt.on{display:flex;flex-direction:column;gap:12px;position:fixed;left:0;right:0;bottom:0;z-index:60;max-height:82vh;overflow-y:auto;overscroll-behavior:contain;margin:0;padding:0 16px;background:var(--surface);border-radius:16px 16px 0 0;box-shadow:0 -12px 32px rgba(0,0,0,.28)}
+html.mm #sflt.on .sf-h{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:1;background:var(--surface);padding:10px 0 8px;border-bottom:1px solid var(--line);font-size:17px}
+html.mm #sflt.on .sf-h .btn{min-height:44px;padding:0 18px}
+html.mm #sflt.on .sf-f{display:flex;gap:10px;position:sticky;bottom:0;background:var(--surface);padding:10px 0 max(12px,env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+html.mm #sflt.on .sf-f .btn{flex:1;min-height:48px}
+html.mm #sflt.on .sfgo{background:var(--accent);border-color:var(--accent);color:#fff}
+html.mm #sflt label{font-size:12px}
+html.mm #sflt select,html.mm #sflt input{min-height:48px;font-size:16px}
+html.mm #sfBack:not([hidden]){display:block;position:fixed;inset:0;z-index:55;background:rgba(10,20,25,.45)}
+html.sfo-lock{overflow:hidden}
+/* 44px tap targets */
+html.mm .hdr-bar .plan .seg{padding:0;gap:0}
+html.mm .hdr-bar .plan .seg button{min-height:44px;padding:0 10px}
+html.mm .hdr-bar .thm{width:44px;min-width:44px;min-height:44px}
+html.mm .hdr-bar .hdr-logo{min-height:44px}
+html.mm .radmore{display:inline-flex;align-items:center;min-height:44px}
+html.mm #bPeriods button,html.mm #qPeriods button{min-height:44px}
+html.mm .bxt,html.mm .row,html.mm .cmpb,html.mm .cmprm,html.mm #sfClear{min-height:44px}
+html.mm #sfCols{min-height:44px!important}
+html.mm th button{display:inline-flex;align-items:center;justify-content:flex-end;min-height:44px;min-width:44px}
+html.mm footer button,html.mm footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+html.mm .nwf a{display:inline-flex;align-items:center;min-height:44px}
+html.mm .mchip,html.mm .mine button{min-height:44px}
+/* share button (phones only) */
+.shb{display:none}
+html.mm .shb{display:inline-flex;align-items:center;min-height:44px}
+/* install card (phones only, from the second visit) */
+.instc{display:none}
+html.mm .instc{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--accent-s)}
+html.mm .inst-t{flex:1 1 180px;display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:var(--muted)}
+html.mm .inst-t b{color:var(--ink);font-size:15px}
+html.mm .inst-b{display:flex;gap:8px}
+html.mm .inst-b .btn{min-height:44px;padding:0 16px}
+html.mm .inst-b .instgo{background:var(--accent);border-color:var(--accent);color:#fff}
+/* brand tagline under the name, all screen sizes */
+.hdr-nm{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.1}
+.hdr-tag{display:block;margin-top:2px;font:500 10px/1.1 var(--sans,inherit);letter-spacing:.06em;color:var(--muted);white-space:nowrap}
+html.mm .hdr-bar .hdr-logo{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:6px;row-gap:0}
+html.mm .hdr-bar .hdr-logo svg{grid-row:1;grid-column:1}
+html.mm .hdr-bar .hdr-nm{display:contents}
+html.mm .hdr-bar .hdr-name{grid-row:1;grid-column:2}
+html.mm .hdr-bar .hdr-tag{grid-row:2;grid-column:1/-1;font-size:8.5px;letter-spacing:0;margin-top:1px}
 /* ---- phone menu (16 Dec 2026): html.mm is set by the device check (phone in any orientation, or any window up to 720px); tablets and laptops keep the tab row ---- */
 .mbtn{display:none}
 html.mm .mbtn{display:inline-flex;gap:8px;min-height:44px;padding:0 12px;font-size:15px}
@@ -736,8 +785,8 @@ html.mm .hdr-bar .hdr-logo{order:2;flex:1 1 auto;min-width:0;gap:6px;font-size:1
 html.mm .hdr-bar .hdr-logo svg{width:24px;height:24px;flex:none}
 html.mm .hdr-bar .plan{order:3;flex:none}
 html.mm .hdr-bar .plan .seg{padding:2px;gap:2px}
-html.mm .hdr-bar .plan .seg button{min-height:36px;padding:0 9px;font-size:13px}
-html.mm .hdr-bar .thm{order:4;flex:none;padding:0;width:40px;min-width:40px;justify-content:center}
+html.mm .hdr-bar .plan .seg button{min-height:44px;padding:0 8px;font-size:13px}
+html.mm .hdr-bar .thm{order:4;flex:none;padding:0;width:44px;min-width:44px;min-height:44px;justify-content:center}
 html.mm .thm .thm-t,html.mm .plan-l,html.mm #refresh{display:none}
 .mbtn{display:none}
 .mbtn .ic-x{display:none}.mbtn[aria-expanded="true"] .ic-x{display:inline}.mbtn[aria-expanded="true"] .ic-b{display:none}
@@ -753,7 +802,7 @@ html.mm .hdr-search{margin:8px 0 0;width:100%}
 html.mm header.hdr .hdr-meta{display:block;margin:4px 0 0;padding:0 0 8px;width:auto;text-align:left;font-size:12px;white-space:nowrap;border-bottom:1px solid var(--line)}
 html.mm .hdr-meta span:not(:nth-child(2)){display:none}
 @media (max-width:375px){html.mm .hdr-bar .hdr-logo{font-size:15px;gap:5px}html.mm .hdr-bar .hdr-logo svg{width:22px;height:22px}}
-@media (max-width:339px){html.mm .hdr-bar .hdr-logo{font-size:0;gap:0}html.mm .hdr-bar .hdr-logo svg{width:26px;height:26px}}
+@media (max-width:339px){html.mm .hdr-bar .hdr-nm{display:none}html.mm .hdr-bar .hdr-logo{font-size:0;gap:0}html.mm .hdr-bar .hdr-logo svg{width:26px;height:26px}}
 html.mm #chatDock{left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
 html.mm #chatDock[hidden]{display:none}
 html.mm #chatDock>*{pointer-events:auto}
@@ -766,7 +815,7 @@ html.mm footer{padding-bottom:88px}
 <div class="wrap">
   <header class="hdr">
     <div class="hdr-bar" id="hdrBar"></div>
-    <a class="hdr-logo" href="#" id="logo"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--accent)"><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="6.5"/><path d="M15 15 L24 8"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/></svg>SIF Radar</a>
+    <a class="hdr-logo" href="#" id="logo"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--accent)"><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="6.5"/><path d="M15 15 L24 8"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/></svg><span class="hdr-nm"><span class="hdr-name">SIF Radar</span><small class="hdr-tag">Learn. Analyse. Invest.</small></span></a>
     <form role="search" class="hdr-search" onsubmit="return false">
       <label for="topq" class="sr">Search schemes</label>
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" class="sico"><circle cx="8" cy="8" r="5.5"/><path d="M12.5 12.5L16 16"/></svg>
@@ -852,7 +901,9 @@ html.mm footer{padding-bottom:88px}
   <section class="view" id="v-screen" hidden>
     <img class="dd dr s" src="/img/magnify-card.webp" width="180" height="153" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">Screener</h2>
     <p class="lead">Narrow the list with any mix of filters: category, style of managing the fund, fund house, quartile, consistency, track record, return and drawdown. Tap a column heading to sort. Tap again to reverse. Blank values always go to the bottom.</p>
+    <div id="sfBack" hidden></div>
     <div class="sflt" id="sflt">
+      <div class="sf-h"><b>Filters</b><button type="button" id="sfDone" class="btn">Done</button></div>
       <label>Category<select id="fCat" aria-label="Category"><option value="">All categories</option></select></label>
       <label>Style<select id="fStyle" data-f="style" aria-label="Style of managing the fund"><option value="">All styles</option></select></label>
       <label>Fund house<select id="fHouse" data-f="house" aria-label="Fund house"><option value="">All fund houses</option></select></label>
@@ -860,8 +911,9 @@ html.mm footer{padding-bottom:88px}
       <label>Consistency<select data-f="c" aria-label="Consistency"><option value="">Any</option><option value="gold">Gold badge</option><option value="silver">Silver badge</option><option value="1">C1</option><option value="2">C2</option><option value="3">C3</option><option value="4">C4</option><option value="none">Not rated yet</option></select></label>
       <label>Track record<select data-f="age" aria-label="Track record"><option value="">Any</option><option value="new">Under 3 months</option><option value="mid">3 to 12 months</option><option value="old">1 year or more</option></select></label>
       <label class="sq">Search<input type="search" id="fQ" placeholder="Scheme or house" aria-label="Search"></label>
+      <div class="sf-f"><button type="button" id="sfClr2" class="btn">Clear all</button><button type="button" id="sfShow" class="btn sfgo">Show funds</button></div>
     </div>
-    <div class="sfn"><span id="sfCount" aria-live="polite"></span><button type="button" id="sfClear" hidden>Clear all filters</button><button type="button" id="sfCols" class="btn" style="min-height:34px;padding:0 12px;margin-left:auto">Show all columns</button></div>
+    <div class="sfn"><button type="button" id="sfOpen" aria-haspopup="dialog" aria-expanded="false">Filters</button><span id="sfCount" aria-live="polite"></span><button type="button" id="sfClear" hidden>Clear all filters</button><button type="button" id="sfCols" class="btn" style="min-height:34px;padding:0 12px;margin-left:auto">Show all columns</button></div>
     <div class="scroll"><table id="tbl"></table></div>
   </section>
   </main>
@@ -939,6 +991,7 @@ function navT(r){var d=pd(r&&r.navDate);return d?+d:null}
 function latestNavT(){var n=S.rows?S.rows.length:0;if(S._lnN===n&&S._lnT!=null)return S._lnT;var m=0;(S.rows||[]).forEach(function(r){var t=navT(r);if(t&&t>m)m=t});S._lnN=n;S._lnT=m||null;return S._lnT}
 function staleChip(r){var t=navT(r),L=latestNavT();if(!t||!L||t>=L)return "";var d=new Date(t);return '<span class="stale" title="The latest NAV we have for this fund is '+esc(r.navDate)+'. A newer NAV has not been published for it yet.">NAV '+d.getDate()+' '+MON[d.getMonth()]+'</span>'}
 function waFund(r){return "https://wa.me/"+WM_WA+"?text="+encodeURIComponent("Hi, I saw "+shortName(r.name)+" on SIF Radar and would like to talk to someone about it.")}
+function shareBtn(r){var u=location.origin+BASE+"/home/?f="+encodeURIComponent(r.id);var t=shortName(r.name)+" on SIF Radar: returns, risk and rank in its category. Past returns do not guarantee future returns.\n"+u;return '<a class="btn btn-g shb" data-share="'+esc(r.id)+'" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text='+encodeURIComponent(t)+'">Share on WhatsApp</a>'}
 function waBtn(href,label){return '<a class="btn btn-g wa" target="_blank" rel="noopener noreferrer" href="'+esc(href)+'">'+(label||"Talk to a person")+'</a>'}
 function summaryOf(r){
   var c=String(r.cat||""),p=[],k=S.risk[r.id]||{},q=latestQ(r),cc=consOf(r),a=ageInfo(r);
@@ -1402,6 +1455,7 @@ function renderScreen(){
   var nf=(S.fCat?1:0)+(S.fQ?1:0)+Object.keys(F).filter(function(k){return F[k]!==""&&F[k]!=null}).length;
   $("sfCount").textContent="Showing "+list.length+" of "+total+" funds"+(nf?" ("+nf+(nf===1?" filter":" filters")+" on)":"");
   $("sfClear").hidden=!nf;
+  $("sfOpen").textContent="Filters"+(nf?" ("+nf+")":"");$("sfShow").textContent="Show "+list.length+(list.length===1?" fund":" funds");
   var col=COLS.find(function(c){return c[0]===S.sort.k})||COLS[2];
   var get=function(r){return col[0]==="q3"?(q3[r.id]==null?null:q3[r.id]):col[2](r)};
   list.sort(function(a,b){
@@ -2198,11 +2252,13 @@ function hdrPlace(){
     ids.forEach(function(el){if(!el)return;var c=document.createComment("hp");el.parentNode.insertBefore(c,el);HP.items.push({el:el,c:c})})}
   if(ph===HP.on)return;HP.on=ph;
   HP.items.forEach(function(o){if(ph)bar.appendChild(o.el);else o.c.parentNode.insertBefore(o.el,o.c.nextSibling)});
-  if(!ph)menuOpen(false)
+  if(!ph){menuOpen(false);sfSheet(false)}
 }
+function sfSheet(on){var f=$("sflt"),bk=$("sfBack"),o=$("sfOpen");if(!f||!bk)return;on=!!on&&document.documentElement.classList.contains("mm");f.classList.toggle("on",on);bk.hidden=!on;document.documentElement.classList.toggle("sfo-lock",on);if(o)o.setAttribute("aria-expanded",on?"true":"false");
+  if(on){f.setAttribute("role","dialog");f.setAttribute("aria-modal","true");f.setAttribute("aria-label","Filters");var d=$("sfDone");if(d)d.focus()}else{f.removeAttribute("role");f.removeAttribute("aria-modal")}}
 function menuOpen(on){var n=$("tabs"),b=$("menuBtn");if(!n||!b)return;n.classList.toggle("open",!!on);b.setAttribute("aria-expanded",on?"true":"false");b.setAttribute("aria-label",on?"Close menu":"Open menu")}
 function setTab(t,noPush){
-  menuOpen(false);S.prevTab=S.tab;S.tab=t;track("view",t);
+  menuOpen(false);sfSheet(false);S.prevTab=S.tab;S.tab=t;track("view",t);
   if(!noPush){try{var u=BASE+"/"+ROUTES[t]+"/";if(location.pathname!==u){history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
   var dk=$("chatDock");if(dk){dk.hidden=(t!=="boards");if(t!=="boards")chatOpen(false)}
   [].forEach.call($("tabs").children,function(b){b.setAttribute("aria-pressed",(b.dataset.t===t||(b.dataset.t==="labs"&&LABTABS.indexOf(t)>=0))?"true":"false")});
@@ -2290,7 +2346,7 @@ async function openDetail(id){
   }
   var cbx=h.slice(hM);h=h.slice(0,hM);
   if(cbx||mh)h+='<details class="more"><summary>Month-by-month ranks and steadiness</summary>'+cbx+(mh?'<div class="note" style="margin-top:10px">Monthly ranking history</div><div>'+mh+'</div>':'')+'</details>';
-  h+="<div class=\"cbox\" id=\"evid\"><small class=\"note\">Track record</small><div class=\"note\">Working it out…</div></div><div class=\"cta\" style=\"margin-top:10px\"><button type=\"button\" class=\"btn savb\" id=\"saveFund\" aria-pressed=\"false\">Save fund</button> <button type=\"button\" class=\"btn\" id=\"addShort\">Add to compare</button> "+waBtn(waFund(r))+"</div>";
+  h+="<div class=\"cbox\" id=\"evid\"><small class=\"note\">Track record</small><div class=\"note\">Working it out…</div></div><div class=\"cta\" style=\"margin-top:10px\"><button type=\"button\" class=\"btn savb\" id=\"saveFund\" aria-pressed=\"false\">Save fund</button> <button type=\"button\" class=\"btn\" id=\"addShort\">Add to compare</button> "+waBtn(waFund(r))+" "+shareBtn(r)+"</div>";
   h+="<div class=\"seg\" role=\"group\" aria-label=\"Chart range\" id=\"ranges\"><button type=\"button\" data-d=\"30\" aria-pressed=\"true\">30D</button><button type=\"button\" data-d=\"90\" aria-pressed=\"false\">90D</button><button type=\"button\" data-d=\"180\" aria-pressed=\"false\">180D</button><button type=\"button\" data-d=\"365\" aria-pressed=\"false\">365D</button></div><div id=\"bm\" class=\"note\" style=\"margin-top:8px\"></div><div class=\"chartbox\" id=\"chart\"><div class=\"empty\">Loading NAV history…</div></div><div class=\"tip\" id=\"tip\"></div>";
   $("panel").innerHTML=h;$("sheet").classList.add("open");$("close").onclick=closeSheet;
   var ownBm=schemeBm(r),bmNames=bmOptions(r),bmOn={};
@@ -2362,7 +2418,8 @@ async function load(force){
     S.rows=parseReturns(await getVals(RET_ID,"Returns!A1:W300"));
     S.loadedAt=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
     renderAll();setStatus("");
-    try{localStorage.setItem("sifdesk2",JSON.stringify({rows:S.rows,at:S.loadedAt}))}catch(e){}
+    try{localStorage.setItem("sifdesk2",JSON.stringify({rows:S.rows,at:S.loadedAt,ts:Date.now()}))}catch(e){}
+    try{var df=new URLSearchParams(location.search).get("f");if(df&&!S.deepDone){S.deepDone=1;var dr=S.rows.filter(function(x){return String(x.id)===df})[0];if(dr)openDetail(dr.id)}}catch(e){}
     try{S.risk=parseRisk(await getVals(RET_ID,"Risk Metrics!A1:T300"));if(S.tab==="screen")renderScreen()}catch(e){}
     loadParams();
     try{
@@ -2383,9 +2440,10 @@ function bind(){
   $("pReg").onclick=function(){S.plan="Regular";S.fom=null;pr($("pReg"),$("pDir"),true);renderAll()};
   $("pDir").onclick=function(){S.plan="Direct";S.fom=null;pr($("pReg"),$("pDir"),false);renderAll()};
   $("refresh").onclick=function(){load(true)};
+  $("sfOpen").onclick=function(){sfSheet(true)};$("sfDone").onclick=$("sfShow").onclick=$("sfBack").onclick=function(){sfSheet(false)};$("sfClr2").onclick=function(){$("sfClear").click()};
   $("menuBtn").onclick=function(ev){ev.stopPropagation();menuOpen(!$("tabs").classList.contains("open"))};
   document.addEventListener("click",function(ev){var n=$("tabs");if(n&&n.classList.contains("open")&&!ev.target.closest("#tabs,#menuBtn"))menuOpen(false)});
-  document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&$("tabs").classList.contains("open")){menuOpen(false);$("menuBtn").focus()}});
+  document.addEventListener("keydown",function(ev){if(ev.key==="Escape"){if($("sflt").classList.contains("on")){sfSheet(false);$("sfOpen").focus()}else if($("tabs").classList.contains("open")){menuOpen(false);$("menuBtn").focus()}}});
   window.addEventListener("resize",function(){if(!document.documentElement.classList.contains("mm"))menuOpen(false)});
   $("tabs").onclick=function(ev){var b=ev.target.closest("button");if(b)setTab(b.dataset.t)};
   $("qPeriods").onclick=function(ev){var b=ev.target.closest("button");if(b){S.qp=+b.dataset.p;renderQuart()}};
@@ -2431,12 +2489,30 @@ bind();bindX();
       window.addEventListener("load",function(){navigator.serviceWorker.register(BASE+"/sw.js",{scope:BASE+"/"}).catch(function(){})});
   }catch(e){}
   var bar=null;
-  function off(){if(bar)return;bar=document.createElement("div");bar.id="offBar";bar.setAttribute("role","status");bar.textContent="You are offline. Showing the last saved data.";document.body.appendChild(bar)}
-  function on(){if(bar){bar.remove();bar=null}}
+  function ago(ms){var m=Math.round(ms/6e4);if(m<1)return "just now";if(m<60)return m+" min ago";var h=Math.round(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");var d=Math.round(h/24);return d+(d===1?" day ago":" days ago")}
+  var offT=null;
+  function offTxt(){var t="You are offline. Showing the last saved data.";try{if(document.documentElement.classList.contains("mm")){var c=JSON.parse(localStorage.getItem("sifdesk2")||"null");if(c&&c.ts)t="You are offline. Showing data saved "+ago(Date.now()-c.ts)+"."}}catch(e){}return t}
+  function off(){if(bar)return;bar=document.createElement("div");bar.id="offBar";bar.setAttribute("role","status");bar.textContent=offTxt();document.body.appendChild(bar);offT=setInterval(function(){if(bar)bar.textContent=offTxt()},6e4)}
+  function on(){if(bar){bar.remove();bar=null}if(offT){clearInterval(offT);offT=null}}
   window.addEventListener("offline",off);window.addEventListener("online",on);if(navigator.onLine===false)off();
   var dp=null,ib=document.getElementById("installBtn");
-  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(ib)ib.hidden=false});
-  window.addEventListener("appinstalled",function(){track("install","");dp=null;if(ib)ib.hidden=true});
+  /* phones: "Add to Home Screen" card, from the second visit, once a month at most */
+  var visits=0;try{visits=+localStorage.getItem("sifVisits")||0;if(!sessionStorage.getItem("sifSess")){visits++;localStorage.setItem("sifVisits",String(visits));sessionStorage.setItem("sifSess","1")}}catch(e){}
+  function instShow(){try{
+    var de=document.documentElement;if(!de.classList.contains("mm")||visits<2||document.getElementById("instCard"))return;
+    if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true)return;
+    if(Date.now()-(+localStorage.getItem("sifInstNo")||0)<2592e6)return;
+    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+    if(!dp&&!ios)return;var host=document.getElementById("v-boards");if(!host)return;
+    var c=document.createElement("div");c.id="instCard";c.className="instc";c.setAttribute("role","region");c.setAttribute("aria-label","Add to Home Screen");
+    c.innerHTML='<div class="inst-t"><b>Open SIF Radar faster</b><span>'+(dp?"Add it to your home screen. It opens like an app.":"Tap Share, then Add to Home Screen.")+'</span></div><div class="inst-b">'+(dp?'<button type="button" class="btn instgo" id="instGo">Add</button>':"")+'<button type="button" class="btn" id="instNo">Not now</button></div>';
+    host.insertBefore(c,host.firstChild);
+    document.getElementById("instNo").onclick=function(){try{localStorage.setItem("sifInstNo",String(Date.now()))}catch(e){}c.remove()};
+    var g=document.getElementById("instGo");if(g)g.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;c.remove()})};
+  }catch(e){}}
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(ib)ib.hidden=false;instShow()});
+  window.addEventListener("appinstalled",function(){track("install","");dp=null;if(ib)ib.hidden=true;var ic=document.getElementById("instCard");if(ic)ic.remove()});
+  window.addEventListener("load",function(){setTimeout(instShow,800)});
   if(ib)ib.addEventListener("click",function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;ib.hidden=true})});
   document.addEventListener("keydown",function(e){
     if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey)return;
@@ -2458,7 +2534,7 @@ bind();bindX();
     var g=ev.target.closest&&ev.target.closest(".qm");
     if(g){ev.preventDefault();ev.stopPropagation();showG(g);return}
     if(!ev.target.closest("#gpop"))closeG();
-    var wa=ev.target.closest&&ev.target.closest('a[href^="https://wa.me/"]');if(wa)track("wa",S.tab);
+    var sh=ev.target.closest&&ev.target.closest("a.shb");if(sh)track("share",sh.dataset.share||"");var wa=ev.target.closest&&ev.target.closest('a[href^="https://wa.me/"]:not(.shb)');if(wa)track("wa",S.tab);
     var id=ev.target.id;
     if(id==="bMore"){S.bAll=!S.bAll;renderBoards()}
     else if(id==="sfCols"){S.allCols=!S.allCols;renderScreen()}
