@@ -726,34 +726,46 @@ html.mm .mbtn{display:inline-flex;gap:8px;min-height:44px;padding:0 12px;font-si
 html.mm .mbtn svg{flex:none}
 .mbtn .ic-x{display:none}.mbtn[aria-expanded="true"] .ic-x{display:inline}.mbtn[aria-expanded="true"] .ic-b{display:none}
 .mbtn[aria-expanded="true"]{background:var(--accent-s)}
-html.mm header.hdr .hdr-nav{display:none;order:5;flex:1 1 100%;flex-direction:column;flex-wrap:nowrap;overflow:visible;gap:0;margin:2px 0 8px;padding:4px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px}
-html.mm header.hdr .hdr-nav.open{display:flex}
-html.mm header.hdr .hdr-nav button{width:100%;min-height:48px;padding:0 16px;text-align:left;font-size:16px;font-weight:500;color:var(--ink);border:0;border-left:3px solid transparent;border-bottom:1px solid var(--line);border-radius:0;background:none}
-html.mm header.hdr .hdr-nav button:last-child{border-bottom:0}
-html.mm header.hdr .hdr-nav button[aria-pressed="true"]{color:var(--accent);font-weight:700;background:var(--accent-s);border-left-color:var(--accent)}
-html.mm header.hdr{padding:8px 16px 6px;gap:8px 10px;align-items:center}
-html.mm header.hdr .hdr-r{display:contents}
-html.mm .hdr-logo{order:1;flex:1 1 auto;min-width:0}
-html.mm header.hdr .thm{order:2;padding:0;width:44px;min-width:44px}
+/* phone top bar (16 Dec 2026): one sticky row = Menu, logo, Regular/Direct, theme. JS (hdrPlace) moves these into #hdrBar on phones and back on bigger screens. The menu list opens right under the bar. */
+.hdr-bar{display:contents}
+html.mm header.hdr{display:contents}
+html.mm .hdr-bar{display:flex;align-items:center;gap:6px;position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);margin:0 -16px;padding:6px 16px;border-bottom:1px solid var(--line)}
+html.mm .hdr-bar .mbtn{order:1;flex:none;width:44px;min-width:44px;padding:0;justify-content:center}
+html.mm .hdr-bar .mbtn span{display:none}
+html.mm .hdr-bar .hdr-logo{order:2;flex:1 1 auto;min-width:0;gap:6px;font-size:16px;white-space:nowrap}
+html.mm .hdr-bar .hdr-logo svg{width:24px;height:24px;flex:none}
+html.mm .hdr-bar .plan{order:3;flex:none}
+html.mm .hdr-bar .plan .seg{padding:2px;gap:2px}
+html.mm .hdr-bar .plan .seg button{min-height:36px;padding:0 9px;font-size:13px}
+html.mm .hdr-bar .thm{order:4;flex:none;padding:0;width:40px;min-width:40px;justify-content:center}
 html.mm .thm .thm-t,html.mm .plan-l,html.mm #refresh{display:none}
-html.mm .mbtn{order:3}
-html.mm header.hdr .hdr-nav{order:4}
-html.mm .hdr-search{order:5;flex:1 1 100%}
-html.mm .plan{order:6;flex:0 0 auto}
-html.mm .plan .seg button{padding:0 12px}
+.mbtn{display:none}
+.mbtn .ic-x{display:none}.mbtn[aria-expanded="true"] .ic-x{display:inline}.mbtn[aria-expanded="true"] .ic-b{display:none}
+.mbtn[aria-expanded="true"]{background:var(--accent-s)}
+html.mm .mbtn{display:inline-flex;min-height:44px}
+html.mm .mbtn svg{flex:none}
+html.mm .hdr-bar .hdr-nav{display:none;position:absolute;left:0;right:0;top:100%;order:9;flex-direction:column;flex-wrap:nowrap;gap:0;margin:0;padding:4px 0;background:var(--surface);border-bottom:1px solid var(--line);box-shadow:0 14px 24px rgba(10,30,35,.22);max-height:calc(100vh - 72px);overflow-y:auto}
+html.mm .hdr-bar .hdr-nav.open{display:flex}
+html.mm .hdr-nav button{width:100%;min-height:48px;padding:0 20px;text-align:left;font-size:16px;font-weight:500;color:var(--ink);border:0;border-left:3px solid transparent;border-bottom:1px solid var(--line);border-radius:0;background:none}
+html.mm .hdr-nav button:last-child{border-bottom:0}
+html.mm .hdr-nav button[aria-pressed="true"]{color:var(--accent);font-weight:700;background:var(--accent-s);border-left-color:var(--accent)}
+html.mm .hdr-search{margin:8px 0 0;width:100%}
+html.mm header.hdr .hdr-meta{display:block;margin:4px 0 0;padding:0 0 8px;width:auto;text-align:left;font-size:12px;white-space:nowrap;border-bottom:1px solid var(--line)}
+html.mm .hdr-meta span:not(:nth-child(2)){display:none}
+@media (max-width:375px){html.mm .hdr-bar .hdr-logo{font-size:15px;gap:5px}html.mm .hdr-bar .hdr-logo svg{width:22px;height:22px}}
+@media (max-width:339px){html.mm .hdr-bar .hdr-logo{font-size:0;gap:0}html.mm .hdr-bar .hdr-logo svg{width:26px;height:26px}}
 html.mm #chatDock{left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));display:flex;justify-content:center;pointer-events:none}
 html.mm #chatDock[hidden]{display:none}
 html.mm #chatDock>*{pointer-events:auto}
 html.mm #chatFab{min-height:44px;padding:0 18px;font-size:14px;box-shadow:0 4px 16px rgba(10,40,45,.3)}
 html.mm #chatPanel{width:100%}
 html.mm footer{padding-bottom:88px}
-html.mm header.hdr .hdr-meta{order:7;flex:1 1 0;min-width:0;width:auto;margin:0;padding:0;justify-content:flex-end;text-align:right;font-size:12px;white-space:nowrap}
-html.mm .hdr-meta span:not(:nth-child(2)){display:none}
 </style>
 </head><body>
 
 <div class="wrap">
   <header class="hdr">
+    <div class="hdr-bar" id="hdrBar"></div>
     <a class="hdr-logo" href="#" id="logo"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--accent)"><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="6.5"/><path d="M15 15 L24 8"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/></svg>SIF Radar</a>
     <form role="search" class="hdr-search" onsubmit="return false">
       <label for="topq" class="sr">Search schemes</label>
@@ -2176,6 +2188,18 @@ function fbSubmit(){
   }).catch(function(){btn.disabled=false;fbStat("Could not send. Please check your connection and try again.",true)});
 }
 function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();if(seg==="is-sif-for-me"){S.openChat=1;return "boards"}if(seg==="shortlist")return "short";for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
+/* phones: put Menu, logo, plan switch, theme button (and the menu list) into the sticky bar; restore on bigger screens */
+var HP={on:false,items:[]};
+function hdrPlace(){
+  var bar=$("hdrBar");if(!bar)return;
+  var ph=document.documentElement.classList.contains("mm");
+  if(!HP.items.length){
+    var ids=[$("menuBtn"),$("logo"),document.querySelector(".plan"),$("themeBtn"),$("tabs")];
+    ids.forEach(function(el){if(!el)return;var c=document.createComment("hp");el.parentNode.insertBefore(c,el);HP.items.push({el:el,c:c})})}
+  if(ph===HP.on)return;HP.on=ph;
+  HP.items.forEach(function(o){if(ph)bar.appendChild(o.el);else o.c.parentNode.insertBefore(o.el,o.c.nextSibling)});
+  if(!ph)menuOpen(false)
+}
 function menuOpen(on){var n=$("tabs"),b=$("menuBtn");if(!n||!b)return;n.classList.toggle("open",!!on);b.setAttribute("aria-expanded",on?"true":"false");b.setAttribute("aria-label",on?"Close menu":"Open menu")}
 function setTab(t,noPush){
   menuOpen(false);S.prevTab=S.tab;S.tab=t;track("view",t);
@@ -2353,6 +2377,7 @@ async function load(force){
   $("refresh").disabled=false;
 }
 function bind(){
+  hdrPlace();window.addEventListener("resize",hdrPlace);window.addEventListener("orientationchange",hdrPlace);
   function pr(a,b,on){a.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-pressed",on?"false":"true")}
   $("bPeriods").onclick=function(ev){var b=ev.target.closest("[data-bp]");if(!b)return;S.bp=+b.dataset.bp;renderBoards()};
   $("pReg").onclick=function(){S.plan="Regular";S.fom=null;pr($("pReg"),$("pDir"),true);renderAll()};
