@@ -63,7 +63,7 @@ def build(data, cfg):
 if __name__=='__main__':
     data=json.load(open('data/data.json')); cfg=json.load(open('data/params_config.json'))
     res=build(data,cfg)
-    res['updated']=D.datetime.now(D.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')
+    res['updated']=D.datetime.now(D.timezone.utc).strftime('%Y-%m-%d')
     json.dump(res,open('data/parameters.json','w'),separators=(',',':'),ensure_ascii=False)
     ok=[v for v in res['funds'].values() if v['sd'] is not None]
     print('asof',res['asof'],'window from',res['window_from'],'rf',res['rf'],'funds',len(res['funds']),'with 6M values',len(ok))

@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preload" href="/data/data.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="/data/news.json" as="fetch" crossorigin="anonymous">
-<link rel="preload" href="/img/radar-wave.webp" as="image">
+<script>(function(){var b=/^\/sifradar(\/|$)/.test(location.pathname)?"/sifradar":"",l=document.createElement("link");l.rel="preload";l.as="image";l.href=b+"/img/radar-wave.webp";document.head.appendChild(l)})()</script>
 <title>SIF Radar | Specialised Investment Fund NAV, returns and ranking</title>
 <meta name="description" content="Daily NAV, returns, monthly quartile ranking and industry AUM for every SIF in India, in one place.">
 <link rel="canonical" href="https://www.sifradar.in/home/">
@@ -1934,7 +1934,7 @@ function drawInd(boxId,pre,bare){
   var box=$(boxId);if(!box)return;
   if(S.ind==null){box.innerHTML="";return}
   var d=ind12(),hasA=d.some(function(x){return x.aum!=null}),hasS=d.some(function(x){return x.sch!=null});
-  var head=bare?"":"<img class=\"dd dr s\" src=\"/img/sapling-growth.webp\" width=\"158\" height=\"160\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><h2 class=\"t\">SIF industry: AUM and number of schemes<span class=\"asof2\">"+(function(){var q=null;d.forEach(function(x){if(x.aum!=null)q=x});return q?" · as of "+monLabel(q.k):""})()+"</span></h2>";
+  var head=bare?"":"<img class=\"dd dr s\" src=\""+BASE+"/img/sapling-growth.webp\" width=\"158\" height=\"160\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><h2 class=\"t\">SIF industry: AUM and number of schemes<span class=\"asof2\">"+(function(){var q=null;d.forEach(function(x){if(x.aum!=null)q=x});return q?" · as of "+monLabel(q.k):""})()+"</span></h2>";
   if(!d.length||(!hasA&&!hasS)){
     box.innerHTML=head+"<p class=\"lead\">"+(S.indMissing?"The Industry tab is not in the SIF Returns sheet yet. Add Industry.gs to Apps Script and run runIndustryNow once; the chart fills in after that.":"No industry data yet.")+"</p>";return}
   var lastA=null,prevA=null,lastS=null;

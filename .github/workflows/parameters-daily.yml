@@ -3,6 +3,9 @@ on:
   schedule:
     - cron: '15 0 * * *'     # 05:45 IST, after the nightly data publish
     - cron: '45 1 * * *'     # 07:15 IST, catch-up if the nightly ran late
+    - cron: '7 4 * * *'      # 09:37 IST, second catch-up (GitHub sometimes skips a scheduled run)
+    - cron: '37 8 * * *'     # 14:07 IST, after the 11 AM and 3 PM NAV last tries
+    - cron: '37 11 * * *'    # 17:07 IST, final catch-up of the day
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -22,4 +25,4 @@ jobs:
           git config user.name "parameters-bot"
           git config user.email "parameters-bot@users.noreply.github.com"
           git add data/parameters.json
-          git diff --cached --quiet -I'"updated"' || (git commit -m "Risk parameters $(date -u +%F)" && git pull --rebase -q && git push)
+          git diff --cached --quiet || (git commit -m "Risk parameters $(date -u +%F)" && git pull --rebase -q && git push)
