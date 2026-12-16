@@ -106,7 +106,7 @@ p.lead{color:var(--muted);font-size:13px;margin:0 0 10px;max-width:70ch}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .dd,:root:not([data-theme="light"]) .emp img{background:#e6f0ee;border-radius:14px;padding:4px}}
 :root[data-theme="dark"] .dd,:root[data-theme="dark"] .emp img{background:#e6f0ee;border-radius:14px;padding:4px}
 @media (max-width:520px){.dr{width:64px;height:auto}}
-.qb{display:inline-block;font:600 11px var(--mono);padding:2px 6px;border-radius:4px;min-width:26px;text-align:center}
+.qb{display:inline-block;font:600 10px var(--mono);letter-spacing:-.2px;white-space:nowrap;padding:2px 5px;border-radius:4px;min-width:26px;text-align:center}
 .qb[data-q="1"]{background:var(--q1s);color:var(--q1)} .qb[data-q="2"]{background:var(--q2s);color:var(--q2)}
 .qb[data-q="3"]{background:var(--q3s);color:var(--q3)} .qb[data-q="4"]{background:var(--q4s);color:var(--q4)}
 .legend{display:flex;gap:8px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:4px 0 8px;align-items:center}
@@ -813,6 +813,8 @@ html.mm .mine.top{padding:12px}
 html.mm .mine.top .mchip{min-height:44px;padding:7px 9px;gap:1px}
 html.mm .mine.top .mchip .mn{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 html.mm .mine.top .mchip .mv{font-size:12px}
+html.mm .qb{font-size:9.5px;padding:2px 4px}
+.dsr .di .dbd .qb{font-size:11px}
 /* SIF News: headline only, arrow opens the explanation */
 .nws{padding:0 14px;gap:0}
 .nws>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:44px;padding:10px 0}
@@ -1048,7 +1050,7 @@ html.mm .hdr-bar .hdr-meta{font-size:8px;letter-spacing:-.15px}
       <label>Category<select id="fCat" aria-label="Category"><option value="">All categories</option></select></label>
       <label>Style<select id="fStyle" data-f="style" aria-label="Style of managing the fund"><option value="">All styles</option></select></label>
       <label>Fund house<select id="fHouse" data-f="house" aria-label="Fund house"><option value="">All fund houses</option></select></label>
-      <label>3M rank<select data-f="q" aria-label="3 month rank in category"><option value="">Any</option><option value="1">Top 25%</option><option value="2">Upper middle</option><option value="3">Lower middle</option><option value="4">Bottom 25%</option></select></label>
+      <label>3M rank<select data-f="q" aria-label="3 month rank in category"><option value="">Any</option><option value="1">Top 25% (Q1)</option><option value="2">Upper middle (Q2)</option><option value="3">Lower middle (Q3)</option><option value="4">Bottom 25% (Q4)</option></select></label>
       <label>Consistency<select data-f="c" aria-label="Consistency"><option value="">Any</option><option value="gold">Gold badge</option><option value="silver">Silver badge</option><option value="1">C1</option><option value="2">C2</option><option value="3">C3</option><option value="4">C4</option><option value="none">Not rated yet</option></select></label>
       <label>Track record<select data-f="age" aria-label="Track record"><option value="">Any</option><option value="new">Under 3 months</option><option value="mid">3 to 12 months</option><option value="old">1 year or more</option></select></label>
       <label class="sq">Search<input type="search" id="fQ" placeholder="Scheme or house" aria-label="Search"></label>
@@ -1112,7 +1114,7 @@ function planOf(n){return /direct/i.test(n)?"Direct":"Regular"}
 function isGrowth(n){return /growth/i.test(n)&&!/idcw|dividend/i.test(n)}
 function shortName(n){return n.replace(/\s*-\s*(Regular|Direct) Plan\s*-\s*Growth.*/i,"").replace(/\s*-?\s*(Regular|Direct)\s*-?\s*Growth.*/i,"").replace(/\s+/g," ").trim()}
 /* plain words, glossary, one-line summary, stale-NAV chip */
-var QW={1:"Top 25%",2:"Upper middle",3:"Lower middle",4:"Bottom 25%"};
+var QW={1:"Top 25% (Q1)",2:"Upper middle (Q2)",3:"Lower middle (Q3)",4:"Bottom 25% (Q4)"};
 var GL={
  q:["Rank in its category","Quartile (Q1 to Q4)","Funds of the same kind are lined up and split into four equal groups. Top 25% means it did better than three out of every four similar funds."],
  vol:["How bumpy","Volatility","How much the daily NAV jumps around, shown per year. A bigger number means a rougher ride."],
