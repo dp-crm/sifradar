@@ -803,6 +803,16 @@ html.mm .instm .row .btn{flex:1;min-height:46px}
 @media (prefers-reduced-motion:reduce){.hdr-search .ph::after{animation:none;display:none}}
 .nchip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--accent-s);font-size:14px}
 .nchip button{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;min-height:36px;padding:0 6px;cursor:pointer;white-space:nowrap}
+/* saved funds on top of Home: 2 across on phones, more on wider screens */
+.mine.top{margin:6px 0 14px}
+.mine.top .mgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
+html.mm .mine.top .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:600px) and (max-width:1099px){html:not(.mm) .mine.top .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mine.top .mchip .mn{overflow-wrap:anywhere}
+html.mm .mine.top{padding:12px}
+html.mm .mine.top .mchip{min-height:44px;padding:7px 9px;gap:1px}
+html.mm .mine.top .mchip .mn{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+html.mm .mine.top .mchip .mv{font-size:12px}
 /* SIF News: headline only, arrow opens the explanation */
 .nws{padding:0 14px;gap:0}
 .nws>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;cursor:pointer;min-height:44px;padding:10px 0}
@@ -2284,6 +2294,11 @@ function renderMine(){
   var seen=seenState(),sv=svGet(),h="<h2 class=\"t\">For you</h2>";
   var byId={};S.rows.forEach(function(r){byId[r.id]=r});
   var mine=sv.map(function(id){return byId[id]}).filter(Boolean);
+  if(mine.length)h=h.replace("For you","Your saved funds");
+  /* saved funds come first on Home, above the headline; with none saved the block stays below it */
+  var host=$("v-boards"),land=host&&host.querySelector(".land");
+  if(host&&land){if(mine.length){if(host.firstElementChild!==b)host.insertBefore(b,host.firstChild)}else if(b.previousElementSibling!==land)land.after(b)}
+  b.classList.toggle("top",mine.length>0);
   if(mine.length){
     h+="<div class=\"mgrid\">"+mine.map(function(r){
       var pv=seen&&seen.prev&&seen.prev.nav&&seen.prev.nav[r.id],ch=(pv&&r.nav!=null)?(r.nav/pv-1)*100:null;
@@ -2296,7 +2311,7 @@ function renderMine(){
       h+="<div class=\"mchg\"><p style=\"margin:0\"><b>Since the NAV of "+esc(seen.prev.d)+":</b> "+up+" of "+mv.length+" funds are higher and "+dn+" are lower. Biggest rise: "+esc(shortName(mv[0].r.name))+" ("+fmtPct(mv[0].c)+"). "+(mv[mv.length-1].c<0?"Biggest fall: ":"Smallest rise: ")+esc(shortName(mv[mv.length-1].r.name))+" ("+fmtPct(mv[mv.length-1].c)+").</p></div>";
     }
   }
-  var fc=mineFact();if(fc)h+="<div class=\"mfact\">"+fc[0]+(fc[1]?"<small>"+fc[1]+"</small>":"")+"</div>";
+  var fc=mine.length?null:mineFact();if(fc)h+="<div class=\"mfact\">"+fc[0]+(fc[1]?"<small>"+fc[1]+"</small>":"")+"</div>";
   b.innerHTML=h;b.hidden=false;
 }
 function renderAll(){
