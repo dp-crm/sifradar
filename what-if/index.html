@@ -804,16 +804,20 @@ html.mm .instm .row .btn{flex:1;min-height:46px}
 @media (prefers-reduced-motion:reduce){.hdr-search .ph::after{animation:none;display:none}}
 .nchip{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:6px 0 10px;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--accent-s);font-size:14px}
 .nchip button{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;min-height:36px;padding:0 6px;cursor:pointer;white-space:nowrap}
-/* saved funds on top of Home: 2 across on phones, more on wider screens */
-.mine.top{margin:6px 0 14px}
-.mine.top .mgrid{grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
-html.mm .mine.top .mgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-@media (min-width:600px) and (max-width:1099px){html:not(.mm) .mine.top .mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-.mine.top .mchip .mn{overflow-wrap:anywhere}
-html.mm .mine.top{padding:12px}
-html.mm .mine.top .mchip{min-height:44px;padding:7px 9px;gap:1px}
-html.mm .mine.top .mchip .mn{font-size:13px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-html.mm .mine.top .mchip .mv{font-size:12px}
+/* saved funds on top of Home (17 Dec 2026): one fund per row, the name on one line, at most 5 rows shown, the same on phone, tablet, laptop and desktop */
+.mine.top{margin:6px 0 14px;padding:12px}
+.mine.top .mgrid{display:flex;flex-direction:column;grid-template-columns:none;gap:6px}
+.mine.top .mchip{flex-direction:row;align-items:center;gap:10px;min-height:44px;padding:6px 40px 6px 10px}
+.mine.top .mchip .mn{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;padding-right:0;font-size:13.5px}
+.mine.top .mchip .mnt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mine.top .mchip .stale{flex:none}
+.mine.top .mchip .mv{flex:none;font-size:12.5px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mine.top .mchip .mc{min-width:62px;text-align:right}
+.mine.top .mchip .mx{top:50%;right:6px;transform:translateY(-50%)}
+.mine .msub{margin:0 0 6px;font-size:12px;color:var(--muted)}.mine .msub .mnp{display:none}
+.mine.top .mchip .mpl{flex:none;font-size:10.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 4px;line-height:1.2}
+@media (max-width:520px){.mine.top .mchip .mnv,.mine .msub .mnh{display:none}.mine .msub .mnp{display:inline}.mine.top .mchip{gap:8px}}
+.mine .mmore{margin-top:8px;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:0 4px;cursor:pointer}
 html.mm .qb{font-size:9.5px;padding:2px 4px}
 .dsr .di .dbd .qb{font-size:11px}
 /* SIF News: headline only, arrow opens the explanation */
@@ -2650,9 +2654,12 @@ function renderMine(){
   if(host&&land){if(mine.length){if(host.firstElementChild!==b)host.insertBefore(b,host.firstChild)}else if(b.previousElementSibling!==land)land.after(b)}
   b.classList.toggle("top",mine.length>0);
   if(mine.length){
-    h+="<div class=\"mgrid\">"+mine.map(function(r){
-      var pv=seen&&seen.prev&&seen.prev.nav&&seen.prev.nav[r.id],ch=(pv&&r.nav!=null)?(r.nav/pv-1)*100:null;
-      return "<div class=\"mchip\" role=\"button\" tabindex=\"0\" data-id=\""+esc(r.id)+"\"><span class=\"mn\">"+esc(shortName(r.name))+staleChip(r)+"</span><span class=\"mv\">NAV "+(r.nav!=null?r.nav.toFixed(4):"–")+"</span><span class=\"mv val "+cls(ch!=null?ch:r.ret[0])+"\">"+(ch!=null?fmtPct(ch)+" since "+esc(seen.prev.d.slice(0,6)):"1 day "+fmtPct(r.ret[0]))+"</span><span class=\"mx\" data-rm=\""+esc(r.id)+"\" role=\"button\" aria-label=\"Remove from saved\">×</span></div>"}).join("")+"</div>";
+    var shown=S.mineAll?mine:mine.slice(0,5),anyPrev=!!(seen&&seen.prev&&seen.prev.nav);
+    var ct=(anyPrev?"since your last visit ("+esc(seen.prev.d)+"). 1D = one-day change.":"over one day.");h+="<p class=\"msub\"><span class=\"mnh\">NAV and change "+ct+"</span><span class=\"mnp\">Change "+ct+"</span></p>";
+    h+="<div class=\"mgrid\">"+shown.map(function(r){
+      var pv=seen&&seen.prev&&seen.prev.nav&&seen.prev.nav[r.id],ch=(pv&&r.nav!=null)?(r.nav/pv-1)*100:null,full=shortName(r.name);
+      return "<div class=\"mchip\" role=\"button\" tabindex=\"0\" data-id=\""+esc(r.id)+"\" title=\""+esc(full)+"\"><span class=\"mn\"><span class=\"mnt\">"+esc(full)+"</span><span class=\"mpl\">"+(r.plan==="Direct"?"Dir":"Reg")+"</span>"+staleChip(r)+"</span><span class=\"mv mnv\">"+(r.nav!=null?r.nav.toFixed(4):"\u2013")+"</span><span class=\"mv mc val "+cls(ch!=null?ch:r.ret[0])+"\">"+(ch!=null?fmtPct(ch):fmtPct(r.ret[0])+" 1D")+"</span><span class=\"mx\" data-rm=\""+esc(r.id)+"\" role=\"button\" aria-label=\"Remove from saved\">\u00d7</span></div>"}).join("")+"</div>";
+    if(mine.length>5)h+="<button type=\"button\" class=\"mmore\" data-mm=\"1\" aria-expanded=\""+(S.mineAll?"true":"false")+"\">"+(S.mineAll?"Show fewer":"Show all "+mine.length+" saved funds")+"</button>";
   }else h+="<p>Tap <b>☆ Save fund</b> on any fund and it will wait for you here, with how its NAV moved since your last visit.</p>";
   if(seen&&seen.prev&&seen.prev.nav){
     var mv=peers().map(function(r){var pv=seen.prev.nav[r.id];return (pv&&r.nav!=null)?{r:r,c:(r.nav/pv-1)*100}:null}).filter(Boolean);
@@ -3157,7 +3164,7 @@ function bind(){
   $("monthly").onclick=function(ev){var th=ev.target.closest("th[data-mk]");if(th){var k=th.dataset.mk,m=S.mSort||(S.mSort={k:null,d:-1});if(m.k===k)m.d=-m.d;else{m.k=k;m.d=k==="name"?1:-1}renderMonthly();return}var cb=ev.target.closest("[data-cmp]");if(cb){cmpToggle(cb.dataset.cmp);return}var tr=ev.target.closest("tr[data-id]");if(tr)openDetail(tr.dataset.id)};
   $("boards").onclick=function(ev){var t=ev.target.closest("[data-bx]");if(t){S.bx=S.bx||{};var k=t.dataset.bx;S.bx[k]=!S.bx[k];renderBoards();return}var b=ev.target.closest(".row");if(b&&b.dataset.id)openDetail(b.dataset.id)};
   $("bells").onclick=function(ev){var c=ev.target.closest("circle");if(c){var r=S.rows.find(function(x){return x.id===c.dataset.id});if(r)$("bellTip").textContent=shortName(r.name)+" · "+PERIODS[S.qp][0]+" "+fmtPct(r.ret[S.qp])}};
-  $("mine").addEventListener("click",function(ev){var x=ev.target.closest("[data-rm]");if(x){ev.stopPropagation();var a=svGet(),i=a.indexOf(x.dataset.rm);if(i>=0){a.splice(i,1);svSet(a)}renderMine();return}var c=ev.target.closest("[data-id]");if(c)openDetail(c.dataset.id)});
+  $("mine").addEventListener("click",function(ev){var mm=ev.target.closest("[data-mm]");if(mm){S.mineAll=!S.mineAll;renderMine();return}var x=ev.target.closest("[data-rm]");if(x){ev.stopPropagation();var a=svGet(),i=a.indexOf(x.dataset.rm);if(i>=0){a.splice(i,1);svSet(a)}renderMine();return}var c=ev.target.closest("[data-id]");if(c)openDetail(c.dataset.id)});
   $("mine").addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){var c=ev.target.closest(".mchip[data-id]");if(c&&ev.target===c){ev.preventDefault();openDetail(c.dataset.id)}}});
   (function(){var t=$("toTop"),on=false;window.addEventListener("scroll",function(){var n=window.scrollY>700;if(n!==on){on=n;t.classList.toggle("show",n)}},{passive:true});t.onclick=function(){window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}})();
   $("topland").onclick=function(ev){var b=ev.target.closest(".tli[data-id]");if(b)openDetail(b.dataset.id)};
