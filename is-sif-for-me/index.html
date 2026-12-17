@@ -438,6 +438,7 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
 .nwsw:hover .nwst,.nwsw:focus-within .nwst{animation-play-state:paused}
 @keyframes nwsup{from{transform:translateY(0)}to{transform:translateY(-50%)}}
 .nwi{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:9px 2px;border:0;border-bottom:1px solid var(--soft);background:none;font:inherit;color:var(--ink);text-decoration:none;cursor:pointer}
+.nwt{flex:1 1 auto;min-width:0}.nwt h3{display:inline}.nwdt{font:400 11.5px/1.2 var(--sans,inherit);color:var(--muted);white-space:nowrap;margin-left:6px}
 .nwi:hover{text-decoration:none;background:var(--soft)}.nwi:hover .rdrh{color:var(--accent);text-decoration:underline}
 .nwi .rdrh{-webkit-line-clamp:2}
 @media (prefers-reduced-motion:reduce){.nwst{animation:none}.nwsw{overflow:auto}.nwi.dup{display:none}}
@@ -2200,9 +2201,11 @@ async function loadNews(){
 }
 function newsItem(n){
   var host="";try{host=new URL(n.url).hostname.replace(/^www\./,"")}catch(e){}
-  return "<details class=\"nws\"><summary><h3>"+esc(n.h)+"</h3></summary><div class=\"nwb\"><div class=\"nwh\"><span class=\"pt\">"+esc(n.cat||"News")+"</span><span class=\"muted\">"+esc(fdate(n.d))+"</span></div><p>"+esc(n.w)+"</p><div class=\"nwf\"><span class=\"muted\">"+esc(n.src)+"</span>"+(n.url?"<a href=\""+esc(n.url)+"\" target=\"_blank\" rel=\"noopener noreferrer\">Open the reference"+(host?" · "+esc(host):"")+" ↗</a>":"")+"</div></div></details>";
+  return "<details class=\"nws\"><summary><div class=\"nwt\"><h3>"+esc(n.h)+"</h3> <span class=\"nwdt\" title=\"Date of the news\">"+esc(fdate(ndate(n)))+"</span></div></summary><div class=\"nwb\"><div class=\"nwh\"><span class=\"pt\">"+esc(n.cat||"News")+"</span><span class=\"muted\">Listed "+esc(fdate(n.d))+"</span></div><p>"+esc(n.w)+"</p><div class=\"nwf\"><span class=\"muted\">"+esc(n.src)+"</span>"+(n.url?"<a href=\""+esc(n.url)+"\" target=\"_blank\" rel=\"noopener noreferrer\">Open the reference"+(host?" · "+esc(host):"")+" ↗</a>":"")+"</div></div></details>";
 }
 function fdate(d){var t=new Date(d+"T00:00:00Z");return t.getUTCDate()+" "+MON[t.getUTCMonth()]+" "+t.getUTCFullYear()}
+/* the date the news itself happened (item date); falls back to the day we listed it */
+function ndate(n){var i=String(n.idate||"").slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(i)?i:n.d}
 function renderNewsHome(){
   var b=$("newsHome");if(!b)return;
   if(S.news==null){b.innerHTML="";return}
@@ -2210,7 +2213,7 @@ function renderNewsHome(){
   if(!S.news.length){b.innerHTML="<div class=\"radar nws\">"+head+"<p class=\"lead\" style=\"margin:8px 0 0\">"+(S.newsErr?"The SIF News sheet could not be read.":"No news yet. The top 5 are added each morning.")+"</p></div>";return}
   var items=S.news.slice(0,8);
   var li=function(n,dup){
-    var meta="<span class=\"rdrd\">"+esc(fdate(n.d))+(n.src?" · "+esc(n.src):"")+"</span><span class=\"rdrh\">"+esc(n.h)+"</span>";
+    var meta="<span class=\"rdrd\">"+esc(fdate(ndate(n)))+(n.src?" · "+esc(n.src):"")+"</span><span class=\"rdrh\">"+esc(n.h)+"</span>";
     return n.url?"<a class=\"nwi"+(dup?" dup":"")+"\" href=\""+esc(n.url)+"\" target=\"_blank\" rel=\"noopener noreferrer\""+(dup?" tabindex=\"-1\" aria-hidden=\"true\"":"")+">"+meta+"</a>"
       :"<button type=\"button\" class=\"nwi"+(dup?" dup":"")+"\" data-go=\"news\""+(dup?" tabindex=\"-1\" aria-hidden=\"true\"":"")+">"+meta+"</button>"};
   b.innerHTML="<div class=\"radar nws\">"+head+"<div class=\"nwsw\" tabindex=\"0\" aria-label=\"Latest SIF news. Each headline opens its source.\"><div class=\"nwst\" style=\"animation-duration:"+items.length*5+"s\">"+items.map(function(n){return li(n,false)}).join("")+items.map(function(n){return li(n,true)}).join("")+"</div></div></div>";
@@ -3094,7 +3097,7 @@ function bind(){
         if(o.fAll>o.f.length){items.push({t:"fa",q:q});h+='<button type="button" class="di more" role="option" data-i="'+(items.length-1)+'">See all '+o.fAll+' matching funds</button>'}}
       if(o.h.length){h+=g("Fund houses");o.h.forEach(function(x){items.push({t:"h",k:x.k});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(x.k)+'</b><span>'+esc(x.full)+" · "+x.n+" fund"+(x.n===1?"":"s")+'</span></button>'})}
       if(S.news==null){h+=g("News")+'<div class="dn">Loading news…</div>';if(S.mcp)loadNews().then(function(){if(inp.value.trim()===q)draw()},function(){})}
-      else if(o.n.length){h+=g("News");o.n.forEach(function(n){items.push({t:"n",n:n});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(n.h)+'</b><span>'+esc(fdate(n.d))+'</span></button>'});
+      else if(o.n.length){h+=g("News");o.n.forEach(function(n){items.push({t:"n",n:n});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(n.h)+'</b><span>'+esc(fdate(ndate(n)))+'</span></button>'});
         if(o.nAll>o.n.length){items.push({t:"na",q:q});h+='<button type="button" class="di more" role="option" data-i="'+(items.length-1)+'">See all '+o.nAll+' matching headlines</button>'}}
       if(o.p&&o.p.length){h+=g("Website content");o.p.forEach(function(x){items.push({t:"p",tab:x[1]});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><b>'+esc(x[0])+'</b><span>'+esc(x[2])+'</span></button>'})}
       if(!items.length&&S.news!=null)h='<div class="dn">Nothing matches all of these words. Try fewer or shorter words.</div>';
