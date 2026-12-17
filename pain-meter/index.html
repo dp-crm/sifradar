@@ -14,7 +14,7 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b6e6e">
 <script>(function(){var h=document.documentElement;function d(){try{var coarse=matchMedia("(pointer:coarse)").matches,sm=Math.min(screen.width,screen.height),w=window.innerWidth,t=coarse&&sm<600?"phone":(coarse&&sm<1100?"tablet":"desktop");h.setAttribute("data-device",t);h.classList.toggle("mm",t==="phone"||w<=720)}catch(e){}}d();window.addEventListener("resize",d);window.addEventListener("orientationchange",d)})()</script>
-<script>(function(){try{var t=localStorage.getItem("sifTheme");if(t!=="dark")t="light";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0a1616":"#ffffff")}catch(e){document.documentElement.setAttribute("data-theme","light")}})()</script>
+<script>(function(){try{var t=localStorage.getItem("sifTheme");if(t!=="light")t="dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0a1616":"#ffffff")}catch(e){document.documentElement.setAttribute("data-theme","dark")}})()</script>
 <style>
 /* Layout: masthead, sticky tab + filter bar, three views (Boards, Quartiles, Screener), detail sheet on tap. */
 :root{
@@ -1158,11 +1158,11 @@ html.mm .hdr-nav .ngp button{min-height:44px;font-size:15px;border-bottom:1px so
 
 /* home tidy-up, 17 Dec 2026 */
 .tick{order:5;flex:1 1 100%;overflow:hidden;white-space:nowrap;font-size:9px;font-weight:700;color:var(--accent);padding:3px 0;border-radius:6px;background:var(--accent-s)}
-.tick .tkq{color:var(--bad,#c62828);font-weight:800}
+.tick .tkq{color:var(--bad,#c62828)}.tick b,.tick span{font-size:inherit;font-weight:inherit}.tick{cursor:pointer;-webkit-tap-highlight-color:transparent}.tick.pz .tk{animation-play-state:paused}
 .tick[hidden]{display:none}
 .tick .tk{display:inline-flex;animation:tkm 20s linear infinite;will-change:transform}
 .tick .tk>span{padding-right:60px}.tick .tks{display:inline-block;margin-right:3mm}.tick .tks:last-child{margin-right:0}
-.tick:hover .tk{animation-play-state:paused}
+
 @keyframes tkm{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.tick .tk{animation:none}.tick{overflow-x:auto}.tick #tk2{display:none}}
 html.mm .tick{margin:-3px 0 8px;display:block}
@@ -1189,7 +1189,7 @@ html.mm .wafab{bottom:max(12px,env(safe-area-inset-bottom,0px))}
 .nfodot[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){.nfob{animation:none;background:linear-gradient(90deg,#d12b2b 50%,#12a150 50%)}.nfodot{animation:none;background:#12a150}}
 .nfoc2{display:inline-block;padding:2px 8px;border-radius:999px;font:700 10.5px/1.35 var(--sans);letter-spacing:.04em;background:var(--soft);color:var(--muted);border:1px solid var(--line);flex:none}.nfoc2.lv{background:#e3f6ec;color:#0c7a3e;border-color:#b7e3c9}
-.nfog{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;margin:8px 0 14px}
+.nfog{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0 14px}
 .nfoh3{font:700 15px var(--sans);margin:18px 0 0}
 .nfoc{display:block;text-align:left;width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-decoration:none;cursor:pointer;min-width:0}
 a.nfoc:hover,button.nfoc:hover{border-color:var(--accent);box-shadow:0 4px 14px rgba(11,110,110,.14)}
@@ -3371,6 +3371,7 @@ async function load(force,mode){
   $("refresh").disabled=false;
 }
 function bind(){
+  (function(){var t=$("tick");if(t)t.addEventListener("click",function(){var on=t.classList.toggle("pz");t.setAttribute("aria-pressed",on?"true":"false");t.title=on?"Tap to scroll again":"Tap to pause"});if(t){t.setAttribute("role","button");t.setAttribute("aria-pressed","false");t.title="Tap to pause"}})();
   foldLeads(["v-quart","v-screen","v-news"]);leadSync();window.addEventListener("resize",leadSync);window.addEventListener("orientationchange",leadSync);
   hdrPlace();window.addEventListener("resize",hdrPlace);window.addEventListener("orientationchange",hdrPlace);
   function pr(a,b,on){a.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-pressed",on?"false":"true")}
