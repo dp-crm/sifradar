@@ -3,7 +3,7 @@
    - data/*.json: network first (always fresh when online), saved copy after 4 seconds or offline
    - images and icons: saved copy first, refreshed in the background
    Bump VERSION to clear old saved files. */
-var VERSION = 'sifradar-v2', SCOPE = self.registration.scope;
+var VERSION = 'sifradar-v3', SCOPE = self.registration.scope;
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   var urls = ['home/', 'icons/icon-192.png', 'data/data.json', 'data/news.json', 'data/parameters.json'];
@@ -31,6 +31,8 @@ function staleWhileRevalidate(req) {
   });
 }
 /* data/*.json: answer from the saved copy straight away (a repeat visitor on a weak network sees data in milliseconds), fetch the new copy in the background, save it, and tell open pages if it changed so they can refresh themselves. With no saved copy (first visit) it simply waits for the network. */
+/* the build time inside the file changes on every build; it is not a real change, so it is ignored when deciding whether to tell the page */
+function strip(x) { return x == null ? x : x.replace(/"builtAt"\s*:\s*"[^"]*"/g, ''); }
 function dataFast(req, e) {
   return caches.match(req).then(function (old) {
     var oldCopy = old ? old.clone() : null;
@@ -39,7 +41,7 @@ function dataFast(req, e) {
       var copy = res.clone();
       var done = Promise.all([oldCopy ? oldCopy.text() : Promise.resolve(null), copy.clone().text()]).then(function (t) {
         return caches.open(VERSION).then(function (c) { return c.put(req, copy); }).then(function () {
-          if (old && t[0] !== t[1]) return self.clients.matchAll({ type: 'window' }).then(function (cl) { cl.forEach(function (w) { w.postMessage({ type: 'sif-data-fresh', url: req.url }); }); });
+          if (old && strip(t[0]) !== strip(t[1])) return self.clients.matchAll({ type: 'window' }).then(function (cl) { cl.forEach(function (w) { w.postMessage({ type: 'sif-data-fresh', url: req.url }); }); });
         });
       }).catch(function () {});
       e.waitUntil(done);

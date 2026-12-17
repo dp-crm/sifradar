@@ -2993,14 +2993,20 @@ document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()
 function closeSheet(){$("sheet").classList.remove("open")}
 
 /* ---------- load ---------- */
-async function load(force){
+/* mode: 0 = normal (shows "Reading SIF Returns…"); 1 = silent (no status line, button stays on); 2 = silent and changes nothing on screen unless the fund data really changed (used for the automatic refresh, so the page never blinks) */
+async function load(force,mode){
+  mode=mode||0;
   if(!S.mcp){setStatus("The data link is not set yet. Add the Apps Script web app address in the DATA_URL line of the page.");return}
-  $("refresh").disabled=true;setStatus("Reading SIF Returns…");
+  if(!mode){$("refresh").disabled=true;setStatus("Reading SIF Returns…")}
   try{
-    if(force){try{await S.mcp.invalidate(SERVER,TOOL)}catch(e){}navCache={};S.news=null;S.evid=null;benchData=null;S.monthly=null;S.fom=null;S.ind=null}
-    S.rows=parseReturns(await getVals(RET_ID,"Returns!A1:W300"));
+    if(force){try{await S.mcp.invalidate(SERVER,TOOL)}catch(e){}navCache={};if(mode<2){S.news=null;S.evid=null;benchData=null;S.monthly=null;S.fom=null;S.ind=null}}
+    var nr=parseReturns(await getVals(RET_ID,"Returns!A1:W300")),nsig=JSON.stringify(nr);
+    S.lastLoad=Date.now();
+    if(mode===2&&S.sig===nsig&&S.rows.length)return;
+    if(mode===2){S.news=null;S.evid=null;benchData=null;S.monthly=null;S.fom=null;S.ind=null}
+    S.rows=nr;S.sig=nsig;
     S.loadedAt=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
-    renderAll();setStatus("");
+    renderAll();if(!mode)setStatus("");
     try{localStorage.setItem("sifdesk2",JSON.stringify({rows:S.rows,at:S.loadedAt,ts:Date.now()}))}catch(e){}
     try{var df=new URLSearchParams(location.search).get("f");if(df&&!S.deepDone){S.deepDone=1;var dr=S.rows.filter(function(x){return String(x.id)===df})[0];if(dr)openDetail(dr.id)}}catch(e){}
     try{S.risk=parseRisk(await getVals(RET_ID,"Risk Metrics!A1:T300"));if(S.tab==="screen")renderScreen()}catch(e){}
@@ -3013,7 +3019,7 @@ async function load(force){
       renderAll();
     }catch(e){}
     loadIndustry();loadMonthly();loadNews();
-  }catch(e){setStatus(errMsg(e))}
+  }catch(e){if(!mode)setStatus(errMsg(e))}
   $("refresh").disabled=false;
 }
 function bind(){
@@ -3175,7 +3181,7 @@ bind();bindX();
     /* the saved data is shown first; when the service worker later gets newer data it tells the page, and the page reads it again by itself (waits while a fund sheet is open) */
     if("serviceWorker" in navigator){var fT=null;navigator.serviceWorker.addEventListener("message",function(ev){
       if(!ev.data||ev.data.type!=="sif-data-fresh")return;clearTimeout(fT);
-      (function go(n){fT=setTimeout(function(){var sh=$("sheet"),rb=$("refresh");if((sh&&sh.classList.contains("open")||rb&&rb.disabled)&&n<8)return go(n+1);load(true)},n?4000:1500)})(0)})}
+      (function go(n){fT=setTimeout(function(){var sh=$("sheet"),rb=$("refresh");if((sh&&sh.classList.contains("open")||rb&&rb.disabled)&&n<8)return go(n+1);var u=String(ev.data.url||"");if(/news\.json/.test(u)){if(!S.newsBusy){S.news=null;loadNews()}return}if(/parameters\.json/.test(u)){try{loadParams()}catch(e){}return}load(true,2)},n?4000:1500)})(0)})}
   }catch(e){}
   var bar=null;
   function ago(ms){var m=Math.round(ms/6e4);if(m<1)return "just now";if(m<60)return m+" min ago";var h=Math.round(m/60);if(h<24)return h+(h===1?" hour ago":" hours ago");var d=Math.round(h/24);return d+(d===1?" day ago":" days ago")}
@@ -3235,13 +3241,13 @@ bind();bindX();
   });
   window.addEventListener("scroll",closeG,true);
 })();
-try{var c=JSON.parse(localStorage.getItem("sifdesk2")||"null");if(c&&c.rows){S.rows=c.rows;S.loadedAt=c.at+" (saved)";renderAll()}}catch(e){}
+try{var c=JSON.parse(localStorage.getItem("sifdesk2")||"null");if(c&&c.rows){S.rows=c.rows;S.sig=JSON.stringify(c.rows);S.loadedAt=c.at+" (saved)";renderAll()}}catch(e){}
 (async function(){
   try{S.mcp=window.claude?await window.claude.use("mcp"):null}catch(e){S.mcp=null}
   if(!S.mcp)S.mcp=makeShim();
-  await load(false);
+  await load(false,S.sig?1:0);
 })();
-document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.mcp&&S.loadedAt&&!$("refresh").disabled)load(false)});
+document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.mcp&&S.loadedAt&&!$("refresh").disabled&&Date.now()-(S.lastLoad||0)>6e5)load(true,2)});
 })();
 </script>
 
