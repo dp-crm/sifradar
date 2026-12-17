@@ -1157,11 +1157,11 @@ html.mm .hdr-nav .ngp button{min-height:44px;font-size:15px;border-bottom:1px so
 .cmpleg{display:flex;flex-wrap:wrap;gap:4px 14px;margin:8px 0 4px;font-size:12px}.cmpli{display:inline-flex;align-items:center;gap:5px;min-width:0}.cmpli i{width:14px;height:4px;border-radius:2px;flex:none}.cmpli b{font-variant-numeric:tabular-nums}
 
 /* home tidy-up, 17 Dec 2026 */
-.tick{order:5;flex:1 1 100%;overflow:hidden;white-space:nowrap;font-size:10px;font-weight:700;color:var(--accent);padding:3px 0;border-radius:6px;background:var(--accent-s)}
+.tick{order:5;flex:1 1 100%;overflow:hidden;white-space:nowrap;font-size:9px;font-weight:700;color:var(--accent);padding:3px 0;border-radius:6px;background:var(--accent-s)}
 .tick .tkq{color:var(--bad,#c62828);font-weight:800}
 .tick[hidden]{display:none}
 .tick .tk{display:inline-flex;animation:tkm 20s linear infinite;will-change:transform}
-.tick .tk span{padding-right:60px}
+.tick .tk>span{padding-right:60px}.tick .tks{display:inline-block;margin-right:3mm}.tick .tks:last-child{margin-right:0}
 .tick:hover .tk{animation-play-state:paused}
 @keyframes tkm{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 @media (prefers-reduced-motion:reduce){.tick .tk{animation:none}.tick{overflow-x:auto}.tick #tk2{display:none}}
@@ -1442,19 +1442,28 @@ function nfoFromNews(){var out=[],sheet=S.nfo||[];
     var base=ndate(n),y=+base.slice(0,4),cl=Date.UTC(y,mi,+m[2]);if(cl<Date.parse(base)-60*864e5)cl=Date.UTC(y+1,mi,+m[2]);
     if(sheet.some(function(x){return nfoSame(x.name,nm)}))return;
     if(out.some(function(x){return nfoSame(x.name,nm)}))return;
-    var low=nm.toLowerCase(),hk=Object.keys(HOUSES).filter(function(k){var b=k.replace(/ SIF$/,"").toLowerCase();return low.indexOf(b)>=0})[0];
+    var low=nm.toLowerCase(),hk=Object.keys(HOUSES).filter(function(k){var b=k.replace(/ SIF$/,"").toLowerCase();return low.indexOf(b)>=0})[0],ht=nfoHT(),wd=nm.split(/\s+/),pre=[];
+    while(wd.length>2&&ht[wd[0].toLowerCase().replace(/[^a-z0-9]/g,"")]){pre.push(wd.shift())}
+    var sch=wd.join(" ");if(!/\bfund\b|\bSIF\b$/i.test(sch))sch+=" Fund";
+    var hse=hk?HOUSES[hk][0]:(pre.length?pre.join(" ")+(/mutual/i.test(pre.join(" "))?"":" Mutual Fund"):"");
     var cat=/active asset allocator/i.test(nm)?"Active Asset Allocator":/sector rotation/i.test(nm)?"Sector Rotation":/ex[\s-]*top[\s-]*100/i.test(nm)?"Ex-Top 100":/hybrid/i.test(nm)?"Hybrid":"Equity Long-Short";
-    out.push({name:nm,brand:"",house:hk?HOUSES[hk][0]:"",cat:cat,opens:null,closes:new Date(cl).toISOString().slice(0,10),source:"News report ("+(n.src||"news section")+"); confirm with the fund house",secondary:true,provisional:false,web:"",fromNews:true,url:n.url||""})});
+    out.push({name:sch,brand:hk||"",house:hse,cat:cat,opens:null,closes:new Date(cl).toISOString().slice(0,10),source:"Reported in the news; confirm with the fund house",secondary:true,provisional:false,web:"",fromNews:true})});
   return out}
 function nfoAll(){return (S.nfo||[]).concat(nfoFromNews())}
 function nfoState(n){if(nfoLive(n))return "live";return n.closes&&n.closes>=nfoToday()?"open":"closed"}
 function nfoChip(st){return st==="open"?"<span class=\"nfob\">NFO</span>":st==="live"?"<span class=\"nfoc2 lv\">Now live</span>":"<span class=\"nfoc2\">NFO closed</span>"}
 function nfoWhen(n){var d=Math.round((Date.parse(n.closes)-Date.parse(nfoToday()))/864e5);return d<=0?"today":d===1?"tomorrow":"in "+d+" days"}
-function nfoCard(n){var st=nfoState(n),lv=nfoLive(n),web=/^https:\/\//.test(n.web||"")?n.web:(n.fromNews&&/^https:\/\//.test(n.url||"")?n.url:"");
+function nfoWeb(n){var w=n.web||"";
+  if(!w){var k=n.brand||Object.keys(HOUSES).filter(function(h){return n.name.toLowerCase().indexOf(h.replace(/ SIF$/,"").toLowerCase())>=0})[0];
+    if(k){var f=S.rows.filter(function(r){return r.sif===k&&fsOf(r)&&fsOf(r).web})[0];if(f)w=fsOf(f).web}}
+  if(!w&&n.house){var sb=(S.nfo||[]).filter(function(x){return x.web&&x.house===n.house})[0];if(sb)w=sb.web}
+  try{var u=new URL(w);if(u.protocol==="https:"&&/\/funds\//.test(u.pathname))w=u.origin}catch(e){w=""}
+  return /^https:\/\//.test(w)?w:""}
+function nfoCard(n){var st=nfoState(n),lv=nfoLive(n),web=nfoWeb(n);
   var dates=(n.opens?"Opens "+fdate(n.opens)+" · ":"")+(n.closes?(st==="open"?"Closes "+fdate(n.closes)+" ("+nfoWhen(n)+")":"Closed "+fdate(n.closes)):"Dates not announced yet");
   var body="<div class=\"nfo1\">"+nfoChip(st)+"<b>"+esc(n.name)+"</b></div><div class=\"nfo2\">"+esc((n.house||"")+(n.house&&n.cat?" · ":"")+(n.cat||""))+"</div><div class=\"nfo3\">"+esc(dates)+"</div>"
    +"<div class=\"nfo4\">"+(n.source?"Dates: "+esc(n.source)+". ":"")+(n.provisional?"Scheme name may change. ":"")+(n.fromNews?"Added automatically from the news section. ":"")+(st==="closed"?"NAV is awaited, so there are no returns yet. ":"")+"</div>"
-   +(lv?"<div class=\"nfo5\">Now live. Tap to see the fund.</div>":web?"<div class=\"nfo5\">"+(n.fromNews?"Source: ":"Official website: ")+esc(web.replace(/^https:\/\//,"").replace(/^www\./,"").split("/")[0])+" \u2197</div>":"<div class=\"nfo5 mu\">Official page not confirmed yet</div>");
+   +(lv?"<div class=\"nfo5\">Now live. Tap to see the fund.</div>":web?"<div class=\"nfo5\">"+"Official website: "+esc(web.replace(/^https:\/\//,"").replace(/\/$/,""))+" \u2197</div>":"<div class=\"nfo5 mu\">Official page not confirmed yet</div>");
   if(lv)return "<button type=\"button\" class=\"nfoc\" data-id=\""+esc(lv.id)+"\">"+body+"</button>";
   if(web)return "<a class=\"nfoc\" href=\""+esc(web)+"\" target=\"_blank\" rel=\"noopener noreferrer\">"+body+"</a>";
   return "<div class=\"nfoc\">"+body+"</div>"}
@@ -1466,7 +1475,7 @@ function renderNfo(){var el=$("nfoList");if(!el)return;
   var sec=function(t,a){return a.length?"<h3 class=\"nfoh3\">"+t+" ("+a.length+")</h3><div class=\"nfog\">"+a.map(nfoCard).join("")+"</div>":""};
   el.innerHTML=sec("Open now",op)+sec("Closed, NAV awaited",cl)+sec("Recently launched, now live",lv)+(op.length?"":"<div class=\"note\">No NFO is open at the moment.</div>");
   var seen=S.news||[],cut=new Date(Date.now()-45*864e5).toISOString().slice(0,10),nl=seen.filter(function(n){return /launch/i.test(n.cat||"")&&ndate(n)>=cut&&!/\sNFO\s+(?:open\s+till|closes?|opens?)\s+\d/i.test(n.h)});
-  if(nl.length)el.innerHTML+="<h3 class=\"nfoh3\">Also in the news: filings and launches ("+nl.length+")</h3><div class=\"nfol\">"+nl.map(function(n){return "<div class=\"nfoli\"><span class=\"muted\">"+esc(fdate(ndate(n)))+"</span> "+(n.url?"<a href=\""+esc(n.url)+"\" target=\"_blank\" rel=\"noopener noreferrer\">"+esc(n.h)+"</a>":esc(n.h))+"</div>"}).join("")+"</div>";
+  if(nl.length)el.innerHTML+="<h3 class=\"nfoh3\">Also in the news: filings and launches ("+nl.length+")</h3><div class=\"nfol\">"+nl.map(function(n){return "<div class=\"nfoli\"><span class=\"muted\">"+esc(fdate(ndate(n)))+"</span> "+esc(n.h)+"</div>"}).join("")+"</div>";
   var m=S.nfoMeta,nt=$("nfoNote");if(nt)nt.textContent="Dates come from the fund house announcement or scheme document where the card says so, and from news reports otherwise. Confirm on the fund house website before you invest. List updated "+(m&&m.builtAt?m.builtAt.slice(0,10):"")+"."}
 function renderNfoHome(){var el=$("nfoHome");if(!el)return;var op=nfoAll().filter(function(n){return nfoState(n)==="open"}).sort(function(a,b){return a.closes<b.closes?-1:1});
   if(!op.length){el.hidden=true;return}
@@ -2839,7 +2848,7 @@ async function renderTick(){var t=$("tick");if(!t)return;var my=++TKV;
   if(ea!=null&&ha!=null)parts.push("On average, equity-style SIFs "+sg(ea)+" and hybrid-style SIFs "+sg(ha)+".");
   dy.sort(function(a,b){return b.ret[0]-a.ret[0]});var nm=function(r){return (r.sif?r.sif+" ":"")+(r.cat||shortName(r.name))},lo=dy[dy.length-1];
   parts.push("Best: "+nm(dy[0])+" ("+sg(dy[0].ret[0])+"). "+(lo.ret[0]<0?"Weakest: ":"Smallest gain: ")+nm(lo)+" ("+sg(lo.ret[0])+").");
-  var html="<b class=\"tkq\">"+esc2(label)+"</b> "+esc2(parts.join(" "));
+  var html="<span class=\"tks\"><b class=\"tkq\">"+esc2(label)+"</b></span>"+parts.map(function(x){return "<span class=\"tks\">"+esc2(x)+"</span>"}).join("");
   $("tk1").innerHTML=html;$("tk2").innerHTML=html;t.hidden=false;
   var w1=$("tk1").offsetWidth||900,tk=t.querySelector(".tk");if(tk)tk.style.animationDuration=Math.max(16,w1/70)+"s"}
 /* saved-fund names stay on one line: the type shrinks a little (down to 9.5px) until the name fits the row, on any screen width */
