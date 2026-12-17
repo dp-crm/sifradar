@@ -1,0 +1,77 @@
+{
+ "builtAt": "2026-12-17T16:38Z",
+ "nfos": [
+  {
+   "name": "MSIF Hybrid Long-Short Fund",
+   "brand": "MSIF",
+   "house": "Mahindra Manulife Mutual Fund",
+   "cat": "Hybrid",
+   "opens": "2026-11-27",
+   "closes": "2026-12-11",
+   "source": "Aggregator listing; confirm with the AMC notice",
+   "secondary": true,
+   "provisional": true,
+   "web": "https://www.mahindramanulife.com/msif"
+  },
+  {
+   "name": "H-SIF Equity Ex-Top 100 Long-Short Fund",
+   "brand": "H-SIF",
+   "house": "HDFC Mutual Fund",
+   "cat": "Ex-Top 100",
+   "opens": null,
+   "closes": "2026-12-18",
+   "source": "HDFC MF announcement",
+   "secondary": false,
+   "provisional": true,
+   "web": "https://hsif.hdfcfund.com"
+  },
+  {
+   "name": "iSIF Sector Rotation Long-Short Fund",
+   "brand": "iSIF",
+   "house": "ICICI Prudential Mutual Fund",
+   "cat": "Sector Rotation",
+   "opens": null,
+   "closes": "2026-12-21",
+   "source": "ICICI Prudential KIM",
+   "secondary": false,
+   "provisional": true,
+   "web": "https://www.icicipruamc.com"
+  },
+  {
+   "name": "Altiva Active Asset Allocator Long-Short Fund",
+   "brand": "Altiva",
+   "house": "Edelweiss Mutual Fund",
+   "cat": "Active Asset Allocator",
+   "opens": null,
+   "closes": "2026-12-18",
+   "source": "Edelweiss press release",
+   "secondary": false,
+   "provisional": true,
+   "web": "https://www.edelweissmf.com/altivasif"
+  },
+  {
+   "name": "Infinity Active Asset Allocator Long-Short Fund",
+   "brand": "Infinity",
+   "house": "Kotak Mahindra Mutual Fund",
+   "cat": "Active Asset Allocator",
+   "opens": null,
+   "closes": "2026-12-22",
+   "source": "News reports; confirm with the AMC notice",
+   "secondary": true,
+   "provisional": true,
+   "web": "https://www.kotakmf.com"
+  },
+  {
+   "name": "Numa Equity Long-Short Fund",
+   "brand": "Numa",
+   "house": "Nuvama (per news reports)",
+   "cat": "Equity Long-Short",
+   "opens": null,
+   "closes": "2026-12-18",
+   "source": "News reports; confirm with the AMC notice",
+   "secondary": true,
+   "provisional": true,
+   "web": ""
+  }
+ ]
+}
