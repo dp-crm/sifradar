@@ -1,29 +1,22 @@
-import json, re, io, csv, requests, datetime as dt
+import json, re, requests, datetime as dt
 UA="Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36"
 PAGE="https://www.niftyindices.com/reports/historical-data"
 s=requests.Session(); s.headers["User-Agent"]=UA
-# 1) NSE daily close file for all indices
-names=set()
-for back in range(1,8):
-    d=dt.date.today()-dt.timedelta(days=back)
-    for host in ("nsearchives.nseindia.com","archives.nseindia.com"):
-        u="https://%s/content/indices/ind_close_all_%s.csv"%(host,d.strftime("%d%m%Y"))
+h=s.get(PAGE,timeout=30).text
+opts=re.findall(r'<option[^>]*value="([^"]*)"[^>]*>([^<]*)</option>',h,re.I)
+sel=[(v,t) for v,t in opts if re.search(r"composite|hybrid",v+t,re.I)]
+for v,t in sel: print("OPTION value=[%s] text=[%s]"%(v,t))
+f=lambda d:d.strftime("%d-%b-%Y"); end=dt.date.today(); st=end-dt.timedelta(days=30)
+cand=[v for v,t in sel]+["NIFTY 50 Hybrid Composite Debt 50:50 Index ","NIFTY COMPOSITE GSEC","NIFTY COMPOSITE DEBT"]
+seen=set()
+for n in cand:
+    if n in seen: continue
+    seen.add(n)
+    for ep in ("getTotalReturnIndexString","getHistoricaldatatabletoString"):
         try:
-            r=s.get(u,timeout=30)
-            print("CLOSE FILE",u,r.status_code,len(r.text))
-            if r.status_code==200 and "Index" in r.text[:200]:
-                rows=list(csv.reader(io.StringIO(r.text)))
-                print("HEADER",rows[0])
-                for row in rows[1:]:
-                    if re.search(r"hybrid|composite|g-?sec|debt",row[0],re.I): print("ROW",row[:6])
-                print("TOTAL INDICES",len(rows)-1); raise SystemExit if False else None
-                names=True; break
-        except Exception as e: print("ERR",u,str(e)[:100])
-    if names: break
-# 2) names on historical-data page
-try:
-    h=s.get(PAGE,timeout=30).text
-    print("PAGE len",len(h))
-    for m in sorted(set(re.findall(r'>([^<>]*(?:Hybrid|Composite|G-?Sec)[^<>]*)<',h,re.I))): print("OPT",m)
-    for m in sorted(set(re.findall(r'(?:src|href)="([^"]*(?:historical|index)[^"]*\.js[^"]*)"',h,re.I))): print("JS",m)
-except Exception as e: print("PAGE ERR",e)
+            c="{'name':'%s','startDate':'%s','endDate':'%s','indexName':'%s'}"%(n,f(st),f(end),n)
+            r=s.post("https://www.niftyindices.com/BackPage/"+ep,data=json.dumps({"cinfo":c}),timeout=60,headers={"Content-Type":"application/json; charset=UTF-8","X-Requested-With":"XMLHttpRequest","Referer":PAGE,"Accept":"application/json, text/javascript, */*; q=0.01"})
+            d=r.json().get("d")
+            rows=json.loads(d) if d and d.startswith("[") else []
+            print("TRY [%s] %s HTTP %s rows=%d first=%s last=%s"%(n,ep,r.status_code,len(rows),rows[0] if rows else "", rows[-1] if rows else ""))
+        except Exception as e: print("TRY [%s] %s ERR %s"%(n,ep,str(e)[:100]))
