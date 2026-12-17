@@ -1313,6 +1313,11 @@ html.mm #offBar{bottom:calc(var(--bn-h) + 12px + env(safe-area-inset-bottom,0px)
 #scSvg .scd{transition:r .12s}
 .scrd{min-height:8px}.scrdc{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 12px;margin:6px 0}
 #scSeg button:disabled{opacity:.4;cursor:default}
+
+html.mm .labnav{gap:8px;padding-bottom:8px}
+html.mm .labnav button{min-height:50px;padding:0 18px;font-size:16px;gap:8px}
+html.mm .labnav .ln{width:22px;height:22px;font-size:12px}
+html.mm .labstrip h2.t{font-size:var(--fs-h2)}
 </style>
 </head><body>
 
@@ -2172,7 +2177,7 @@ function renderScreen(){
 var LABS=[["find","Find My SIF","Answer three questions and get up to three funds that match, ordered by consistency."],["whatif","What if","See what a past start date would have felt like, rough patches included."],["cush","Fall Cushion","How much each fund fell on the days the market fell."],["pain","₹10 lakh Pain Meter","The worst dip and the recovery time on the minimum ticket."],["persona","Fund Personality","A plain-words profile of each fund: swings, falls and market link."]];
 var LABTABS=["labs","find","whatif","cush","pain","persona"];
 function labStrip(t){[].forEach.call(document.querySelectorAll(".labstrip"),function(el){
-  el.innerHTML="<h2 class=\"t\">SIF Labs</h2><div class=\"seg labnav\" role=\"group\" aria-label=\"SIF Labs\"><button type=\"button\" data-go=\"labs\" aria-pressed=\"false\"><span>All tools</span></button>"+LABS.map(function(l,i){return "<button type=\"button\" data-go=\""+l[0]+"\" aria-pressed=\""+(l[0]===t?"true":"false")+"\"><span class=\"ln\">"+(i+1)+"</span><span>"+esc(l[1])+"</span></button>"}).join("")+"</div>";
+  el.innerHTML="<h2 class=\"t\">SIF Labs</h2><div class=\"seg labnav\" role=\"group\" aria-label=\"SIF Labs\">"+(document.documentElement.classList.contains("mm")?"":"<button type=\"button\" data-go=\"labs\" aria-pressed=\"false\"><span>All tools</span></button>")+LABS.map(function(l,i){return "<button type=\"button\" data-go=\""+l[0]+"\" aria-pressed=\""+(l[0]===t?"true":"false")+"\"><span class=\"ln\">"+(i+1)+"</span><span>"+esc(l[1])+"</span></button>"}).join("")+"</div>";
   var nv=el.querySelector(".labnav"),on=el.querySelector('[aria-pressed="true"]');if(nv&&on)nv.scrollLeft=Math.max(0,on.offsetLeft-16)})}
 /* SIF Labs hub: one card per tool, each with a small chart drawn from real NAV data of one example fund */
 var LABV={find:"Three questions",whatif:"Past start date",cush:"On market fall days",pain:"₹10 lakh ticket",persona:"Plain-words profile"};
@@ -3129,10 +3134,11 @@ function goTo(t,id){ngClose();menuOpen(false);
   var go=function(){var e=$(id);if(e){e.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}};
   if(S.tab!==t){setTab(t);setTimeout(go,120)}else go()}
 function setTab(t,noPush){
+  if(t==="labs"&&document.documentElement.classList.contains("mm"))t="persona";
   menuOpen(false);ngClose();;sfSheet(false);S.prevTab=S.tab;S.tab=t;track("view",t);
   if(!noPush){try{var u=BASE+"/"+ROUTES[t]+"/";if(location.pathname!==u){history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
   if(t!=="boards")chatOpen(false);
-  [].forEach.call($("tabs").querySelectorAll("[data-t]"),function(b){b.setAttribute("aria-pressed",(b.dataset.t===t&&!b.dataset.jump)?"true":"false")});[].forEach.call(document.querySelectorAll("#bnav [data-t]"),function(b){b.setAttribute("aria-pressed",b.dataset.t===t?"true":"false")});[].forEach.call($("tabs").querySelectorAll(".ng"),function(g){g.classList.toggle("on",!!g.querySelector("[aria-pressed=true]"))});
+  [].forEach.call($("tabs").querySelectorAll("[data-t]"),function(b){b.setAttribute("aria-pressed",(b.dataset.t===t&&!b.dataset.jump)?"true":"false")});[].forEach.call(document.querySelectorAll("#bnav [data-t]"),function(b){b.setAttribute("aria-pressed",(b.dataset.t===t||(b.dataset.t==="labs"&&/^(find|whatif|cush|pain|persona)$/.test(t)))?"true":"false")});[].forEach.call($("tabs").querySelectorAll(".ng"),function(g){g.classList.toggle("on",!!g.querySelector("[aria-pressed=true]"))});
   ["boards","quart","screen","labs","find","whatif","cush","pain","persona","news","nfo","short","feedback"].forEach(function(v){$("v-"+v).hidden=(v!==t)});if(t==="nfo")loadNfo().then(renderNfo);
   labStrip(t);
   renderAll();
