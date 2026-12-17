@@ -1612,12 +1612,13 @@ async function loadBench(){
   var out={};(v[0]||[]).forEach(function(h,i){if(i>0&&h)out[h]=[]});
   for(var i=1;i<v.length;i++){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String((v[i]||[])[0]||""));if(!m)continue;var t=Date.UTC(+m[1],+m[2]-1,+m[3]);
     (v[0]||[]).forEach(function(h,j){if(j>0&&h){var n=num(v[i][j]);if(n!=null)out[h].push([t,n])}})}
-  /* our own rebuilt composites. Source 1: data/derived.json (refreshed daily by Claude Duet). Source 2: the "Derived Indices" tab, if the nightly file ever carries it. */
+  /* our own rebuilt composites. Source 1: the "Derived Indices" tab carried in the nightly data file (same path as Benchmark NAV). Source 2: data/derived.json, used only until the nightly job carries the tab. */
   DERIVED.forEach(function(n){delete out[n]});
   var drows=null;
-  try{var dr=await fetch(BASE+"/data/derived.json",{cache:"no-cache"});if(dr.ok){var dj=await dr.json();if(dj&&dj.rows&&dj.rows.length)drows=dj.rows.map(function(r){return r.slice(0,6)})}}catch(e){}
-  if(!drows){try{var dv=await getVals(RET_ID,"'Derived Indices'!A1:M2000");drows=[];
-    for(var di=1;di<dv.length;di++){var q=dv[di]||[];drows.push([q[0]].concat(DERIVED.map(function(n,k){return q[8+k]})))}}catch(e){drows=null}}
+  try{var dv=await getVals(RET_ID,"'Derived Indices'!A1:M2000");var tmp=[];
+    for(var di=1;di<dv.length;di++){var q=dv[di]||[];tmp.push([q[0]].concat(DERIVED.map(function(n,k){return q[8+k]})))}
+    if(tmp.length)drows=tmp}catch(e){drows=null}
+  if(!drows){try{var dr=await fetch(BASE+"/data/derived.json",{cache:"no-cache"});if(dr.ok){var dj=await dr.json();if(dj&&dj.rows&&dj.rows.length)drows=dj.rows.map(function(r){return r.slice(0,6)})}}catch(e){}}
   if(drows){DERIVED.forEach(function(n){out[n]=[]});
     drows.forEach(function(q){var dm=/^(\d{4})-(\d{2})-(\d{2})$/.exec(String(q[0]||""));if(!dm)return;var dt=Date.UTC(+dm[1],+dm[2]-1,+dm[3]);
       DERIVED.forEach(function(n,k){var x=num(q[1+k]);if(x!=null)out[n].push([dt,x])})});
