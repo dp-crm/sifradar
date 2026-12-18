@@ -1355,7 +1355,9 @@ html.mm .qb,html.mm .ct,html.mm .mnt{font-size:10px}
 @media (max-width:370px){html.mm .hdr-bar .hdr-tag{display:none}html.mm .wafab,html.mm #chatFab{width:46px;height:46px}}
 @media (max-width:400px){html.mm .hdr-bar .hdr-tag{font-size:9px}}
 /* news look, 18 Dec 2026: one readable size close to the rest of the site, date right after the headline, scrolling on phones too */
-.tick{font-size:14px;padding:7px 0}.tick .tk{animation-duration:42s}
+.tick{font-size:14px;line-height:1.4;font-weight:600;padding:7px 0;-webkit-text-size-adjust:100%;text-size-adjust:100%}.tick,.tick *{font-family:var(--font-ui,inherit)}
+.tick .tk,.tick .tk *,.tick .tkq,.tick .tks{font-size:14px!important;line-height:1.4!important;font-weight:600!important;letter-spacing:0;text-transform:none}
+.tick .tk>span{padding-right:0}.tick .tks{margin-right:0;padding-right:48px}
 .nwi .rdrh,.lq-news .nwi .rdrh,html.mm .lq-news .rdrh{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:15px;line-height:1.45;font-weight:400}
 .nwi .rdrh b,.lq-news .nwi .rdrh b{font-weight:600}
 .nwi .rdnd,.lq-news .nwi .rdnd{font-size:12.5px;font-weight:400;color:var(--muted);white-space:nowrap;margin-left:6px}
