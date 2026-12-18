@@ -2,7 +2,7 @@
 """Copy index.html into 404.html and every route folder, keeping each route's own <head> (title, description, canonical).
 Run after every edit of index.html:  python3 scripts/sync_routes.py"""
 import os
-ROUTES=['feedback','find-my-sif','home','is-sif-for-me','ranking','screener','compare','sif-labs','fall-cushion','pain-meter','fund-personality','sif-news','nfo','what-if']
+ROUTES=['feedback','find-my-sif','home','is-sif-for-me','ranking','screener','compare','sif-labs','fall-cushion','pain-meter','fund-personality','sif-news','nfo','what-if','live-strategies','fund-houses']
 def split(t):
     i=t.index('<meta name="theme-color"'); i=t.index('\n',i)+1; return t[:i],t[i:]
 root=os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
