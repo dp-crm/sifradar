@@ -3078,6 +3078,19 @@ function renderAll(){
 /* ---------- feedback: sends one email to the owner through an Apps Script web app (address kept in /feedback-config.json) ---------- */
 var FB_CFG=BASE+"/feedback-config.json",FB_URL=null,FB_LAST=0,FB_TRACK=false,TK_LAST="";
 /* anonymous visit counts: a random id kept on the device, the page, an event name, phone or computer, and the referring website. No name, phone, email or IP is sent. Off unless feedback-config.json has "track": true. */
+var TK_Q=[],TK_T=null,TK_VID="",TK_HOOK=false;
+function tkFlush(){
+  try{
+    if(TK_T){clearTimeout(TK_T);TK_T=null}
+    if(!TK_Q.length||!FB_URL||!FB_TRACK)return;
+    var evs=TK_Q.splice(0,20);
+    var ref="";try{if(document.referrer){var h=new URL(document.referrer).hostname;if(h&&h!==location.hostname)ref=h}}catch(e){}
+    var body=JSON.stringify({sifTrack:1,evs:evs,v:TK_VID,m:(window.matchMedia&&matchMedia("(max-width:700px)").matches)?"m":"d",r:ref});
+    if(navigator.sendBeacon)navigator.sendBeacon(FB_URL,new Blob([body],{type:"text/plain;charset=UTF-8"}));
+    else fetch(FB_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,keepalive:true}).catch(function(){});
+    if(TK_Q.length)TK_T=setTimeout(tkFlush,2000);
+  }catch(e){}
+}
 function track(ev,d){
   try{
     if(/^(localhost|127\.|\[::1\])/.test(location.hostname)&&!localStorage.getItem("sifTrackTest"))return;
@@ -3085,11 +3098,10 @@ function track(ev,d){
     fbUrl().then(function(u){
       if(!u||!FB_TRACK)return;
       var k=ev+"|"+(d||"");if(k===TK_LAST)return;TK_LAST=k;
-      var vid;try{vid=localStorage.getItem("sifVid");if(!vid){vid=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);localStorage.setItem("sifVid",vid)}}catch(e){vid="x"+Math.random().toString(36).slice(2,8)}
-      var ref="";try{if(document.referrer){var h=new URL(document.referrer).hostname;if(h&&h!==location.hostname)ref=h}}catch(e){}
-      var body=JSON.stringify({sifTrack:1,e:ev,d:String(d||"").slice(0,60),v:vid,m:(window.matchMedia&&matchMedia("(max-width:700px)").matches)?"m":"d",r:ref});
-      if(navigator.sendBeacon)navigator.sendBeacon(u,new Blob([body],{type:"text/plain;charset=UTF-8"}));
-      else fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body,keepalive:true}).catch(function(){});
+      if(!TK_VID){try{TK_VID=localStorage.getItem("sifVid");if(!TK_VID){TK_VID=Math.random().toString(36).slice(2,10)+Math.random().toString(36).slice(2,10);localStorage.setItem("sifVid",TK_VID)}}catch(e){TK_VID="x"+Math.random().toString(36).slice(2,8)}}
+      TK_Q.push({e:ev,d:String(d||"").slice(0,60)});
+      if(!TK_HOOK){TK_HOOK=true;document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")tkFlush()});window.addEventListener("pagehide",tkFlush)}
+      if(TK_Q.length>=10)tkFlush();else if(!TK_T)TK_T=setTimeout(tkFlush,15000);
     });
   }catch(e){}
 }
