@@ -1745,7 +1745,10 @@ function makeShim(){
     N.values.forEach(function(r,i){if(i&&r){seen[String(r[6]||"")||(r[0]+"|"+r[2])]=1}});
     for(k=0;k<48;k++){
       m--;if(m<0){m=11;y--}
-      var rr=await fetch(BASE+"/data/news/"+y+"-"+("0"+(m+1)).slice(-2)+".json",{cache:"default"});
+      var nu=BASE+"/data/news/"+y+"-"+("0"+(m+1)).slice(-2)+".json";
+      /* HEAD first: a missing month would otherwise download the whole 404 page (about 160 KB) */
+      var hh=await fetch(nu,{method:"HEAD",cache:"default"});if(!hh.ok)break;
+      var rr=await fetch(nu,{cache:"default"});
       if(!rr.ok)break;
       var j;try{j=await rr.json()}catch(e){break}
       (j.values||[]).slice(1).forEach(function(r){var key=String(r[6]||"")||(r[0]+"|"+r[2]);if(!seen[key]){seen[key]=1;rows.push(r)}});
