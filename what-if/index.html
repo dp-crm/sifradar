@@ -337,7 +337,7 @@ footer{background:var(--surface);color:var(--muted)}
 .mixh{font:600 15px var(--serif);margin:14px 0 6px}.mix{display:grid;gap:6px}
 .mixr{display:grid;grid-template-columns:minmax(120px,1.2fr) 2fr auto;gap:10px;align-items:center;font-size:13px}
 .mixb{background:var(--soft);border-radius:6px;height:10px;overflow:hidden}.mixb i{display:block;height:100%;background:var(--accent)}
-.nwl{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin:8px 0}
+.nwl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:12px;margin:8px 0}
 .nws{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:6px;min-width:0}
 .nws h3{font:600 17px/1.3 var(--serif);margin:0;text-wrap:balance}.nws p{margin:0;font-size:14px;color:var(--muted)}
 .nwh,.nwf{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;font-size:12px}
@@ -1330,6 +1330,7 @@ html.mm .hdr-bar .hdr-meta #stUw{font-style:normal;display:block;margin:0}
 
 /* ===== Cross-device audit fixes (18 Dec 2026) ===== */
 .labstrip{overflow:hidden}
+@media (pointer:coarse){th button{display:inline-flex;align-items:center;min-height:40px}.rkm button,.mtabs button{min-height:36px}}
 .sflt .sfk{margin:0 18px 4px 0}
 .wfg label{min-width:0}.wfg input,.wfg select{width:100%;max-width:100%;box-sizing:border-box}
 html,body{overflow-x:clip}
@@ -1369,7 +1370,7 @@ html.mm .qb,html.mm .ct,html.mm .mnt{font-size:10px}
       <div class="ng"><button type="button" class="ngb" aria-haspopup="true" aria-expanded="false">Insights</button><div class="ngp"><button type="button" data-t="news" aria-pressed="false">SIF News</button><button type="button" data-t="boards" data-jump="ind" aria-pressed="false">Industry AUM and flows</button></div></div>
       <button type="button" data-t="feedback" aria-pressed="false">Feedback</button>
     </nav>
-    <div class="hdr-meta" aria-label="Data status"><span>Schemes <b id="stN">–</b></span><span>NAV date <b id="stD">–</b> <i id="stUw" title="Schemes whose NAV is for the latest NAV date"><span class="dt">· </span>Updated: <b id="stU">–</b></i></span><span>Updated <b id="stL">–</b></span></div>
+    <div class="hdr-meta" aria-label="Data status"><span>Schemes <b id="stN">–</b></span><span>NAV date <b id="stD">–</b> <i id="stUw" title="Schemes whose NAV is for the latest NAV date"><span class="dt">· </span>Updated: <b id="stU">–</b></i></span><span>Refreshed <b id="stL">–</b></span></div>
     <div class="hdr-r">
       <div class="plan" role="group" aria-label="Plan: Regular or Direct"><span class="plan-l">Plan</span><div class="seg" id="planSeg"><button type="button" id="pReg" aria-pressed="true">Regular</button><button type="button" id="pDir" aria-pressed="false">Direct</button></div></div>
       <button class="btn thm" id="themeBtn" type="button" aria-label="Switch to dark mode" title="Switch light / dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ico-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><g class="ico-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg><span class="thm-t">Dark</span></button>
