@@ -1,10 +1,10 @@
 index_code,display_name,feed_key,source,series_type,first_date,last_date,rows
-NIFTY50_TRI,Nifty 50 TRI,NIFTY 50,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-17,300
-NIFTY100_TRI,Nifty 100 TRI,NIFTY 100,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-17,300
-NIFTY500_TRI,Nifty 500 TRI,NIFTY 500,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-17,300
-NIFTYTOTALMARKET_TRI,Nifty Total Market TRI,NIFTY TOTAL MARKET,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-17,300
-NIFTYMIDCAP150_TRI,Nifty Midcap 150 TRI,NIFTY MIDCAP 150,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-17,300
-NIFTYSMALLCAP250_TRI,Nifty Smallcap 250 TRI,NIFTY SMALLCAP 250,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-17,300
-NIFTYMIDSMALLCAP400_TRI,Nifty MidSmallcap 400 TRI,NIFTY MIDSMALLCAP 400,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-17,300
-NIFTYMIDSMALLCAP400_5050_TRI,Nifty MidSmallcap400 50:50 TRI,NIFTY MIDSMALLCAP400 50:50,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-17,300
-NIFTYMULTICAP_502525_TRI,Nifty500 Multicap 50:25:25 TRI,NIFTY500 MULTICAP 50:25:25,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-17,300
+NIFTY50_TRI,Nifty 50 TRI,NIFTY 50,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-18,301
+NIFTY100_TRI,Nifty 100 TRI,NIFTY 100,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-18,301
+NIFTY500_TRI,Nifty 500 TRI,NIFTY 500,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-18,301
+NIFTYTOTALMARKET_TRI,Nifty Total Market TRI,NIFTY TOTAL MARKET,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-18,301
+NIFTYMIDCAP150_TRI,Nifty Midcap 150 TRI,NIFTY MIDCAP 150,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-18,301
+NIFTYSMALLCAP250_TRI,Nifty Smallcap 250 TRI,NIFTY SMALLCAP 250,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-18,301
+NIFTYMIDSMALLCAP400_TRI,Nifty MidSmallcap 400 TRI,NIFTY MIDSMALLCAP 400,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-18,301
+NIFTYMIDSMALLCAP400_5050_TRI,Nifty MidSmallcap400 50:50 TRI,NIFTY MIDSMALLCAP400 50:50,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-18,301
+NIFTYMULTICAP_502525_TRI,Nifty500 Multicap 50:25:25 TRI,NIFTY500 MULTICAP 50:25:25,niftyindices.com (NSE),total_return_index,2025-10-01,2026-12-18,301
