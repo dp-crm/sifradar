@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style>
 <link rel="preload" href="/data/data.json" as="fetch" crossorigin="anonymous">
+<link rel="preload" href="/data/slow.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="/data/news.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="/img/radar-wave.webp" as="image">
 <title>SIF what-if simulator | SIF Radar</title>
@@ -1730,6 +1731,12 @@ function makeShim(){
     }
     if(rows.length)N.values=N.values.concat(rows);
   }
+  /* news is read on its own, so the daily NAV data (Home) never waits for it or for the archive months (one request after another) */
+  var NP=null;
+  function newsReady(){if(!NP)NP=(async function(){
+    try{var rn=await fetch(BASE+"/data/news.json",{cache:"default"});if(rn.ok)N=await rn.json()}catch(e){}
+    try{await newsArch()}catch(e){}   /* older months live in data/news/YYYY-MM.json; merged here so search covers every month */
+  })();return NP}
   async function bundle(){
     if(B)return B;
     if(!loading)loading=(async function(){
@@ -1738,8 +1745,6 @@ function makeShim(){
       var rs=await pr,r=rs[0];if(!r.ok)throw {code:"network"};
       B=await r.json();S.builtAt=B.meta&&B.meta.builtAt;B.sheets=B.sheets||{};
       try{if(rs[1]&&rs[1].ok){var sj=await rs[1].json();Object.keys(sj.sheets||{}).forEach(function(k){if(!B.sheets[k])B.sheets[k]=sj.sheets[k]})}}catch(e){}   /* a tab already in data.json wins, so the older single-file format still works */
-      try{var rn=await fetch(BASE+"/data/news.json",{cache:"default"});if(rn.ok)N=await rn.json()}catch(e){}
-      try{await newsArch()}catch(e){}   /* older months live in data/news/YYYY-MM.json; merged here so search covers every month */
       return B;
     })();
     try{return await loading}catch(e){loading=null;throw e}
@@ -1767,9 +1772,8 @@ function makeShim(){
       var m=/^(?:'([^']+)'|([^!]+))!(.+)$/.exec(a.range);if(!m)throw {code:"tool_error"};
       var tab=m[1]||m[2],vals;
       try{
-        var b=await bundle();
-        vals=(a.spreadsheetId===NEWS_ID)?(N&&N.values):b.sheets[tab];
-        if(!vals&&a.spreadsheetId!==NEWS_ID)vals=await navTab(tab);
+        if(a.spreadsheetId===NEWS_ID){await newsReady();vals=N&&N.values}
+        else{var b=await bundle();vals=b.sheets[tab];if(!vals)vals=await navTab(tab)}
       }catch(e){
         if(e&&e.code==="network"&&DATA_URL.indexOf("https://")===0)return liveCall(a);
         throw e;
@@ -1777,7 +1781,7 @@ function makeShim(){
       if(!vals)throw {code:"tool_error",message:"no tab"};
       return {payload:{values:sliceRange(vals,m[3])}};
     },
-    invalidate:async function(){B=null;N=null;loading=null;live={};navF={}}
+    invalidate:async function(){B=null;N=null;NP=null;loading=null;live={};navF={}}
   };
 }
 function errMsg(e){
@@ -1994,7 +1998,9 @@ async function loadParams(){
 }
 var BMK_COL=["#C2410C","#0E7490","#7C3AED","#B7791F","#BE185D","#15803D","#475569","#1D4ED8"];
 var benchData=null;
-async function loadBench(){
+var benchP=null;
+function loadBench(){if(benchData)return Promise.resolve(benchData);if(!benchP)benchP=loadBenchRaw().then(function(d){benchP=null;return d},function(e){benchP=null;throw e});return benchP}
+async function loadBenchRaw(){
   if(benchData)return benchData;
   var v;try{v=await getVals(RET_ID,"'Benchmark NAV'!A1:L2000")}catch(e){if(e&&e.code==="tool_error"){v=[]}else throw e}
   var out={};(v[0]||[]).forEach(function(h,i){if(i>0&&h)out[h]=[]});
@@ -2017,7 +2023,7 @@ async function loadBench(){
   return benchData=out;
 }
 var HOUSES={"Altiva SIF":["Edelweiss Mutual Fund","Edelweiss MF"],"Apex SIF":["Aditya Birla Sun Life Mutual Fund","ABSL MF"],"Arthaya SIF":["Union Mutual Fund","Union MF"],"Arudha SIF":["Bandhan Mutual Fund","Bandhan MF"],"Diviniti SIF":["ITI Mutual Fund","ITI MF"],"DynaSIF SIF":["360 ONE Mutual Fund","360 ONE MF"],"Eminence SIF":["AlphaGrep Mutual Fund","AlphaGrep MF"],"H-SIF":["HDFC Mutual Fund","HDFC MF"],"Infinity SIF":["Kotak Mahindra Mutual Fund","Kotak MF"],"MSIF":["Mahindra Manulife Mutual Fund","Mahindra Manulife MF"],"Magnum SIF":["SBI Mutual Fund","SBI MF"],"Platinum SIF":["Mirae Asset Mutual Fund","Mirae Asset MF"],"Prism SIF":["JioBlackRock Mutual Fund","JioBlackRock MF"],"RedHex SIF":["HSBC Mutual Fund","HSBC MF"],"SUMMIT SIF":["Invesco Mutual Fund","Invesco MF"],"Sapphire SIF":["Franklin Templeton Mutual Fund","Franklin Templeton MF"],"Select SIF":["Sundaram Mutual Fund","Sundaram MF"],"Titanium SIF":["Tata Mutual Fund","Tata MF"],"WSIF":["The Wealth Company Mutual Fund","The Wealth Company MF"],"iSIF SIF":["ICICI Prudential Mutual Fund","ICICI Prudential MF"],"qsif SIF":["quant Mutual Fund","quant MF"]};   // fallback; the live list is the "SIF Houses" tab
-var AMCL={"Altiva SIF":"edelweiss-clean-mark.png","Apex SIF":"aditya-birla-sun-life-clean-mark.png","Arthaya SIF":"union-clean-mark.png","Arudha SIF":"bandhan-mark.png","Diviniti SIF":"iti-clean-mark.png","DynaSIF SIF":"360-one.svg","Eminence SIF":"eminence.png","H-SIF":"hdfc.png","Infinity SIF":"kotak.svg","MSIF":"mahindra-manulife.svg","Magnum SIF":"sbi-symbol.svg","Platinum SIF":"mirae-asset-clean-mark.png","Prism SIF":"jio-blackrock.svg","RedHex SIF":"hsbc.svg","SUMMIT SIF":"invesco.png","Sapphire SIF":"franklin-templeton-clean-mark.png","Select SIF":"select-sif.png","Titanium SIF":"tata.svg","WSIF":"wealth-company-mark.svg","iSIF SIF":"icici-prudential-mark.png","qsif SIF":"quant-clean-mark.png","Numa SIF":"numa.svg"};
+var AMCL={"Altiva SIF":"edelweiss-clean-mark.webp","Apex SIF":"aditya-birla-sun-life-clean-mark.webp","Arthaya SIF":"union-clean-mark.webp","Arudha SIF":"bandhan-mark.webp","Diviniti SIF":"iti-clean-mark.webp","DynaSIF SIF":"360-one.webp","Eminence SIF":"eminence.webp","H-SIF":"hdfc.webp","Infinity SIF":"kotak.webp","MSIF":"mahindra-manulife.webp","Magnum SIF":"sbi-symbol.webp","Platinum SIF":"mirae-asset-clean-mark.webp","Prism SIF":"jio-blackrock.webp","RedHex SIF":"hsbc.webp","SUMMIT SIF":"invesco.webp","Sapphire SIF":"franklin-templeton-clean-mark.webp","Select SIF":"select-sif.webp","Titanium SIF":"tata.webp","WSIF":"wealth-company-mark.webp","iSIF SIF":"icici-prudential-mark.webp","qsif SIF":"quant-clean-mark.webp","Numa SIF":"numa.webp"};
 function lgk(k){var f=AMCL[k];return f?"<img class=\"lg\" src=\""+BASE+"/img/amc/"+f+"\" alt=\"\" width=\"20\" height=\"20\" loading=\"lazy\" decoding=\"async\">":""}
 function lg(r){return r?lgk(r.sif):""}
 function houseOf(r){var k=r&&r.sif,h=(S.houses&&S.houses[k])||HOUSES[k];return h?{full:h[0],short:h[1]||h[0]}:null}
@@ -4103,24 +4109,26 @@ async function load(force,mode){
   if(!mode){$("refresh").disabled=true;setStatus("Reading SIF Returns…")}
   try{
     if(force){try{await S.mcp.invalidate(SERVER,TOOL)}catch(e){}navCache={};if(mode<2){S.news=null;S.evid=null;benchData=null;S.monthly=null;S.fom=null;S.ind=null}}
+    /* the slow tabs (tags, houses, scheme benchmarks) are read at the same time as the daily tab, so Home paints once instead of twice */
+    var slowOK=false,slowP=(async function(){
+      try{var sbr=await getVals(RET_ID,"'Scheme Benchmarks'!A1:H200");S.sbm={};for(var si=1;si<sbr.length;si++){var sr=sbr[si];if(sr&&sr[0])S.sbm[skey(sr[0])]=String(sr[4]||"").trim()}}catch(e){S.sbm=null}
+      try{var hv=await getVals(RET_ID,"'SIF Houses'!A1:F200");var hm={};for(var hi=1;hi<hv.length;hi++){var hr=hv[hi];if(hr&&hr[0]&&hr[1]&&/^confirmed/i.test(hr[3]||""))hm[String(hr[0]).trim()]=[String(hr[1]).trim(),String(hr[2]||hr[1]).trim()]}if(Object.keys(hm).length)S.houses=hm}catch(e){}
+      try{var tg=await getVals(RET_ID,"'Fund Tags'!A1:H400");S.tags={};
+        for(var i=1;i<tg.length;i++){var t=tg[i];if(!t||!t[1])continue;var pv=(t[7]||t[3]||"").trim();if(pv&&!/^needs/i.test(pv))S.tags[skey(t[1])]=pv}}catch(e){}
+      slowOK=true})();
     var nr=parseReturns(await getVals(RET_ID,"Returns!A1:W300")),nsig=JSON.stringify(nr);
     S.lastLoad=Date.now();
     if(mode===2&&S.sig===nsig&&S.rows.length)return;
     if(mode===2){S.news=null;S.evid=null;benchData=null;S.monthly=null;S.fom=null;S.ind=null}
     S.rows=nr;S.sig=nsig;
     S.loadedAt=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
-    renderAll();if(!mode)setStatus("");
+    await Promise.race([slowP,new Promise(function(r){setTimeout(r,1500)})]);var pre=slowOK;
+    renderAll();if(!mode)setStatus("");loadIndustry();
     try{localStorage.setItem("sifdesk2",JSON.stringify({rows:S.rows,at:S.loadedAt,ts:Date.now()}))}catch(e){}
     try{var df=new URLSearchParams(location.search).get("f");if(df&&!S.deepDone){S.deepDone=1;var dr=S.rows.filter(function(x){return String(x.id)===df})[0];if(dr)openDetail(dr.id)}}catch(e){}
     try{S.risk=parseRisk(await getVals(RET_ID,"Risk Metrics!A1:T300"));if(S.tab==="screen")renderScreen()}catch(e){}
     loadParams();loadFs().then(function(){if(S.tab==="boards")renderMine()});loadNfo().then(function(){nfoNav();renderNfoHome();if(S.tab==="nfo")renderNfo()});
-    try{
-      try{var sbr=await getVals(RET_ID,"'Scheme Benchmarks'!A1:H200");S.sbm={};for(var si=1;si<sbr.length;si++){var sr=sbr[si];if(sr&&sr[0])S.sbm[skey(sr[0])]=String(sr[4]||"").trim()}}catch(e){S.sbm=null}
-      try{var hv=await getVals(RET_ID,"'SIF Houses'!A1:F200");var hm={};for(var hi=1;hi<hv.length;hi++){var hr=hv[hi];if(hr&&hr[0]&&hr[1]&&/^confirmed/i.test(hr[3]||""))hm[String(hr[0]).trim()]=[String(hr[1]).trim(),String(hr[2]||hr[1]).trim()]}if(Object.keys(hm).length)S.houses=hm}catch(e){}
-      var tg=await getVals(RET_ID,"'Fund Tags'!A1:H400");S.tags={};
-      for(var i=1;i<tg.length;i++){var t=tg[i];if(!t||!t[1])continue;var pv=(t[7]||t[3]||"").trim();if(pv&&!/^needs/i.test(pv))S.tags[skey(t[1])]=pv}
-      renderAll();
-    }catch(e){}
+    try{await slowP;if(!pre)renderAll()}catch(e){}
     loadIndustry();loadMonthly();loadNews();
   }catch(e){if(!mode)setStatus(errMsg(e))}
   $("refresh").disabled=false;
