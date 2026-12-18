@@ -1353,6 +1353,20 @@ html.mm .qb,html.mm .ct,html.mm .mnt{font-size:10px}
 @media (max-width:520px){.mine.top .mchip .mpl{font-size:10px}}
 @media (max-width:370px){html.mm .hdr-bar .hdr-tag{display:none}html.mm .wafab,html.mm #chatFab{width:46px;height:46px}}
 @media (max-width:400px){html.mm .hdr-bar .hdr-tag{font-size:9px}}
+/* news look, 18 Dec 2026: one readable size close to the rest of the site, date right after the headline, scrolling on phones too */
+.tick{font-size:14px;padding:7px 0}.tick .tk{animation-duration:42s}
+.nwi .rdrh,.lq-news .nwi .rdrh,html.mm .lq-news .rdrh{display:block;-webkit-line-clamp:unset;overflow:visible;font-size:15px;line-height:1.45;font-weight:400}
+.nwi .rdrh b,.lq-news .nwi .rdrh b{font-weight:600}
+.nwi .rdnd,.lq-news .nwi .rdnd{font-size:12.5px;font-weight:400;color:var(--muted);white-space:nowrap;margin-left:6px}
+html.mm .lq-news .nwst{animation:nwsup 50s linear infinite!important}
+html.mm .lq-news .nwi.dup,html.mm .lq-news .nwst>.nwi:nth-child(n+4){display:flex}
+html.mm .lq-news .nwsw{height:230px!important;overflow:hidden;-webkit-mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent);mask-image:linear-gradient(transparent,#000 5%,#000 95%,transparent)}
+html.mm .lq-news .nwsw:active .nwst{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){html.mm .lq-news .nwst{animation:none!important}html.mm .lq-news .nwsw{overflow:auto}html.mm .lq-news .nwi.dup{display:none}}
+.nbox{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:4px 12px;margin:8px 0 14px}
+.nbox .nwl{display:flex;flex-direction:column;gap:0;margin:0}.nbox .nws{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}.nbox .nws:last-child{border-bottom:0}
+.nbox .nws>summary h3{font-size:15px}
+.npick{margin:14px 0 4px;font-size:13px;color:var(--muted)}
 </style>
 </head><body>
 
@@ -2657,9 +2671,10 @@ function renderNews(){
   var yl=Object.keys(yrs).sort().reverse(),nf=S.nf=S.nf||{};
   if(!nf.y||!yrs[nf.y])nf.y=yl[0];
   var mk=Object.keys(ms[nf.y]).sort().reverse();
-  if(nf.m==null||(nf.m!==""&&!ms[nf.y][nf.m]))nf.m=mk[0];
+  if(nf.m==null||(nf.m!==""&&!ms[nf.y][nf.m]))nf.m="";
   var MONF=NEWS_MON;
-  var h="<div class=\"wfg\" style=\"max-width:520px\"><label>Year<select id=\"nfY\">"+yl.map(function(y){return "<option value=\""+y+"\""+(y===nf.y?" selected":"")+">"+y+"</option>"}).join("")+"</select></label><label>Month<select id=\"nfM\"><option value=\"\""+(nf.m===""?" selected":"")+">All months</option>"+mk.map(function(m){return "<option value=\""+m+"\""+(m===nf.m?" selected":"")+">"+MONF[+m-1]+"</option>"}).join("")+"</select></label></div>";
+  var h="<div class=\"wfg\" style=\"max-width:520px\"><label>Year<select id=\"nfY\">"+yl.map(function(y){return "<option value=\""+y+"\""+(y===nf.y?" selected":"")+">"+y+"</option>"}).join("")+"</select></label><label>Month<select id=\"nfM\"><option value=\"\""+(nf.m===""?" selected":"")+">Latest 10 news</option>"+mk.map(function(m){return "<option value=\""+m+"\""+(m===nf.m?" selected":"")+">"+MONF[+m-1]+"</option>"}).join("")+"</select></label></div>";
+  h="<h3 class=\"nwd\" style=\"margin-top:0\">Latest news</h3><div id=\"nfTop\"></div><p class=\"npick\">For older news, choose the year and the month.</p>"+h;
   h+="<div id=\"nfChip\"></div><div id=\"nfOut\" aria-live=\"polite\"></div>";
   b.innerHTML=h;fillNews();
 }
@@ -2675,12 +2690,13 @@ function fillNews(){
     var oldest=S.news.length?S.news[S.news.length-1].d:"";
     note=list.length+" headline"+(list.length===1?"":"s")+" match \u201c"+esc((nf.q||"").trim())+"\u201d in all news"+(oldest?" since "+esc(fdate(oldest)):"");
   }else{
-    list=S.news.filter(function(n){return n.d.slice(0,4)===nf.y&&(nf.m===""||n.d.slice(5,7)===nf.m)});
-    note=list.length+" item"+(list.length===1?"":"s")+" \u00b7 "+(nf.m===""?nf.y:MONF[+nf.m-1]+" "+nf.y);
+    list=nf.m===""?[]:S.news.filter(function(n){return n.d.slice(0,4)===nf.y&&n.d.slice(5,7)===nf.m});
+    note=nf.m===""?"":list.length+" item"+(list.length===1?"":"s")+" \u00b7 "+MONF[+nf.m-1]+" "+nf.y;
   }
   var lim=nf.lim||50,shown=list.slice(0,lim);
   var ch=$("nfChip");if(ch)ch.innerHTML=srch?"<div class=\"nchip\"><span>Searching all news for \u201c"+esc((nf.q||"").trim())+"\u201d</span><button type=\"button\" id=\"nfClr\" aria-label=\"Clear news search\">Clear \u00d7</button></div>":"";
-  var h="<p class=\"note\">"+note+"</p>";
+  var top=$("nfTop");if(top)top.innerHTML=srch?"":"<div class=\"nbox\"><div class=\"nwl\">"+S.news.slice(0,10).map(newsItem).join("")+"</div></div>";
+  var h=note?"<p class=\"note\">"+note+"</p>":"";
   if(!list.length&&srch)h+="<div class=\"empty\">No headline has all of these words. Try fewer or shorter words.</div>";
   var cur="",grp="";
   shown.forEach(function(n){var m=n.d.slice(0,7);if(m!==cur){if(grp)h+="</div>";cur=m;h+="<h3 class=\"nwd nwm\">"+MONF[+m.slice(5,7)-1]+" "+m.slice(0,4)+"</h3><div class=\"nwl\">";grp=1}h+=newsItem(n)});
