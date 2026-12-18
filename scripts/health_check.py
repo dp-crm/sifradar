@@ -6,7 +6,7 @@ Rules (calendar days, India time). No holiday list is guessed here:
 - Benchmark values older than 4 days.
 - News file not rebuilt for 2 days.
 - data.json not rebuilt for 30 hours.
-- Risk parameters or MIXLAB data not on the same NAV date as data.json.
+- Risk parameters or MIXLAB data not on the same NAV date as data.json 4 hours after it was published.
 Writes health_report.md for the job summary and the alert issue."""
 import json, os, sys, datetime as dt
 
@@ -54,8 +54,9 @@ check(nav >= bm_last, 'NAV is not behind the benchmarks.', f'NAV ({nav}) is behi
 check((today - bm_last).days <= 4, f'Benchmarks to {bm_last}.', f'Benchmark values stop at {bm_last}, {(today - bm_last).days} days old: the niftyindices fetch may be failing.')
 check((now - news).total_seconds() < 2 * 86400, f'News rebuilt {news:%d %b %H:%M} IST.', f'News file not rebuilt since {news:%d %b %Y %H:%M} IST.')
 check((now - built).total_seconds() < 30 * 3600, f'data.json built {built:%d %b %H:%M} IST.', f'data.json not rebuilt since {built:%d %b %Y %H:%M} IST: the Apps Script publish may have stopped (trigger or GitHub token).')
-check(par == nav, f'Risk parameters on {par}.', f'Risk parameters are for {par}, NAV is for {nav}.')
-check(mix == nav, f'MIXLAB data on {mix}.', f'MIXLAB data is for {mix}, NAV is for {nav}.')
+fresh = (now - built).total_seconds() < 4 * 3600   # the parameters job runs a few hours after each publish
+check(par == nav or fresh, f'Risk parameters on {par}.', f'Risk parameters are for {par}, NAV is for {nav}, 4+ hours after the publish.')
+check(mix == nav or fresh, f'MIXLAB data on {mix}.', f'MIXLAB data is for {mix}, NAV is for {nav}, 4+ hours after the publish.')
 
 lines = ['# SIF Radar data check, ' + now.strftime('%d %b %Y %H:%M IST'), '']
 if problems:
