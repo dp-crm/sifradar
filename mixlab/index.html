@@ -94,7 +94,7 @@ select{font:inherit;width:100%;margin-top:6px;padding:10px;border-radius:10px;bo
 .legend i.d{border-top-style:dashed}
 .mth{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
 .mth div{border-radius:9px;padding:7px 4px;text-align:center;background:var(--soft);min-height:52px}
-.mth div small{display:block;font-size:11px;color:var(--ink);opacity:.7;font-weight:700}
+.mth div small{display:block;font-size:11px;color:var(--ink);font-weight:700}
 .mth div b{font-family:var(--font-data);font-weight:500;font-size:13px}
 .mth div.e{background:transparent;border:1px dashed var(--line)}
 .yr{font-size:12px;font-weight:800;margin-top:12px;color:var(--muted)}
@@ -150,7 +150,7 @@ details p,details li{font-size:12.5px;color:var(--muted)}
 .pic .two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
 .pic .mt{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .pic .mt div{border-radius:5px;padding:4px 2px;text-align:center}
-.pic .mt small{display:block;font-size:8.5px;color:#14282a;opacity:.75}.pic .mt b{font-family:var(--font-data);font-weight:500;font-size:10.5px}
+.pic .mt small{display:block;font-size:8.5px;color:#14282a}.pic .mt b{font-family:var(--font-data);font-weight:500;font-size:10.5px}
 .pic .ab2{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#f5f7f7}.pic .ab2 i{display:block;height:100%}
 .pic .lg2{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:10px;color:#566362;margin-top:4px}
 .pic .lg2 span{display:inline-flex;align-items:center;gap:5px}.pic .lg2 u{width:9px;height:9px;border-radius:50%;display:inline-block;text-decoration:none}
@@ -395,7 +395,7 @@ function build(){
  return{ids,w,po,opt,sim,st,mon,fst,sch:ids.map(i=>SBY[i])}}
 function cmpTable(R,groups,plain){const cols=[R.st].concat(R.fst);let na=false,star=false;
  let h='<div class="legend" style="margin:0 0 8px">'+R.sch.map((s,i)=>'<span><b class="mono" style="color:var(--ink)">'+"ABC"[i]+'</b><i class="dot" style="background:'+COL[i]+';margin:0"></i>'+esc(s.name)+'</span>').join("")+'</div>';
- h+='<div class="tbl" style="--k:'+cols.length+'" role="table"><div class="th l" role="columnheader">Parameter</div><div class="th mix" role="columnheader">MIXLAB</div>'+R.sch.map((s,i)=>'<div class="th" role="columnheader" title="'+esc(s.name)+'"><i class="dot" style="background:'+COL[i]+'"></i>'+"ABC"[i]+'</div>').join("");
+ h+='<div class="tbl" style="--k:'+cols.length+'"><div class="th l">Parameter</div><div class="th mix">MIXLAB</div>'+R.sch.map((s,i)=>'<div class="th" title="'+esc(s.name)+'"><i class="dot" style="background:'+COL[i]+'"></i>'+"ABC"[i]+'</div>').join("");
  groups.forEach(([g,keys])=>{h+='<div class="tg">'+g+'</div>';keys.forEach(key=>{const d=TR[key];h+='<div class="tc l">'+d.l+(d.star&&R.st.short?'<sup>*</sup>':'')+(plain?'':infoIn(d.info))+'</div>'+cols.map((o,j)=>{const v=d.f(o);const m=j===0?" mix":"";if(v==null||Number.isNaN(v)){na=true;return '<div class="tc na'+m+'">n/a</div>'}if(d.star&&R.st.short)star=true;return '<div class="tc'+m+(d.sg?(v>=0?" up":" dn"):"")+'">'+d.fmt(v)+'</div>'}).join("")})});
  h+='</div>';
  if(star&&!plain)h+='<div class="hint warnt">* CAGR here is annualised from only '+Math.round(R.st.days)+' days. Short periods can look much better or worse than a full year would. Treat it as indicative.</div>';

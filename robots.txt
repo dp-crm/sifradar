@@ -21,7 +21,6 @@ User-agent: Timpibot
 Disallow: /
 
 User-agent: *
-Disallow: /admin/
 Allow: /
 
 Sitemap: https://www.sifradar.in/sitemap.xml

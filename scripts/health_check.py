@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""Data freshness check for SIF Radar. Exits with code 1 (so the GitHub job fails and you get an email) when any data file is stale.
+
+Rules (calendar days, India time). No holiday list is guessed here:
+- NAV date older than 4 days (covers a weekend plus one market holiday), or older than the latest benchmark date.
+- Benchmark values older than 4 days.
+- News file not rebuilt for 2 days.
+- data.json not rebuilt for 30 hours.
+- Risk parameters or MIXLAB data not on the same NAV date as data.json.
+Writes health_report.md for the job summary and the alert issue."""
+import json, os, sys, datetime as dt
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+IST = dt.timezone(dt.timedelta(hours=5, minutes=30))
+now = dt.datetime.now(IST)
+today = now.date()
+problems, ok = [], []
+
+def load(p):
+    with open(os.path.join(ROOT, p)) as f:
+        return json.load(f)
+
+def iso_ts(s):
+    s = str(s).replace('Z', '+00:00').replace(' UTC', '+00:00')
+    try:
+        t = dt.datetime.fromisoformat(s)
+    except ValueError:
+        t = dt.datetime.strptime(s[:16], '%Y-%m-%d %H:%M').replace(tzinfo=dt.timezone.utc)
+    if t.tzinfo is None:
+        t = t.replace(tzinfo=dt.timezone.utc)
+    return t.astimezone(IST)
+
+def check(cond, good, bad):
+    (ok if cond else problems).append(good if cond else bad)
+
+d = load('data/data.json')
+nav = dt.datetime.strptime(d['meta']['navDate'], '%d-%b-%Y').date()
+built = iso_ts(d['meta']['builtAt'])
+b = load('data/benchmarks.json')
+def last_date(v):
+    if isinstance(v, dict):
+        return max(v)
+    return max(str(x[0]) for x in v)
+bm_last = dt.date.fromisoformat(str(max(last_date(v) for v in b['series'].values() if v))[:10])
+news = iso_ts(load('data/news.json')['builtAt'])
+par = dt.date.fromisoformat(load('data/parameters.json')['asof'])
+try:
+    mix = dt.date.fromisoformat(load('data/mixlab.json')['asof'])
+except Exception:
+    mix = None
+
+check((today - nav).days <= 4, f'NAV date {nav} is current.', f'NAV date is {nav}, {(today - nav).days} days old.')
+check(nav >= bm_last, 'NAV is not behind the benchmarks.', f'NAV ({nav}) is behind the benchmark values ({bm_last}): the NAV pull may have failed.')
+check((today - bm_last).days <= 4, f'Benchmarks to {bm_last}.', f'Benchmark values stop at {bm_last}, {(today - bm_last).days} days old: the niftyindices fetch may be failing.')
+check((now - news).total_seconds() < 2 * 86400, f'News rebuilt {news:%d %b %H:%M} IST.', f'News file not rebuilt since {news:%d %b %Y %H:%M} IST.')
+check((now - built).total_seconds() < 30 * 3600, f'data.json built {built:%d %b %H:%M} IST.', f'data.json not rebuilt since {built:%d %b %Y %H:%M} IST: the Apps Script publish may have stopped (trigger or GitHub token).')
+check(par == nav, f'Risk parameters on {par}.', f'Risk parameters are for {par}, NAV is for {nav}.')
+check(mix == nav, f'MIXLAB data on {mix}.', f'MIXLAB data is for {mix}, NAV is for {nav}.')
+
+lines = ['# SIF Radar data check, ' + now.strftime('%d %b %Y %H:%M IST'), '']
+if problems:
+    lines += ['## Needs attention', ''] + ['- ' + p for p in problems] + ['']
+lines += ['## OK', ''] + ['- ' + o for o in ok]
+report = '\n'.join(lines) + '\n'
+open(os.path.join(ROOT, 'health_report.md'), 'w').write(report)
+print(report)
+sys.exit(1 if problems else 0)

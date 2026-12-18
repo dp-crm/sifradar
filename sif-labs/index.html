@@ -3,7 +3,6 @@
 <link rel="preload" href="/data/data.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="/data/slow.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="/data/news.json" as="fetch" crossorigin="anonymous">
-<link rel="preload" href="/img/radar-wave.webp" as="image">
 <title>SIF Labs | SIF Radar</title>
 <meta name="description" content="Five plain-words tools built on SIF NAV data: Find My SIF, What if, Fall Cushion, Pain Meter and Fund Personality.">
 <link rel="canonical" href="https://www.sifradar.in/sif-labs/">
@@ -79,6 +78,7 @@ button{cursor:pointer}
 select,input[type=search]{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 10px;min-height:40px;min-width:0}
 .status{margin:12px 0;padding:10px 12px;border:1px solid var(--line);border-left:3px solid var(--gold);background:var(--surface);border-radius:6px;font-size:13px}
 .status[hidden]{display:none!important}
+.status{position:fixed;z-index:70;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);margin:0;max-width:min(92vw,520px);box-shadow:0 8px 24px rgba(10,30,35,.18)}
 .view[hidden]{display:none!important}
 h2.t{font:600 20px var(--serif);margin:24px 0 6px}
 p.lead{color:var(--muted);font-size:13px;margin:0 0 10px;max-width:70ch}
@@ -435,7 +435,7 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
 .tli:hover,.tli:focus-visible{border-color:var(--accent)}
 .tlc{grid-column:1/3;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tln{font-size:14px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;align-self:center}
-.tlr{font-size:20px;font-weight:700;color:var(--pos,#0f7a4a);align-self:center}
+.tlr{font-size:20px;font-weight:700;color:var(--good,#0f7a4a);align-self:center}
 .tls{grid-column:1/3;font-size:11.5px;color:var(--muted)}
 .nwsw{flex:1;min-height:150px;overflow:hidden;margin-top:6px;-webkit-mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(transparent,#000 6%,#000 94%,transparent)}
 .nwst{animation:nwsup 40s linear infinite}
@@ -679,7 +679,7 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
 .bxt:hover{background:var(--soft,#e7f0ee)}.bxt:focus-visible{outline:2px solid var(--accent,#0f5c52);outline-offset:2px}
 .bcols>div{min-width:0}
 .bh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
-.bh.up{color:var(--pos,#1a7f4b)}.bh.dn{color:var(--neg,#b3382c)}
+.bh.up{color:var(--good,#1a7f4b)}.bh.dn{color:var(--neg,#b3382c)}
 .bcard .row{width:100%;padding:6px 4px}
 @media (max-width:700px){.bcols{grid-template-columns:1fr}}
 .bcard .row .nm>span:last-child{display:none}
@@ -1403,8 +1403,26 @@ html.mm .lq-news .nwsw:active .nwst{animation-play-state:paused!important}
 .nbox .nwl{display:flex;flex-direction:column;gap:0;margin:0}.nbox .nws{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none}.nbox .nws:last-child{border-bottom:0}
 .nbox .nws>summary h3{font-size:15px}
 .npick{margin:14px 0 4px;font-size:13px;color:var(--muted)}
+
+/* first paint (19 Dec 2026): show the page the address asks for before the script runs, keep the ticker's space, so nothing jumps */
+html[data-rt]:not([data-rt="boards"]) #v-boards{display:none!important}
+html[data-rt="quart"] #v-quart,html[data-rt="find"] #v-find,html[data-rt="labs"] #v-labs,html[data-rt="cush"] #v-cush,html[data-rt="pain"] #v-pain,html[data-rt="persona"] #v-persona,html[data-rt="nfo"] #v-nfo,html[data-rt="news"] #v-news,html[data-rt="whatif"] #v-whatif,html[data-rt="strats"] #v-strats,html[data-rt="houses"] #v-houses,html[data-rt="feedback"] #v-feedback,html[data-rt="short"] #v-short,html[data-rt="screen"] #v-screen{display:block!important}
+html.mm .tick[hidden]{display:block!important;visibility:hidden}
+html.mm main{display:flow-root}
+#staleBar{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#F7ECD2;color:#5c3c00;font-weight:700;font-size:13px;border:1px solid #e3c98f}
+html.mm main{min-height:100vh}
+html.mm main>.view{padding-top:.05px}
+html.mm #ind:empty{min-height:680px}html.mm #topland:empty{min-height:640px}html.mm #newsHome:empty{min-height:300px}
+@media (max-width:1099px){#glance:empty{min-height:340px}}
+html.ld main .view>*:not(h2.t):not(.labstrip){visibility:hidden}
+html.mm .tick{min-height:var(--tick-h,26px)}
+/* phones: the ? and WhatsApp buttons slide away while scrolling down, back on scrolling up */
+html.mm #chatDock,html.mm .wafab{transition:transform .25s ease,opacity .25s ease}
+html.mm.fab-away #chatDock,html.mm.fab-away .wafab{transform:translateX(140%);opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){html.mm #chatDock,html.mm .wafab{transition:none}}
 </style>
 </head><body>
+<script>(function(){try{var R={boards:"home",quart:"ranking",screen:"screener",labs:"sif-labs",cush:"fall-cushion",pain:"pain-meter",persona:"fund-personality",find:"find-my-sif",news:"sif-news",nfo:"nfo",whatif:"what-if",short:"compare",feedback:"feedback",strats:"live-strategies",houses:"fund-houses"},seg=location.pathname.replace(/\/+$/,"").split("/").pop(),t="boards";if(seg==="shortlist")t="short";for(var k in R)if(R[k]===seg)t=k;if(t==="labs"&&document.documentElement.classList.contains("mm"))t="persona";document.documentElement.setAttribute("data-rt",t);if(t!=="boards"){document.documentElement.classList.add("ld");setTimeout(function(){document.documentElement.classList.remove("ld")},12000)}}catch(e){}})()</script>
 
 <div class="wrap">
   <header class="hdr">
@@ -1435,6 +1453,7 @@ html.mm .lq-news .nwsw:active .nwst{animation-play-state:paused!important}
       <button class="btn mbtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="tabs" aria-label="Open menu"><svg class="ic-b" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ic-x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Menu</span></button>
     </div>
   </header>
+  <script>(function(){try{if(!document.documentElement.classList.contains("mm"))return;var $=function(i){return document.getElementById(i)},bar=$("hdrBar");if(!bar)return;var pc=document.createElement("div");pc.className="hdr-pc";pc.id="hdrPc";var items=[];[[$("menuBtn"),bar],[$("logo"),bar],[pc,bar,1],[document.querySelector(".plan"),pc],[document.querySelector(".hdr-meta"),pc],[$("themeBtn"),bar],[$("svChip"),bar],[$("tabs"),bar]].forEach(function(a){var el=a[0];if(!el)return;var o={el:el,to:a[1]};if(!a[2]){var c=document.createComment("hp");el.parentNode.insertBefore(c,el);o.c=c}items.push(o)});items.forEach(function(o){o.to.appendChild(o.el)});window.__hpEarly={pc:pc,items:items}}catch(e){}})()</script>
   <div class="status" id="status" hidden></div>
 
   <main>
@@ -1447,12 +1466,12 @@ html.mm .lq-news .nwsw:active .nwst{animation-play-state:paused!important}
         <div class="cta"><button type="button" class="btn btn-p" data-jump="explore">Explore SIFs</button><button type="button" class="btn btn-g" data-jump="learn">Learn about SIFs</button></div>
         <p id="asof" hidden></p>
       </div>
+      <section class="glance" id="glance" aria-label="SIF market at a glance"></section>
       <div class="lq lq-ind" id="ind"></div>
       <div class="lq lq-fom"><div id="topland"></div></div>
       <div class="lq lq-news"><div id="newsHome"></div></div>
     </section>
     <section class="nfoh" id="nfoHome" hidden aria-label="New fund offers open now"></section>
-    <section class="glance" id="glance" aria-label="SIF market at a glance"></section>
     <section class="mine" id="mine" hidden aria-label="For you"></section>
     <section class="xplore" id="explore" aria-label="Explore SIFs"><h2 class="t">Explore SIFs</h2><p class="lead">Start with the tool that fits what you want to do.</p><div class="xgrid"><button type="button" class="xt" data-go="quart"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><b>Ranking</b><span>Monthly quartile and consistency ranking of every SIF.</span></button><button type="button" class="xt" data-go="screen"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg><b>Screener</b><span>Filter by category, fund house, risk and return.</span></button><button type="button" class="xt" data-go="find"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/></svg><b>Find My SIF</b><span>Answer three questions, get up to three funds.</span></button><button type="button" class="xt" data-go="short"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="7" height="16" rx="1.5"/><rect x="14" y="4" width="7" height="16" rx="1.5"/></svg><b>Compare funds</b><span>Put up to three funds side by side.</span></button><button type="button" class="xt" data-go="mixlab"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg><b>MIXLAB</b><span>Mix two or three SIFs and see the combined result.</span></button><button type="button" class="xt" data-go="labs"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6M10 3v6l-5 9a2 2 0 0 0 1.8 3h10.4A2 2 0 0 0 19 18l-5-9V3"/><path d="M7.5 14h9"/></svg><b>SIF Labs</b><span>Fall Cushion, Pain Meter, Fund Personality and more.</span></button><button type="button" class="xt" data-go="news"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h12a2 2 0 0 1 2 2v13a1 1 0 0 1-1 1H6a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg><b>SIF News</b><span>Daily items from SEBI, AMFI and trusted news.</span></button></div></section>
     <div class="bhead" id="top3"><h2 class="t">Top 3 and bottom 3 by category</h2><div class="seg" role="group" aria-label="Return period" id="bPeriods"></div></div>
@@ -1585,7 +1604,7 @@ var SERVER="Google Sheets", TOOL="get_values";
 var RET_ID="193cT1P9bg1rv70ONBxy5xRQXVB4E6WO47K_90iPUpro", NAV_ID="1A-a4U-2jkGkz401GorDFONWiBrrKMS6BGUcRSMqZVYg";
 var PERIODS=[["1 Day",7],["1 Week",8],["1 Month",9],["3 Month",10],["6 Month",11],["12 Month",12],["2 Year (CAGR)",13],["3 Year (CAGR)",14],["4 Year (CAGR)",15],["5 Year (CAGR)",16]];
 var QP=[1,2,3,4,5]; // period indexes offered for quartiles
-var CATS=[["Ex-Top 100",/ex-top 100/i],["Equity Long-Short",/equity long-short/i],["Hybrid",/hybrid long-short/i],["Multi Asset",/asset allocator/i],["Sector Rotation",/sector rotation/i]];
+var CATS=[["Ex-Top 100",/ex-top 100/i],["Equity Long-Short",/equity long-short/i],["Hybrid",/hybrid long-short/i],["Active Asset Allocator",/asset allocator/i],["Sector Rotation",/sector rotation/i]];
 var MON=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 var S={rows:[],risk:{},tab:"boards",short:[],rd:{},mode:"top",plan:"Regular",qp:2,loadedAt:null,mcp:null,monthly:null,monthlyBusy:false,tags:{},regByKey:{},sort:{k:"r3",d:-1},fCat:"",fQ:"",f:{},par:null,parMeta:null};
 var $=function(i){return document.getElementById(i)};
@@ -2467,7 +2486,7 @@ async function renderCush(){
       if(o.score==null)return "<tr><td>"+labNm(r)+cmpBtn(r)+"</td><td colspan=\"4\">"+thin(o,60)+"</td></tr>";
       var lb=cushLabel(o.score),dcT=o.dc<0?"It rose on average":(o.dc/100).toFixed(2);
       return "<tr><td>"+labNm(r)+cmpBtn(r)+"</td><td><span class=\"cus "+lb[1]+"\"><i style=\"width:"+o.score+"%\"></i></span><b class=\"mono\">"+o.score+"</b> <span class=\"chip "+lb[1]+"\">"+lb[0]+"</span></td><td class=\"mono\">"+dcT+"</td><td class=\"mono\">"+(o.rs!=null?(o.rs/100).toFixed(2):"–")+"</td><td class=\"mono\">"+o.dn+"</td></tr>"}).join("")})+"</tbody></table></div>"+
-  "<details class=\"how\"><summary>How the cushion score works</summary><ul><li>We take every day on which the Nifty 500 TRI fell and look at what the fund did on those same days.</li><li>The average fund move divided by the average market move gives the fall ratio. 0.40 means the fund fell 0.40 for every 1 the market fell.</li><li>Cushion score = 100 minus the fall ratio in percent, kept between 0 and 100. Strong is 70 or more, Moderate 40 to 69, Weak below 40.</li><li>A fund needs at least 60 daily NAVs and 10 market-down days. Most SIFs are new, so the score can change a lot as history builds.</li><li>For Hybrid and Multi Asset funds, a low ratio partly reflects their debt or gold, not only skill. Compare within the same category. Past data, not a prediction.</li></ul></details><p class=\"note\">"+esc(PFP)+"</p>";
+  "<details class=\"how\"><summary>How the cushion score works</summary><ul><li>We take every day on which the Nifty 500 TRI fell and look at what the fund did on those same days.</li><li>The average fund move divided by the average market move gives the fall ratio. 0.40 means the fund fell 0.40 for every 1 the market fell.</li><li>Cushion score = 100 minus the fall ratio in percent, kept between 0 and 100. Strong is 70 or more, Moderate 40 to 69, Weak below 40.</li><li>A fund needs at least 60 daily NAVs and 10 market-down days. Most SIFs are new, so the score can change a lot as history builds.</li><li>For Hybrid and Active Asset Allocator funds, a low ratio partly reflects their debt or gold, not only skill. Compare within the same category. Past data, not a prediction.</li></ul></details><p class=\"note\">"+esc(PFP)+"</p>";
   b.innerHTML=h}
 async function renderPain(){
   var b=$("painBox");if(!b)return;b.innerHTML=labCatSel()+"<div class=\"note\">Working it out from daily NAVs…</div>";
@@ -2697,7 +2716,7 @@ function renderNewsTop(){
     cell("Change since "+(first&&first!==last?monLabel(first.k):"start of data"),grow==null?"–":(grow>=0?"+":"")+grow.toFixed(1)+"%",grow==null?"":grow>=0?"pos":"neg")+
     cell("Net inflow"+(last?" · "+monLabel(last.k):""),last&&last.flow!=null?crFmt(last.flow):"–")+
     cell("Average monthly inflow",avgFl==null?"–":crFmt(avgFl))+
-    cell("Schemes tracked"+(lastS?" · "+monLabel(lastS.k):""),lastS?String(lastS.sch):"–")+
+    cell("Live strategies (with NAV)",reg.length?String(reg.length):"–")+cell("AMFI count"+(last?" · "+monLabel(last.k):""),last&&last.sch!=null?String(last.sch):"–")+
     cell("SIF houses in our data",reg.length?String(Object.keys(houses).length):"–")+
     cell("Regular Growth schemes live",reg.length?String(reg.length):"–")+"</div>"+
     (mixK.length?"<h4 class=\"mixh\">Schemes by strategy</h4><div class=\"mix\">"+mixK.map(function(c){return "<div class=\"mixr\"><span>"+esc(c)+"</span><span class=\"mixb\"><i style=\"width:"+(mix[c]/mx*100)+"%\"></i></span><b>"+mix[c]+"</b></div>"}).join("")+"</div>":"")+
@@ -3132,12 +3151,12 @@ function drawInd(boxId,pre,bare){
     cell("Since "+(first&&first!==lastA?monLabel(first.k):"start"),pc(grow),cl(grow))+
     cell("Net inflow",lastA&&lastA.flow!=null?crFmt(lastA.flow):"–")+
     cell("Avg inflow, 3M",avgFl==null?"–":crFmt(avgFl))+
-    cell("Schemes tracked",lastS?String(lastS.sch):"–")+
+    cell("Live strategies · NAV "+(reg.length&&reg[0].navDate?String(reg[0].navDate).slice(0,6).replace("-"," "):""),reg.length?String(reg.length):"–")+
     cell("SIF houses",reg.length?String(Object.keys(houses).length):"–")+
-    cell("Regular schemes",reg.length?String(reg.length):"–")+"</div>";
+    cell("AMFI count"+(lastA?" · "+monLabel(lastA.k):""),lastA&&lastA.sch!=null?String(lastA.sch):"–")+"</div>";
   box.innerHTML=head+(bare?"":"<p class=\"lead\">"+(function(){var a=ind12().filter(function(x){return x.aum!=null});return a.length?"From "+monLabel(a[0].k)+". ":""})()+"Month-end industry AUM as published by AMFI, and the number of Regular Growth schemes with a NAV in our data. Tap a month for its figures.</p>"+m)+
     "<div class=\"chartbox\">"+svg+"<div class=\"tip\" id=\""+pre+"tip\">Tap a month to see its figures.</div></div>"+
-    "<p class=\"note\">AUM and net inflow come from the AMFI SIF Monthly Report. A month with no bar has no AUM entered yet. Schemes tracked counts our own NAV history, so it can differ from AMFI’s count of operating strategies.</p>";
+    "<p class=\"note\">AUM and net inflow come from the AMFI SIF Monthly Report. A month with no bar has no AUM entered yet. Live strategies is the number of strategies with a Regular Growth NAV on the latest NAV date. AMFI count is the number of operating strategies in AMFI’s monthly report for that month; new launches after that month appear only in the first number.</p>";
   var sv=$(pre+"svg");
   if(sv)sv.onclick=function(ev){var t=ev.target;if(!t||!t.classList||!t.classList.contains("indhit"))return;
     var x=d[+t.getAttribute("data-i")];
@@ -3339,6 +3358,7 @@ var MF=0;function metaSoon(){cancelAnimationFrame(MF);MF=requestAnimationFrame(m
 function hdrPlace(){
   var bar=$("hdrBar");if(!bar)return;
   var ph=document.documentElement.classList.contains("mm");
+  if(!HP.items.length&&window.__hpEarly){HP.pc=window.__hpEarly.pc;HP.items=window.__hpEarly.items;HP.on=true;window.__hpEarly=null}
   if(!HP.items.length){
     HP.pc=document.createElement("div");HP.pc.className="hdr-pc";HP.pc.id="hdrPc";
     [[$("menuBtn"),bar],[$("logo"),bar],[HP.pc,bar,1],[document.querySelector(".plan"),HP.pc],[document.querySelector(".hdr-meta"),HP.pc],[$("themeBtn"),bar],[$("svChip"),bar],[$("tabs"),bar]].forEach(function(a){
@@ -3369,6 +3389,7 @@ function goTo(t,id){ngClose();menuOpen(false);
   var go=function(){var e=$(id);if(e){e.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}};
   if(S.tab!==t){setTab(t);setTimeout(go,120)}else go()}
 function setTab(t,noPush){
+  document.documentElement.removeAttribute("data-rt");
   if(t==="mixlab"){track("view","mixlab");location.href=BASE+"/mixlab/";return}
   if(t==="labs"&&document.documentElement.classList.contains("mm"))t="persona";
   menuOpen(false);ngClose();;sfSheet(false);S.prevTab=S.tab;S.tab=t;track("view",t);
@@ -4191,7 +4212,15 @@ async function load(force,mode){
     loadIndustry();loadMonthly();loadNews();
   }catch(e){if(!mode)setStatus(errMsg(e))}
   $("refresh").disabled=false;
+  requestAnimationFrame(function(){document.documentElement.classList.remove("ld")});
+  staleBanner();
 }
+/* amber notice when the newest NAV is more than 4 calendar days old (a weekend plus one market holiday) */
+function staleBanner(){try{var r=S.rows&&S.rows[0];if(!r||!r.navDate)return;var m=/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/.exec(r.navDate);if(!m)return;
+  var d=new Date(m[2]+" "+m[1]+", "+m[3]),age=Math.floor((Date.now()-d.getTime())/864e5),b=$("staleBar");
+  if(age<=4){if(b)b.remove();return}
+  if(!b){b=document.createElement("div");b.id="staleBar";b.setAttribute("role","status");var mn=document.querySelector("main");mn.parentNode.insertBefore(b,mn)}
+  b.textContent="Data delayed: the latest NAV shown is for "+r.navDate+". We are checking the daily update; figures may be out of date."}catch(e){}}
 function bind(){
   (function(){var n=$("bnav");if(n)n.addEventListener("click",function(ev){var b=ev.target.closest("button[data-t]");if(b)setTab(b.dataset.t)});var bc=$("bnCmpN");if(bc)bc.textContent=S.short&&S.short.length||""})();
   (function(){var t=$("tick");if(t)t.addEventListener("click",function(){var on=t.classList.toggle("pz");t.setAttribute("aria-pressed",on?"true":"false");t.title=on?"Tap to scroll again":"Tap to pause"});if(t){t.setAttribute("role","button");t.setAttribute("aria-pressed","false");t.title="Tap to pause"}})();
@@ -4431,6 +4460,7 @@ try{var c=JSON.parse(localStorage.getItem("sifdesk2")||"null");if(c&&c.rows){S.r
   if(!S.mcp)S.mcp=makeShim();
   await load(false,S.sig?1:0);
 })();
+(function(){var y=window.scrollY||0,h=document.documentElement,tm;window.addEventListener("scroll",function(){var n=window.scrollY||0,d=n-y;if(Math.abs(d)<6)return;var end=n+window.innerHeight>=document.documentElement.scrollHeight-40;h.classList.toggle("fab-away",d>0&&n>200&&!end);y=n;clearTimeout(tm);tm=setTimeout(function(){h.classList.remove("fab-away")},1500)},{passive:true})})();
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&S.mcp&&S.loadedAt&&!$("refresh").disabled&&Date.now()-(S.lastLoad||0)>6e5)load(true,2)});
 })();
 </script>

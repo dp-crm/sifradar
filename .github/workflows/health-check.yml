@@ -1,0 +1,51 @@
+name: Data Health Check
+# Fails (GitHub emails you) and opens or updates a "Data alert" issue (GitHub emails watchers) when any data file is stale.
+# Closes the issue by itself once everything is fresh again.
+on:
+  schedule:
+    - cron: '37 6 * * *'     # 12:07 IST, after the 11 AM NAV retry
+    - cron: '7 13 * * *'     # 18:37 IST
+    - cron: '17 2 * * *'     # 07:47 IST, after the morning publish
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check data freshness
+        id: hc
+        run: |
+          set +e
+          python scripts/health_check.py
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat health_report.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Check the other jobs ran
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for wf in benchmark-daily.yml parameters-daily.yml; do
+            last=$(gh api "repos/${{ github.repository }}/actions/workflows/$wf/runs?status=success&per_page=1" --jq '.workflow_runs[0].created_at // ""')
+            if [ -z "$last" ] || [ $(( $(date +%s) - $(date -d "$last" +%s) )) -gt 172800 ]; then
+              echo "- Job $wf has not succeeded for over 2 days (last success: ${last:-never})." >> extra.md
+            fi
+          done
+          if [ -s extra.md ]; then printf '\n## Jobs\n\n' >> health_report.md; cat extra.md >> health_report.md; echo "JOBS_BAD=1" >> "$GITHUB_ENV"; fi
+      - name: Open, update or close the alert issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          num=$(gh issue list --repo "${{ github.repository }}" --state open --search "Data alert in:title" --json number --jq '.[0].number // ""')
+          if [ "${{ steps.hc.outputs.status }}" != "0" ] || [ -n "$JOBS_BAD" ]; then
+            if [ -n "$num" ]; then gh issue comment "$num" --repo "${{ github.repository }}" --body-file health_report.md
+            else gh issue create --repo "${{ github.repository }}" --title "Data alert: SIF Radar data is stale" --body-file health_report.md; fi
+            exit 1
+          elif [ -n "$num" ]; then
+            gh issue close "$num" --repo "${{ github.repository }}" --comment "Back to normal. $(head -1 health_report.md)"
+          fi
