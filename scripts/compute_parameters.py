@@ -124,8 +124,20 @@ def build(data, cfg):
         out[sid]=rec
     return {'asof':end.isoformat(),'window_from':start.isoformat(),'period':'6M','trading_days_per_year':ANN,
             'repo_rate':cfg['repo_rate'],'spread':cfg['spread'],'rf':rf,'funds':out}
+def load_data():
+    """data.json now holds only the daily tabs. The monthly tabs are in slow.json and each NAV month is data/nav/YYYY-MM.json.
+    Put them back together; a tab already in data.json wins, so the older single-file format still works."""
+    import glob
+    d=json.load(open('data/data.json')); sh=d.setdefault('sheets',{})
+    try:
+        for k,v in (json.load(open('data/slow.json')).get('sheets') or {}).items(): sh.setdefault(k,v)
+    except FileNotFoundError: pass
+    for p in sorted(glob.glob('data/nav/*.json')):
+        j=json.load(open(p))
+        if j.get('tab') and j.get('values'): sh.setdefault(j['tab'],j['values'])
+    return d
 if __name__=='__main__':
-    data=json.load(open('data/data.json')); cfg=json.load(open('data/params_config.json'))
+    data=load_data(); cfg=json.load(open('data/params_config.json'))
     res=build(data,cfg)
     res['updated']=D.datetime.now(D.timezone.utc).strftime('%Y-%m-%d')
     json.dump(res,open('data/parameters.json','w'),separators=(',',':'),ensure_ascii=False)

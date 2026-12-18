@@ -3,10 +3,10 @@
    - data/*.json: network first (always fresh when online), saved copy after 4 seconds or offline
    - images and icons: saved copy first, refreshed in the background
    Bump VERSION to clear old saved files. */
-var VERSION = 'sifradar-v4', SCOPE = self.registration.scope;
+var VERSION = 'sifradar-v5', SCOPE = self.registration.scope;
 self.addEventListener('install', function (e) {
   self.skipWaiting();
-  var urls = ['home/', 'icons/icon-192.png', 'data/data.json', 'data/news.json', 'data/parameters.json'];
+  var urls = ['home/', 'icons/icon-192.png', 'data/data.json', 'data/slow.json', 'data/news.json', 'data/parameters.json'];
   e.waitUntil(caches.open(VERSION).then(function (c) {
     return Promise.all(urls.map(function (u) { return c.add(SCOPE + u).catch(function () {}); }));
   }));

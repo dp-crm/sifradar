@@ -1678,7 +1678,7 @@ function setStatus(msg){var e=$("status");if(!msg){e.hidden=true;return}e.hidden
 function colN(s){var n=0;for(var i=0;i<s.length;i++)n=n*26+s.charCodeAt(i)-64;return n}
 function sliceRange(vals,cells){var m=/^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(cells);if(!m)return vals;var c1=colN(m[1])-1,r1=+m[2]-1,c2=colN(m[3]),r2=+m[4];return vals.slice(r1,r2).map(function(row){return row.slice(c1,c2)})}
 function makeShim(){
-  var B=null,N=null,loading=null,live={};
+  var B=null,N=null,loading=null,live={},navF={};
   async function newsArch(){
     if(!N||!N.values||!N.values.length)return;
     var seen={},d=new Date(),y=d.getFullYear(),m=d.getMonth()-1,k,rows=[];
@@ -1695,13 +1695,27 @@ function makeShim(){
   async function bundle(){
     if(B)return B;
     if(!loading)loading=(async function(){
-      var r=await fetch(BASE+"/data/data.json",{cache:"default"});if(!r.ok)throw {code:"network"};
-      B=await r.json();S.builtAt=B.meta&&B.meta.builtAt;
+      /* The data is split by how often it changes: data.json (daily tabs), slow.json (monthly tabs) and one data/nav/YYYY-MM.json per NAV month (loaded only when a chart needs it). */
+      var pr=Promise.all([fetch(BASE+"/data/data.json",{cache:"default"}),fetch(BASE+"/data/slow.json",{cache:"default"}).catch(function(){return null})]);
+      var rs=await pr,r=rs[0];if(!r.ok)throw {code:"network"};
+      B=await r.json();S.builtAt=B.meta&&B.meta.builtAt;B.sheets=B.sheets||{};
+      try{if(rs[1]&&rs[1].ok){var sj=await rs[1].json();Object.keys(sj.sheets||{}).forEach(function(k){if(!B.sheets[k])B.sheets[k]=sj.sheets[k]})}}catch(e){}   /* a tab already in data.json wins, so the older single-file format still works */
       try{var rn=await fetch(BASE+"/data/news.json",{cache:"default"});if(rn.ok)N=await rn.json()}catch(e){}
       try{await newsArch()}catch(e){}   /* older months live in data/news/YYYY-MM.json; merged here so search covers every month */
       return B;
     })();
     try{return await loading}catch(e){loading=null;throw e}
+  }
+  async function navTab(tab){
+    var m=/^NAV ([A-Z][a-z]{2})-(\d{4})$/.exec(tab),mi=m?MON.indexOf(m[1]):-1;if(mi<0)return null;
+    var key=m[2]+"-"+("0"+(mi+1)).slice(-2),nm=B&&B.meta&&B.meta.navMonths;
+    if(nm&&nm.indexOf(key)<0)return null;   /* the build lists the months that have a file, so no request goes out for the others */
+    if(!navF[key])navF[key]=(async function(){
+      var r;try{r=await fetch(BASE+"/data/nav/"+key+".json",{cache:"default"})}catch(e){delete navF[key];throw {code:"network"}}
+      if(!r.ok)return null;
+      try{var j=await r.json();return (j&&j.values)||null}catch(e){return null}
+    })();
+    return navF[key];
   }
   async function liveCall(a){
     var key=a.spreadsheetId+"|"+a.range,c=live[key];if(c&&Date.now()-c.t<300000)return c.v;
@@ -1717,6 +1731,7 @@ function makeShim(){
       try{
         var b=await bundle();
         vals=(a.spreadsheetId===NEWS_ID)?(N&&N.values):b.sheets[tab];
+        if(!vals&&a.spreadsheetId!==NEWS_ID)vals=await navTab(tab);
       }catch(e){
         if(e&&e.code==="network"&&DATA_URL.indexOf("https://")===0)return liveCall(a);
         throw e;
@@ -1724,7 +1739,7 @@ function makeShim(){
       if(!vals)throw {code:"tool_error",message:"no tab"};
       return {payload:{values:sliceRange(vals,m[3])}};
     },
-    invalidate:async function(){B=null;N=null;loading=null;live={}}
+    invalidate:async function(){B=null;N=null;loading=null;live={};navF={}}
   };
 }
 function errMsg(e){

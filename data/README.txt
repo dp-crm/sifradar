@@ -1,10 +1,9 @@
-Nightly.gs writes data.json and news.json into this folder every night.
+Nightly.gs (Apps Script) writes these files into this folder every night. Only files whose content changed are committed, all in one commit.
 
-Index values (written by the Benchmark Daily GitHub job, twice each weekday)
-  benchmarks.json   what the website reads: {"series": {"NIFTY 50": {"2026-12-16": 39032.39, ...}}}
-  index_master.csv  one row per index: index_code (permanent id), display_name, feed_key, source,
-                    series_type, first_date, last_date, rows
-  index_values.csv  one row per index per day: date (YYYY-MM-DD), index_code, value
-                    (Total Return Index, as published by NSE). Loads as-is into any database.
-Moving to a database later: create the two tables from these columns, load the two CSVs once, then point
-the daily job's last step at the database instead of the repo. index_code stays the same.
+data.json        meta + the daily tabs: Returns, Risk Metrics, Benchmark NAV, Derived Indices
+slow.json        monthly or rarely edited tabs: Ranking, Fund Tags, Industry, SIF Houses, Scheme Benchmarks
+nav/YYYY-MM.json one file per NAV month ({tab, values}). A closed month never changes, so it is not committed again.
+news.json        the SIF News sheet (and news/YYYY-MM.json for older months)
+
+The website joins them in the browser (makeShim in index.html). scripts/compute_parameters.py joins them with load_data().
+Old single-file format (every tab inside data.json) still loads: a tab found in data.json wins over slow.json and nav/.
