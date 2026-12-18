@@ -4,8 +4,12 @@ Standard deviation  = sqrt( sum (Ri - mean)^2 / (N-1) ) * sqrt(252)
 Downside deviation  = sqrt( sum min(0, Ri - T)^2 / N ) * sqrt(252)   (T = Rf/252 per day, all N periods in the denominator)
 Sortino = (Rp - Rf) / downside deviation      Sharpe = (Rp - Rf) / standard deviation
 Rp = mean daily return * 252 (annualised). Rf = repo rate + spread (data/params_config.json).
-A scheme needs NAV from the start of the window (no history gap) to get a 6M figure; otherwise it is left blank."""
-import json, math, datetime as D, sys
+A scheme needs NAV from the start of the window (no history gap) to get a 6M figure; otherwise it is left blank.
+Beta  = covariance(fund daily return, benchmark daily return) / variance(benchmark daily return)
+Alpha = (Rp - Rf) - Beta x (Rb - Rf), annualised (Jensen's alpha); Rp, Rb = mean daily return x 252
+R-squared = (correlation of the two daily return series)^2 x 100
+Benchmark = the scheme's own declared index where we have one (type "Official"); otherwise the nearest rebuilt composite we show on the site (type "Derived reference"); otherwise blank."""
+import json, math, re, os, datetime as D, sys
 MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec']
 ANN=252
 def pdate(s):
@@ -15,6 +19,61 @@ def minus_months(d,n):
     while m<1: m+=12; y-=1
     import calendar
     return D.date(y,m,min(d.day,calendar.monthrange(y,m)[1]))
+def skey(n):
+    n=str(n or '').lower()
+    n=re.sub(r'ex[\s-]*top[\s-]*100','extop100',n); n=re.sub(r'active asset allocator','aaa',n)
+    n=re.sub(r'regularplan','regular plan',n); n=re.sub(r'long[\s-]*short','',n)
+    n=re.sub(r'\b(fund|sif|regular|direct|plan|growth|option|idcw|payout|dividend)\b',' ',n)
+    return re.sub(r'[^a-z0-9]+',' ',n).strip()
+def load_bm(data):
+    here=os.path.dirname(os.path.abspath(__file__)); root=os.path.join(here,'..')
+    ser={}
+    try:
+        b=json.load(open(os.path.join(root,'data/benchmarks.json')))['series']
+        for k,v in b.items(): ser[k.upper()]={pdate2(d):x for d,x in v.items()}
+    except Exception: pass
+    try:
+        dv=json.load(open(os.path.join(root,'data/derived.json')))
+        for i,c in enumerate(dv['columns'][1:],1): ser[c.upper()]={pdate2(r[0]):r[i] for r in dv['rows'] if r[i] is not None}
+    except Exception: pass
+    try: sheet=json.load(open(os.path.join(root,'data/scheme_benchmarks.json')))
+    except Exception: sheet={}
+    try: dflt=json.load(open(os.path.join(root,'data/scheme_benchmarks_default.json')))
+    except Exception: dflt={}
+    st=data['sheets'].get('Scheme Benchmarks')
+    if st: sheet={r[0]:(r[4] if len(r)>4 else '') for r in st[1:] if r and r[0]}
+    return ser,{skey(k):(v or '').strip() for k,v in sheet.items()},dflt
+def pdate2(s): y,m,d=s.split('-'); return D.date(int(y),int(m),int(d))
+def pick_bm(name,ser,sheet,dflt):
+    k=skey(name); off=sheet.get(k,'')
+    if off:
+        nm=re.sub(r'\s+TRI$','',off.strip(),flags=re.I).upper()
+        if nm in ser: return nm,'Official',off
+        return None,'',off
+    der=dflt.get(k,'')
+    if der and der.upper() in ser: return der.upper(),'Derived reference',der
+    return None,'',''
+def last_on(sr,dates,d):
+    # last available index value on or before d
+    import bisect
+    i=bisect.bisect_right(dates,d)-1
+    return sr[dates[i]] if i>=0 else None
+def reg(ser_pts,bm,rf):
+    # ser_pts: [(date,nav)] from window base; bm: dict date->value
+    ds=sorted(bm); fr=[];br=[]
+    for i in range(1,len(ser_pts)):
+        a=last_on(bm,ds,ser_pts[i-1][0]); b=last_on(bm,ds,ser_pts[i][0])
+        if a is None or b is None or ser_pts[i-1][0]<ds[0]: return None
+        fr.append(ser_pts[i][1]/ser_pts[i-1][1]-1); br.append(b/a-1)
+    n=len(fr)
+    if n<30: return None
+    mf=sum(fr)/n; mb=sum(br)/n
+    cov=sum((x-mf)*(y-mb) for x,y in zip(fr,br))/(n-1); vb=sum((y-mb)**2 for y in br)/(n-1); vf=sum((x-mf)**2 for x in fr)/(n-1)
+    if vb<=0 or vf<=0: return None
+    beta=cov/vb; r2=(cov*cov)/(vb*vf)
+    rp=mf*ANN; rbm=mb*ANN
+    alpha=(rp-rf/100)-beta*(rbm-rf/100)
+    return {'beta':round(beta,2),'alpha':round(alpha*100,2),'r2':round(r2*100,1),'bn':n}
 def build(data, cfg):
     sh=data['sheets']; series={}
     for k,t in sh.items():
@@ -31,6 +90,7 @@ def build(data, cfg):
     start=minus_months(end,6)
     rf=cfg['repo_rate']+cfg['spread']; rf_d=rf/100/ANN
     out={}
+    bser,bsheet,bdef=load_bm(data)
     meta={r[0]:(r[1],r[2]) for r in sh['Returns'][1:]}
     for sid,s in series.items():
         pts=sorted(s.items())
@@ -43,7 +103,7 @@ def build(data, cfg):
             if ser and v==ser[-1][1] and d.weekday()>=5: continue
             ser.append((d,v))
         base=[(d,v) for d,v in pts if d<=start]
-        rec={'name':meta.get(sid,('',''))[0],'from':None,'n':0,'sd':None,'dd':None,'sortino':None,'sharpe':None,'ret':None}
+        rec={'name':meta.get(sid,('',''))[0],'from':None,'n':0,'sd':None,'dd':None,'sortino':None,'sharpe':None,'ret':None,'beta':None,'alpha':None,'r2':None,'bm':'','bmt':''}
         if not base or (end-start).days<150 or not ser:
             out[sid]=rec; continue
         ser=[base[-1]]+[x for x in ser if x[0]>base[-1][0]]
@@ -57,6 +117,10 @@ def build(data, cfg):
           'sd':round(sd*100,2),'dd':round(dd*100,2),
           'sortino':round((rp-rf/100)/dd,2) if dd>0 else None,
           'sharpe':round((rp-rf/100)/sd,2) if sd>0 else None})
+        bk,bt,bl=pick_bm(rec['name'],bser,bsheet,bdef)
+        if bk:
+            g=reg(ser,bser[bk],rf)
+            if g: rec.update(beta=g['beta'],alpha=g['alpha'],r2=g['r2'],bm=bl,bmt=bt)
         out[sid]=rec
     return {'asof':end.isoformat(),'window_from':start.isoformat(),'period':'6M','trading_days_per_year':ANN,
             'repo_rate':cfg['repo_rate'],'spread':cfg['spread'],'rf':rf,'funds':out}
@@ -66,4 +130,4 @@ if __name__=='__main__':
     res['updated']=D.datetime.now(D.timezone.utc).strftime('%Y-%m-%d')
     json.dump(res,open('data/parameters.json','w'),separators=(',',':'),ensure_ascii=False)
     ok=[v for v in res['funds'].values() if v['sd'] is not None]
-    print('asof',res['asof'],'window from',res['window_from'],'rf',res['rf'],'funds',len(res['funds']),'with 6M values',len(ok))
+    print('beta values',sum(1 for v in res['funds'].values() if v.get('beta') is not None),'asof',res['asof'],'window from',res['window_from'],'rf',res['rf'],'funds',len(res['funds']),'with 6M values',len(ok))
