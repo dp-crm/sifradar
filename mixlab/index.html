@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="en"><head><script>if(window.top!==window.self){document.documentElement.style.display="none";try{window.top.location=window.self.location.href}catch(e){}}</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}[hidden]{display:none!important}img{max-width:100%}</style>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; form-action 'none'; base-uri 'self'; object-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta name="theme-color" content="#0b6e6e">
+<title>MIXLAB: mix SIFs and see the combined result | SIF Radar</title>
+<meta name="description" content="Pick two or three SIF schemes, set the split and see how the combined hypothetical portfolio would have behaved: growth, risk, worst fall and asset mix. Education only.">
+<link rel="canonical" href="https://www.sifradar.in/mixlab/">
+<meta property="og:title" content="MIXLAB | SIF Radar"><meta property="og:site_name" content="SIF Radar"><meta property="og:image" content="https://www.sifradar.in/img/og.jpg"><meta property="og:description" content="Mix two or three SIF schemes and see the combined hypothetical result."><meta property="og:type" content="website">
+<link rel="manifest" href="../manifest.webmanifest"><link rel="icon" href="../icons/icon-192.png">
+<script>(function(){try{var b=/^\/sifradar(\/|$)/.test(location.pathname)?"/sifradar":"",f=b+"/fonts/",m=function(n,w,u,r){return "@font-face{font-family:'"+n+"';font-style:normal;font-weight:"+w+";font-display:swap;src:url("+f+u+") format('woff2');unicode-range:"+r+"}"},L="U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD",E="U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF";var c=m("Manrope","200 800","manrope-latin-wght-normal.woff2",L)+m("Manrope","200 800","manrope-latin-ext-wght-normal.woff2",E);[400,500].forEach(function(w){c+=m("IBM Plex Mono",w,"ibm-plex-mono-latin-"+w+"-normal.woff2",L)+m("IBM Plex Mono",w,"ibm-plex-mono-latin-ext-"+w+"-normal.woff2",E)});c+=m("IBM Plex Mono",600,"ibm-plex-mono-latin-500-normal.woff2",L)+m("IBM Plex Mono",600,"ibm-plex-mono-latin-ext-500-normal.woff2",E);var st=document.createElement("style");st.textContent=c;document.head.appendChild(st);["manrope-latin-wght-normal.woff2","ibm-plex-mono-latin-400-normal.woff2"].forEach(function(u){var l=document.createElement("link");l.rel="preload";l.as="font";l.type="font/woff2";l.crossOrigin="anonymous";l.href=f+u;document.head.appendChild(l)})}catch(e){}})()</script>
+<script>(function(){try{var t=localStorage.getItem("sifTheme");if(t!=="light")t="dark";document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",t==="dark"?"#0a1616":"#0b6e6e")}catch(e){}})()</script>
+<style>
+
+:root{--bg:#ffffff;--surface:#ffffff;--soft:#f5f7f7;--line:#e5e8ea;--ink:#14282a;--muted:#566362;--accent:#0b6e6e;--accent-d:#084f4f;--accent-s:#eef6f5;--accent-ink:#ffffff;--good:#0f7a49;--bad:#b3382c;--warn:#8a5a00;--warn-s:#F7ECD2;--bad-s:#F7DEDB;--good-s:#DDF0E5;--ca:#2f6fd0;--cb:#8a5cc9;--cc:#c2478f;--bmk:#7d8a89;--shadow:0 1px 2px rgba(20,40,42,.06),0 6px 20px rgba(20,40,42,.05);--font-ui:"Manrope","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;--font-data:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0a1616;--surface:#0f2020;--soft:#112626;--line:#1f3636;--ink:#e8f1f0;--muted:#94abae;--accent:#46c9bd;--accent-d:#8ee0d8;--accent-s:#112f30;--accent-ink:#031a1a;--good:#44d69a;--bad:#ff7d73;--warn:#f1c76a;--warn-s:#33291A;--bad-s:#3A2220;--good-s:#173226;--ca:#7aa7f0;--cb:#b79bed;--cc:#ee86bf;--bmk:#8fa3a2;--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 28px rgba(0,0,0,.38);color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0a1616;--surface:#0f2020;--soft:#112626;--line:#1f3636;--ink:#e8f1f0;--muted:#94abae;--accent:#46c9bd;--accent-d:#8ee0d8;--accent-s:#112f30;--accent-ink:#031a1a;--good:#44d69a;--bad:#ff7d73;--warn:#f1c76a;--warn-s:#33291A;--bad-s:#3A2220;--good-s:#173226;--ca:#7aa7f0;--cb:#b79bed;--cc:#ee86bf;--bmk:#8fa3a2;--shadow:0 1px 0 rgba(255,255,255,.04) inset,0 10px 28px rgba(0,0,0,.38);color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-ui);font-size:14px;line-height:1.5;padding-left:max(0px,env(safe-area-inset-left,0px));padding-right:max(0px,env(safe-area-inset-right,0px));-webkit-text-size-adjust:100%}
+.wrap{max-width:760px;margin:0 auto;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px));padding-block:0 40px}
+.num,.mono{font-family:var(--font-data);font-variant-numeric:tabular-nums}
+h1,h2,h3,h4{margin:0;line-height:1.2;text-wrap:balance}
+.hero{padding:22px 0 8px}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
+.logo svg{width:20px;height:20px}
+.brand b{font-size:26px;letter-spacing:.02em;font-weight:800}
+.brand b i{font-style:normal;color:var(--accent)}
+.tag{color:var(--muted);font-size:12px;letter-spacing:.14em;text-transform:uppercase;margin-top:2px;font-weight:700}
+.lead{font-size:15px;margin:12px 0 0;color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;box-shadow:var(--shadow)}
+.card>h2,.sec>h2{font-size:17px;margin:0 0 2px}
+.sub{color:var(--muted);font-size:12.5px;margin:2px 0 10px}
+.sec{margin-top:26px}
+.sec>.kick{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.row{display:flex;gap:8px;align-items:center}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--soft)}
+.seg button{border:0;background:transparent;color:var(--muted);font:inherit;font-weight:700;padding:8px 14px;cursor:pointer;min-height:36px}
+.seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.slot{border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:10px;background:var(--surface)}
+.slot .top{display:flex;gap:10px;align-items:flex-start}
+.dot{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px}
+.slot .nm{font-weight:700;font-size:14px;line-height:1.3}
+.slot .meta{color:var(--muted);font-size:12px}
+.slot .acts{margin-left:auto;display:flex;gap:6px;flex:none}
+.btn{font:inherit;font-weight:700;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:7px 11px;cursor:pointer;min-height:34px}
+.btn.pri{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.big{width:100%;min-height:50px;font-size:15px;letter-spacing:.06em;border-radius:12px;margin-top:14px}
+.btn.x{color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.wrow{display:flex;gap:10px;align-items:center;margin-top:10px}
+.wrow input[type=range]{flex:1;min-width:0;accent-color:var(--accent);height:28px}
+.wbox{display:flex;align-items:center;gap:2px;border:1px solid var(--line);border-radius:9px;padding:0 8px;background:var(--soft)}
+.wbox input{width:42px;border:0;background:transparent;color:var(--ink);font:600 15px var(--font-data);text-align:right;padding:7px 0;outline:none}
+.abar{display:flex;height:16px;border-radius:8px;overflow:hidden;margin-top:12px;background:var(--soft)}
+.abar i{display:block;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chip{font:inherit;font-size:12.5px;font-weight:700;border-radius:999px;border:1px solid var(--line);background:var(--soft);color:var(--ink);padding:7px 12px;cursor:pointer;min-height:34px}
+.chip[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.chip:disabled{opacity:.4;cursor:not-allowed}
+label.l{display:block;font-size:11.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin-top:16px}
+select{font:inherit;width:100%;margin-top:6px;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink)}
+.note{font-size:12px;color:var(--muted)}
+.hint{font-size:12px;color:var(--muted);margin-top:6px}
+.pill{display:inline-block;font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.pill.warn{background:var(--warn-s);color:var(--warn);border-color:transparent}
+/* story */
+.story{background:linear-gradient(180deg,var(--accent-s),var(--surface));}
+.mixname{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px}
+.mixname span{display:inline-flex;gap:6px;align-items:center;font-size:12.5px;font-weight:600}
+.big1{font-size:15px;color:var(--muted);margin-top:14px}
+.big2{font-family:var(--font-data);font-weight:500;font-size:38px;line-height:1.1;letter-spacing:-.02em;margin-top:2px}
+.big3{font-size:13.5px;margin-top:6px}
+.up{color:var(--good)}.dn{color:var(--bad)}
+.kpis{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media (min-width:620px){.kpis{grid-template-columns:repeat(4,1fr)}}
+.k{border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--surface);position:relative;min-width:0}
+.k .t{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.25;padding-right:22px}
+.k .t small{display:block;font-weight:500;opacity:.85}
+.k .v{font-family:var(--font-data);font-weight:500;font-size:22px;margin-top:6px;letter-spacing:-.01em}
+.k .w{font-size:11.5px;color:var(--muted);margin-top:4px;line-height:1.3}
+.k.na .v{color:var(--muted);font-size:15px;font-family:var(--font-ui);font-weight:700}
+.i{position:absolute;right:6px;top:6px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:var(--soft);color:var(--muted);font:700 12px var(--font-ui);cursor:pointer;padding:0;display:grid;place-items:center}
+.gauge{height:6px;border-radius:3px;background:var(--soft);margin-top:8px;position:relative;border:1px solid var(--line)}
+.gauge i{position:absolute;top:-4px;width:3px;height:12px;border-radius:2px;background:var(--ink);transform:translateX(-1px)}
+.gauge u{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--accent);opacity:.55}
+.chartbox{position:relative;margin-top:6px;touch-action:pan-y}
+.chartbox svg{display:block;width:100%;height:auto;overflow:visible}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:6px 9px;font-size:12px;box-shadow:var(--shadow);display:none;min-width:130px;z-index:3}
+.tip b{font-family:var(--font-data);font-weight:500}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;margin-top:6px;color:var(--muted)}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{display:inline-block;width:16px;height:0;border-top:3px solid}
+.legend i.d{border-top-style:dashed}
+.mth{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px}
+.mth div{border-radius:9px;padding:7px 4px;text-align:center;background:var(--soft);min-height:52px}
+.mth div small{display:block;font-size:11px;color:var(--ink);opacity:.7;font-weight:700}
+.mth div b{font-family:var(--font-data);font-weight:500;font-size:13px}
+.mth div.e{background:transparent;border:1px dashed var(--line)}
+.yr{font-size:12px;font-weight:800;margin-top:12px;color:var(--muted)}
+.cmp{display:grid;grid-template-columns:1fr;gap:10px;margin-top:6px}
+.cr{border:1px solid var(--line);border-radius:12px;padding:10px}
+.cr .h{display:flex;gap:8px;align-items:center;font-weight:700;font-size:13px}
+.br{display:grid;grid-template-columns:96px 1fr 58px;gap:8px;align-items:center;margin-top:7px;font-size:11.5px;color:var(--muted)}
+.br .tr{height:10px;border-radius:5px;background:var(--soft);position:relative;overflow:hidden}
+.br .tr i{position:absolute;top:0;bottom:0;left:0;border-radius:5px}
+.br b{font-family:var(--font-data);font-weight:500;color:var(--ink);text-align:right;font-size:12px}
+.stk{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) 54px;gap:8px;align-items:center;margin-top:8px;font-size:12px}
+.stk .nm{line-height:1.25;overflow-wrap:anywhere}
+.stk .tr{display:flex;height:12px;border-radius:6px;overflow:hidden;background:var(--soft)}
+.stk .tr i{display:block;height:100%}
+.stk b{font-family:var(--font-data);font-weight:500;text-align:right}
+.flag{display:flex;gap:10px;margin-top:8px;font-size:13px;border-radius:10px;padding:9px 10px;background:var(--warn-s);color:var(--ink)}
+.flag.ok{background:var(--soft)}
+.flag svg{flex:none;width:18px;height:18px;margin-top:1px}
+.flag b{display:block;font-size:13px}
+.flag span{color:var(--muted);font-size:12.5px}
+.kv{display:flex;justify-content:space-between;gap:10px;border-top:1px solid var(--line);padding:7px 0;font-size:13px}
+.kv:first-of-type{border-top:0}
+.kv span:first-child{color:var(--muted)}
+.kv b{font-weight:600;text-align:right}
+.sheet{position:fixed;inset:0;z-index:50;display:none}
+.sheet.on{display:block}
+.sheet .bd{position:absolute;inset:0;background:rgba(0,0,0,.45)}
+.sheet .pn{position:absolute;left:0;right:0;bottom:0;max-height:86vh;background:var(--bg);border-radius:18px 18px 0 0;border:1px solid var(--line);display:flex;flex-direction:column;max-width:760px;margin:0 auto;padding-bottom:env(safe-area-inset-bottom,0px)}
+.sheet .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}
+.sheet .hd b{font-size:15px}
+.sheet .bdy{padding:12px 14px;overflow:auto}
+.closeb{font:inherit;font-weight:800;background:#b3382c;color:#fff;border:0;border-radius:10px;padding:8px 14px;min-height:38px;cursor:pointer}
+.sheet input[type=search]{width:100%;font:inherit;padding:11px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);margin-bottom:8px}
+.opt{display:block;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px;cursor:pointer}
+.opt:disabled{opacity:.5;cursor:not-allowed}
+.opt .a{font-weight:700;font-size:13.5px;line-height:1.3}
+.opt .b{font-size:12px;color:var(--muted);margin-top:2px}
+.disc{font-size:12px;color:var(--muted);border-top:1px solid var(--line);margin-top:26px;padding-top:14px}
+.disc p{margin:0 0 8px}
+details{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:10px;background:var(--surface)}
+details summary{font-weight:700;cursor:pointer}
+details p,details li{font-size:12.5px;color:var(--muted)}
+.shr{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+.pw{width:100%;max-width:560px;margin:12px auto 0;position:relative;overflow:hidden;border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);background:#fff}
+.pic{width:620px;height:877px;transform-origin:0 0;--bg:#fff;--surface:#fff;--soft:#f5f7f7;--line:#e5e8ea;--ink:#14282a;--muted:#566362;--accent:#0b6e6e;--accent-s:#eef6f5;--good:#0f7a49;--bad:#b3382c;--warn:#8a5a00;--ca:#2f6fd0;--cb:#8a5cc9;--cc:#c2478f;--bmk:#7d8a89;background:#fff;color:#14282a;padding:16px 20px;display:flex;flex-direction:column;gap:7px;font-family:var(--font-ui);color-scheme:light}
+.pic .ph{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;border-bottom:2px solid #0b6e6e;padding-bottom:7px}
+.pic .ph b{font-size:19px;letter-spacing:.03em}.pic .ph b i{font-style:normal;color:#0b6e6e}
+.pic .ph small{font-size:10px;color:#566362;display:block;text-align:right;line-height:1.35}
+.pic .pm{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:11px}
+.pic .pm span{display:inline-flex;align-items:center;gap:5px}
+.pic .hl{font-size:13px}.pic .hl b{font-family:var(--font-data);font-weight:500;font-size:20px}
+.pic h5{margin:0 0 3px;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:#0b6e6e}
+.pic .two{display:grid;grid-template-columns:1.15fr 1fr;gap:12px}
+.pic .mt{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
+.pic .mt div{border-radius:5px;padding:4px 2px;text-align:center}
+.pic .mt small{display:block;font-size:8.5px;color:#14282a;opacity:.75}.pic .mt b{font-family:var(--font-data);font-weight:500;font-size:10.5px}
+.pic .ab2{display:flex;height:14px;border-radius:7px;overflow:hidden;background:#f5f7f7}.pic .ab2 i{display:block;height:100%}
+.pic .lg2{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:10px;color:#566362;margin-top:4px}
+.pic .lg2 span{display:inline-flex;align-items:center;gap:5px}.pic .lg2 u{width:9px;height:9px;border-radius:50%;display:inline-block;text-decoration:none}
+.pic .ft{margin-top:auto;font-size:8.5px;color:#566362;line-height:1.45;border-top:1px solid #e5e8ea;padding-top:6px}
+.pic .tbl{font-size:11px}.pic .tbl .tc{font-size:11px}.pic .tbl .th,.pic .tbl .tc{padding:4px 3px}
+.pic .legend{margin-top:0;margin-bottom:4px;font-size:10.5px}
+.pic .chartbox{margin-top:0}
+.proc{margin-top:14px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:26px 16px;text-align:center;box-shadow:var(--shadow)}
+.proc b{display:block;margin-top:12px;font-size:15px}.proc small{display:block;margin-top:10px;color:var(--muted);font-size:12px}
+.ring{width:44px;height:44px;margin:0 auto;border-radius:50%;border:4px solid var(--accent-s);border-top-color:var(--accent);animation:spin .9s linear infinite}
+.bar{height:6px;border-radius:3px;background:var(--soft);margin:14px auto 0;max-width:280px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:3px;animation:fill 2s ease-out forwards}
+@keyframes spin{to{transform:rotate(360deg)}}@keyframes fill{to{width:100%}}
+@media (prefers-reduced-motion:reduce){.ring{animation:none;border-top-color:var(--accent-s)}}
+.stale{margin-top:14px;background:var(--warn-s);color:var(--warn);font-weight:700;font-size:12.5px;border-radius:12px;padding:10px 12px}
+#res[hidden],.proc[hidden],.stale[hidden]{display:none!important}
+#res{display:grid;gap:14px;margin-top:14px;transition:opacity .2s}#res.dim{opacity:.45}
+.ah.st{cursor:default}.as .ah.st{min-height:50px}
+#res .as{box-shadow:var(--shadow)}
+.btns2{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+@media(min-width:480px){.btns2{grid-template-columns:1fr 1fr}}
+.empty{padding:14px;text-align:center;color:var(--muted)}
+.rolls .chip{padding:5px 10px;min-height:30px}
+@media (prefers-reduced-motion:no-preference){.k,.card{transition:box-shadow .2s}}
+a{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.acc{display:grid;gap:10px;margin-top:14px}
+.as{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden;scroll-margin-top:calc(env(safe-area-inset-top,0px) + 36px)}
+.ah{font:inherit;width:100%;display:flex;align-items:center;gap:10px;padding:12px 14px;background:none;border:0;color:var(--ink);cursor:pointer;text-align:left;min-height:56px}
+.ah .nb{flex:none;width:28px;height:28px;border-radius:8px;background:var(--accent-s);color:var(--accent);font:700 13px var(--font-data);display:grid;place-items:center}
+.as.open .ah .nb{background:var(--accent);color:var(--accent-ink)}
+.ah .tt{min-width:0;flex:1}.ah .tt b{display:block;font-size:15px}
+.ah .tt small{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.as.open .ah .tt small{display:none}
+.ah .ch{flex:none;color:var(--muted);transition:transform .2s}.as.open .ah .ch{transform:rotate(180deg)}
+.ab{padding:0 14px 14px}
+.ab>.card,.ab>.story{box-shadow:none}
+.tbl{display:grid;grid-template-columns:minmax(96px,1.5fr) repeat(var(--k),minmax(0,1fr));font-size:12px;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tbl .th,.tbl .tc{padding:8px 4px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;min-width:0}
+.tbl .th{border-top:0;font-weight:800;background:var(--soft);gap:5px;font-size:12px}
+.tbl .th .dot{margin:0;width:10px;height:10px}
+.tbl .tc.l,.tbl .th.l{justify-content:flex-start;padding-left:9px;font-weight:600;font-family:var(--font-ui);font-size:11.5px;text-align:left;line-height:1.25;overflow-wrap:normal;word-break:normal}
+.tbl .tc{font-family:var(--font-data);font-weight:500;font-size:12px;text-align:center;overflow-wrap:anywhere}
+.tbl .mix{background:var(--accent-s)}.tbl .th.mix{color:var(--accent)}
+.tbl .tc.na{color:var(--muted);font-family:var(--font-ui);font-size:11.5px}
+.tbl .tg{grid-column:1/-1;background:var(--soft);font-size:10.5px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);padding:6px 9px;border-top:1px solid var(--line)}
+.tbl .i.in{position:static;display:inline-grid;width:17px;height:17px;font-size:10px;margin-left:4px;flex:none}
+.warnt{color:var(--warn)}
+.how{margin:8px 0;padding-left:18px}.how li{font-size:12.5px;color:var(--muted);margin-top:6px}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:760px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
+.bk{font-weight:800;color:var(--accent);text-decoration:none;font-size:14px;min-height:36px;display:inline-flex;align-items:center}
+.thm2{font:inherit;font-weight:700;font-size:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:7px 11px;cursor:pointer;min-height:36px}
+.load{padding:18px 4px;color:var(--muted);text-align:center}
+
+</style></head><body>
+
+<div class="top"><a class="bk" href="/home/">&larr; SIF Radar</a><button type="button" class="thm2" id="thm" aria-label="Switch light or dark theme">Light / Dark</button></div>
+<div class="wrap" id="app">
+  <div class="hero">
+    <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg></div><div><b>MIX<i>LAB</i></b><div class="tag">SIF Combination &amp; Portfolio Intelligence Lab</div></div></div>
+    <p class="lead">Choose two or three SIF schemes, try different splits, and see how the combined portfolio would have behaved: growth, ups and downs, worst fall, overlap and asset mix.</p>
+  </div>
+  <div class="acc" id="acc"><section class="as open" id="as1"><div class="ah st"><span class="nb">1</span><span class="tt"><b>Build your mix</b></span></div><div class="ab" id="builder"></div></section><div class="proc" id="proc" hidden role="status" aria-live="polite"><div class="ring"></div><b id="procT">Working on your mix…</b><div class="bar"><i></i></div><small>Using only days when every chosen scheme has a NAV</small></div><div class="stale" id="stale" hidden>You changed the inputs. Press GENERATE MY MIX to update the results below.</div><div id="res" hidden><section class="as open" id="as2"><div class="ah st"><span class="nb">2</span><span class="tt"><b>Your MIXLAB portfolio</b></span></div><div class="ab" id="b2"></div></section><section class="as open" id="as3"><div class="ah st"><span class="nb">3</span><span class="tt"><b>Performance</b></span></div><div class="ab" id="b3"></div></section><section class="as open" id="as4"><div class="ah st"><span class="nb">4</span><span class="tt"><b>Risk</b></span></div><div class="ab" id="b4"></div></section><section class="as open" id="as5"><div class="ah st"><span class="nb">5</span><span class="tt"><b>What the mix holds</b></span></div><div class="ab" id="b5"></div></section><section class="as open" id="as6"><div class="ah st"><span class="nb">6</span><span class="tt"><b>What this page cannot show</b></span></div><div class="ab" id="b6"></div></section><section class="as open" id="as7"><div class="ah st"><span class="nb">7</span><span class="tt"><b>Download and share</b></span></div><div class="ab" id="b7"></div></section><section class="as open" id="as8"><div class="ah st"><span class="nb">8</span><span class="tt"><b>How MIXLAB calculates</b></span></div><div class="ab" id="b8"></div></section></div></div>
+  <div class="disc" id="disc"></div>
+</div>
+<div class="sheet" id="sheet"><div class="bd" data-act="close"></div><div class="pn"><div class="hd"><b id="shT"></b><button class="closeb" data-act="close">✕ Close</button></div><div class="bdy" id="shB"></div></div></div>
+
+
+<script>
+(function(){
+var BASE=/^\/sifradar(\/|$)/.test(location.pathname)?"/sifradar":"";
+document.querySelectorAll(".bk").forEach(function(a){a.href=BASE+"/home/"});
+document.getElementById("thm").onclick=function(){var h=document.documentElement,t=h.getAttribute("data-theme")==="dark"?"light":"dark";h.setAttribute("data-theme",t);try{localStorage.setItem("sifTheme",t)}catch(e){}};
+var bld=document.getElementById("builder");bld.innerHTML='<div class="load">Loading scheme data…</div>';
+fetch(BASE+"/data/mixlab.json").then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(D){start(D)}).catch(function(){bld.innerHTML='<div class="load">MIXLAB data could not be loaded. Please check your connection and reload the page.</div>'});
+function start(D){
+
+
+const ANN=252, RF=D.rf/100, RFD=RF/ANN;
+const COL=["var(--ca)","var(--cb)","var(--cc)"], MIXC="var(--accent)";
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const dt=i=>new Date(D.dates[i]+"T00:00:00Z");
+const fmtD=iso=>{const d=new Date(iso+"T00:00:00Z");return d.getUTCDate()+" "+MONTHS[d.getUTCMonth()]+" "+d.getUTCFullYear()};
+const fmtM=iso=>{const d=new Date(iso+"T00:00:00Z");return MONTHS[d.getUTCMonth()]+" "+String(d.getUTCFullYear()).slice(2)};
+const inr=x=>"₹"+Math.round(x).toLocaleString("en-IN");
+const pct=(x,d=1,sg=true)=>(x>=0&&sg?"+":x<0?"−":"")+Math.abs(x*100).toFixed(d)+"%";
+const pc2=(x,d=1)=>(x*100).toFixed(d)+"%";
+/* ---------- data prep: drop weekend rows that only repeat the previous NAV (same rule as the site's risk script) ---------- */
+D.schemes.forEach(s=>{s.v=s.navs.slice();let last=null;for(let i=0;i<D.dates.length;i++){const a=s.navs[i];if(a==null)continue;const wd=dt(i).getUTCDay();if((wd===0||wd===6)&&last!==null&&a===last){s.v[i]=null}else last=a}
+ s.n2=s.v.filter(x=>x!=null).length;s.i0=s.v.findIndex(x=>x!=null)});
+const SBY={};D.schemes.forEach(s=>SBY[s.id]=s);
+const BMN=Object.keys(D.bm).sort((a,b)=>(/TRI$/.test(b)-/TRI$/.test(a))||a.localeCompare(b));
+const BMF={};BMN.forEach(n=>{const o=D.bm[n].slice();let l=null;for(let i=0;i<o.length;i++){if(o[i]==null)o[i]=l;else l=o[i]}BMF[n]=o});
+/* ---------- state ---------- */
+const DEF={plan:"Regular",sel:["SIF-34","SIF-11"],w:[60,40],period:"full",bm:"Nifty 500 TRI"};
+let S=JSON.parse(JSON.stringify(DEF)),pickSlot=0,CH={};
+/* ---------- maths ---------- */
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const sdv=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1))};
+const cov=(a,b)=>{const ma=mean(a),mb=mean(b);let s=0;for(let i=0;i<a.length;i++)s+=(a[i]-ma)*(b[i]-mb);return s/(a.length-1)};
+function commonIdx(ids){const out=[];for(let i=0;i<D.dates.length;i++){if(ids.every(id=>SBY[id].v[i]!=null))out.push(i)}return out}
+function minusMonths(iso,n){const d=new Date(iso+"T00:00:00Z");const day=d.getUTCDate();d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()-n);const dim=new Date(Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,0)).getUTCDate();d.setUTCDate(Math.min(day,dim));return d.toISOString().slice(0,10)}
+function periodOptions(ids){const c=commonIdx(ids);if(c.length<2)return{c,opts:[]};const end=D.dates[c[c.length-1]];
+ const o=[{k:"full",l:"All common data",ok:true,from:0}];
+ [[12,"Last 1 year"],[6,"Last 6 months"],[3,"Last 3 months"]].forEach(([m,l])=>{const tgt=minusMonths(end,m);let b=-1;for(let j=0;j<c.length;j++){if(D.dates[c[j]]<=tgt)b=j}
+  o.push({k:"m"+m,l,ok:b>=0&&c.length-1-b>=15,from:Math.max(b,0),why:b<0?"This mix has data for only "+Math.round((new Date(end)-new Date(D.dates[c[0]]))/2629800000)+" months":""})});
+ return{c,opts:o}}
+function simulate(ids,w,from,c){const n=ids.length,T=c.length-from;const sch=ids.map(id=>SBY[id]);
+ let v=w.map(x=>x/100*100);const idx=[100],dates=[D.dates[c[from]]];const rets=[],rp=[],comp=ids.map(()=>[]),pts=ids.map(()=>0),wt=ids.map(()=>[]);
+ for(let t=1;t<T;t++){const a=c[from+t-1],b=c[from+t];
+  if(D.dates[a].slice(0,7)!==D.dates[b].slice(0,7)){const tot=v.reduce((x,y)=>x+y,0);v=w.map(x=>x/100*tot)}
+  const prev=v.reduce((x,y)=>x+y,0);const r=sch.map(s=>s.v[b]/s.v[a]-1);
+  for(let i=0;i<n;i++){const g=v[i]*r[i];pts[i]+=g;comp[i].push(v[i]/prev*r[i]);wt[i].push(v[i]/prev);v[i]+=g}
+  const cur=v.reduce((x,y)=>x+y,0);idx.push(cur);dates.push(D.dates[b]);rp.push(cur/prev-1);rets.push(r)}
+ return{idx,dates,rp,comp,pts,wt,rets,n:rp.length}}
+function stats(sim,bmName){const{idx,dates,rp,n}=sim;const o={n};const days=(new Date(dates[dates.length-1])-new Date(dates[0]))/864e5;o.days=days;
+ o.total=idx[idx.length-1]/100-1;o.cagr=days>=30?Math.pow(1+o.total,365.25/days)-1:null;o.short=days<365;
+ const rpA=mean(rp)*ANN;o.rpA=rpA;
+ o.vol=n>=60?sdv(rp)*Math.sqrt(ANN):null;
+ if(n>=120){const dd=Math.sqrt(rp.reduce((s,x)=>s+Math.min(0,x-RFD)**2,0)/n)*Math.sqrt(ANN);o.dd=dd;o.sharpe=(rpA-RF)/(sdv(rp)*Math.sqrt(ANN));o.sortino=dd>0?(rpA-RF)/dd:null;
+  const so=[...rp].sort((a,b)=>a-b);o.var=so[Math.floor(.05*n)]}
+ else{o.sharpe=o.sortino=o.var=null}
+ /* drawdown */
+ let pk=100,pkI=0,mdd=0,mI=0,mP=0;const ddS=[];for(let t=0;t<idx.length;t++){if(idx[t]>pk){pk=idx[t];pkI=t}const d=idx[t]/pk-1;ddS.push(d);if(d<mdd){mdd=d;mI=t;mP=pkI}}
+ o.ddS=ddS;o.mdd=mdd;o.pkD=dates[mP];o.trD=dates[mI];o.cur=ddS[ddS.length-1];o.rec=null;if(mdd<0){for(let t=mI+1;t<idx.length;t++){if(idx[t]>=idx[mP]){o.rec=dates[t];o.recDays=Math.round((new Date(dates[t])-new Date(dates[mI]))/864e5);break}}}
+ /* benchmark */
+ const B=BMF[bmName];o.bmOK=false;
+ const bi=dates.map(d=>D.dates.indexOf(d));if(bi.every(i=>B[i]!=null)){const rb=[];for(let t=1;t<bi.length;t++)rb.push(B[bi[t]]/B[bi[t-1]]-1);o.bmOK=true;o.bmTotal=B[bi[bi.length-1]]/B[bi[0]]-1;o.bmIdx=bi.map(i=>B[i]/B[bi[0]]*100);o.bmDays=days;
+  o.bmCagr=days>=365?Math.pow(1+o.bmTotal,365.25/days)-1:null;
+  if(n>=60){o.beta=cov(rp,rb)/cov(rb,rb);o.bmVol=sdv(rb)*Math.sqrt(ANN)}else{o.beta=null;o.bmVol=null}}
+ o.upDays=rp.filter(x=>x>1e-12).length/n;
+ return o}
+function monthly(sim){const{idx,dates}=sim;const m=[];let prevIdx=idx[0];let cur=null;
+ for(let t=1;t<dates.length;t++){const k=dates[t].slice(0,7);if(!cur||cur.k!==k){cur={k,start:prevIdx,first:dates[t],end:idx[t],last:dates[t]};m.push(cur)}cur.end=idx[t];cur.last=dates[t];prevIdx=idx[t]}
+ m.forEach((x,i)=>{x.r=x.end/x.start-1;const fd=+x.first.slice(8),ld=new Date(x.last+"T00:00:00Z");const dim=new Date(Date.UTC(+x.k.slice(0,4),+x.k.slice(5,7),0)).getUTCDate();x.part=(i===0&&fd>4)||(i===m.length-1&&+x.last.slice(8)<dim-3)});return m}
+function rolling(sim,k){const{idx,dates}=sim;const out=[];for(let t=0;t<dates.length;t++){const tgt=minusMonths(dates[t],k);if(tgt<dates[0]){out.push(null);continue}let s=0;for(let j=0;j<=t;j++){if(dates[j]<=tgt)s=j}out.push(idx[t]/idx[s]-1)}return out}
+function corr(a,b){return cov(a,b)/(sdv(a)*sdv(b))}
+const nkey=s=>s.toLowerCase().replace(/\b(ltd|limited|ltd\.|inc|corp)\b\.?/g,"").replace(/[^a-z0-9]+/g," ").trim();
+/* ---------- builder ---------- */
+function pool(){return D.schemes.filter(s=>s.plan===S.plan)}
+function groupKey(s){return s.amc+"|"+s.name}
+function renderBuilder(){
+ const ids=S.sel,k=ids.length;
+ let h='<div class="sub" style="margin-top:12px">Pick 2 or 3 schemes. Your split always adds up to 100%.</div>';
+ h+='<div class="row" style="justify-content:space-between"><span class="note">Plan type</span><div class="seg" role="group" aria-label="Plan">'+["Regular","Direct"].map(p=>'<button data-act="plan" data-v="'+p+'" aria-pressed="'+(S.plan===p)+'">'+p+'</button>').join("")+'</div></div>';
+ ids.forEach((id,i)=>{const s=SBY[id];h+='<div class="slot"><div class="top"><span class="dot" style="background:'+COL[i]+'"></span><div style="min-width:0"><div class="nm">'+esc(s.name)+'</div><div class="meta">'+esc(s.amc)+' · '+esc(s.type)+' · NAV since '+fmtD(D.dates[s.i0])+'</div></div><div class="acts"><button class="btn" data-act="pick" data-i="'+i+'">Change</button>'+(k>2?'<button class="btn x" data-act="rm" data-i="'+i+'" aria-label="Remove scheme">✕</button>':'')+'</div></div>'+
+  '<div class="wrow"><input type="range" min="5" max="'+(k===2?95:90)+'" step="1" value="'+S.w[i]+'" data-act="wr" data-i="'+i+'" aria-label="Share of '+esc(s.name)+'"><div class="wbox"><input inputmode="numeric" value="'+S.w[i]+'" data-act="wn" data-i="'+i+'" aria-label="Percent"><span class="mono">%</span></div></div></div>'});
+ h+='<div class="abar" aria-hidden="true">'+S.w.map((x,i)=>'<i style="width:'+x+'%;background:'+COL[i]+'"></i>').join("")+'</div>';
+ h+='<div class="row" style="margin-top:10px;flex-wrap:wrap">'+(k<3?'<button class="btn" data-act="add">+ Add a third scheme</button>':'')+'<button class="btn" data-act="eq">Equal split</button><button class="btn" data-act="reset">Reset</button></div>';
+ const po=periodOptions(ids);
+ h+='<label class="l">Time period</label><div class="chips">'+po.opts.map(o=>'<button class="chip" data-act="per" data-v="'+o.k+'" aria-pressed="'+(S.period===o.k)+'"'+(o.ok?'':' disabled title="'+esc(o.why)+'"')+'>'+o.l+'</button>').join("")+'</div>';
+ const dis=po.opts.filter(o=>!o.ok);
+ const sel=po.opts.find(o=>o.k===S.period)||po.opts[0];
+ if(po.c.length>1){const from=sel?sel.from:0;h+='<div class="hint">Dates used: <b>'+fmtD(D.dates[po.c[from]])+'</b> to <b>'+fmtD(D.dates[po.c[po.c.length-1]])+'</b> · '+(po.c.length-from-1)+' trading days. Only days when every selected scheme has a NAV are used.</div>'}
+ if(dis.length)h+='<div class="hint">Greyed periods need more common history. 3-year and 5-year views are not offered: the oldest NAV we hold is from '+fmtD(D.dates[0])+'.</div>';
+ h+='<label class="l" for="bmSel">Compare with (benchmark)</label><select id="bmSel" data-act="bm">'+BMN.map(n=>'<option'+(n===S.bm?' selected':'')+'>'+esc(n)+'</option>').join("")+'</select>';
+ h+='<button class="btn pri big" data-act="gen">GENERATE MY MIX</button><div class="hint" style="text-align:center">Set your schemes and split, then press the button. The report appears below.</div>';
+ $("#builder").innerHTML=h}
+function setWeight(i,v){const k=S.w.length;const mn=5,mx=k===2?95:90;v=Math.max(mn,Math.min(mx,Math.round(v)||mn));const others=S.w.map((x,j)=>j).filter(j=>j!==i);const rest=100-v;const sum=others.reduce((s,j)=>s+S.w[j],0);
+ let nw=S.w.slice();nw[i]=v;let alloc=others.map(j=>sum>0?S.w[j]/sum*rest:rest/others.length);let fl=alloc.map(Math.floor);let left=rest-fl.reduce((a,b)=>a+b,0);
+ alloc.map((a,x)=>[a-fl[x],x]).sort((a,b)=>b[0]-a[0]).slice(0,left).forEach(([,x])=>fl[x]++);
+ others.forEach((j,x)=>nw[j]=Math.max(mn,fl[x]));const t=nw.reduce((a,b)=>a+b,0);if(t!==100){const j=others[0];nw[j]+=100-t}S.w=nw}
+function equal(){const k=S.sel.length;S.w=k===2?[50,50]:[34,33,33]}
+/* ---------- picker sheet ---------- */
+function openSheet(t,html){$("#shT").textContent=t;$("#shB").innerHTML=html;$("#sheet").classList.add("on");document.body.style.overflow="hidden"}
+function closeSheet(){$("#sheet").classList.remove("on");document.body.style.overflow=""}
+function renderPick(q){q=(q||"").toLowerCase();const taken=S.sel.filter((_,i)=>i!==pickSlot).map(id=>groupKey(SBY[id]));
+ const list=pool().filter(s=>!q||(s.name+" "+s.amc+" "+s.type).toLowerCase().includes(q)).sort((a,b)=>b.n2-a.n2);
+ return list.map(s=>{let why="";if(s.n2<20)why="Too new: only "+s.n2+" NAV days so far";else if(taken.includes(groupKey(s)))why="Same scheme already in your mix";
+  return '<button class="opt" data-act="choose" data-id="'+s.id+'"'+(why?' disabled':'')+'><div class="a">'+esc(s.name)+'</div><div class="b">'+esc(s.amc)+' · '+esc(s.type)+' · NAV since '+fmtD(D.dates[s.i0])+' · '+s.n2+' trading days'+(why?' · <b>'+why+'</b>':'')+'</div></button>'}).join("")||'<div class="empty">No scheme matches.</div>'}
+function openPick(i){pickSlot=i;openSheet("Choose a "+S.plan+" plan scheme",'<input type="search" id="pq" placeholder="Search name or fund house" autocomplete="off"><div id="pl">'+renderPick("")+'</div>');$("#pq").addEventListener("input",e=>{$("#pl").innerHTML=renderPick(e.target.value)})}
+/* ---------- info texts ---------- */
+const INFO={
+ total:["Absolute return","How much the value grew between the first and last date shown (last ÷ first − 1). For the mix, it includes the monthly reset to your split. NAVs already include fund expenses, so nothing is deducted again."],
+ cagr:["CAGR (yearly equivalent)","The absolute return converted to a steady yearly rate: (1 + absolute return)^(365.25 ÷ calendar days) − 1. If the period is under one year this is only an extrapolation. A short good or bad spell can look far bigger than a real year. Marked with * then. Not shown under 30 days."],
+ ddv:["Downside swings (downside deviation)","Like volatility, but only days that fell below the risk-free daily rate count. Formula: square root of the average of (the shortfall)² × √252. Needs at least 120 common trading days."],
+ rec:["Recovery","How many days it took, after the lowest point of the worst fall, to get back to the earlier high. 'Not yet' means it is still below that high. 'No fall' means it never fell below a previous high."],
+ vol:["Ups and downs (volatility)","How much the mix's daily returns swing around their average, scaled to a year. Formula: standard deviation of daily returns × √252. A higher number means a bumpier ride. Needs at least 60 common trading days."],
+ mdd:["Worst fall (maximum drawdown)","The biggest drop from a high point to the lowest point after it, in the mix's own value. It shows the temporary loss someone who invested at the peak would have seen."],
+ sharpe:["Return for the risk (Sharpe)","(Annualised average return − risk-free rate) ÷ volatility. Risk-free rate used: repo rate "+D.repo.toFixed(2)+"% + "+D.spread.toFixed(2)+"% spread = "+D.rf.toFixed(2)+"%, the same as on SIF Radar's fund pages. Needs at least 120 common trading days; below that it is not shown."],
+ sortino:["Return for the downside risk (Sortino)","Like Sharpe, but only the days that fell below the risk-free daily rate count as risk. Needs at least 120 common trading days."],
+ beta:["Market sensitivity (beta)","How much the mix moved for every 1 move of the chosen benchmark. 0.5 means about half as much; 1.2 means about 20% more. Calculated from the mix's daily returns against the benchmark's. Needs at least 60 common trading days."],
+ var:["Bad-day size (historical VaR 95%)","Sorted from worst to best, the 5% mark of the mix's own daily returns. About 1 day in 20 was worse than this. It looks backward only. Needs at least 120 trading days."],
+ up:["Days up","Share of trading days on which the value rose. Days with no change in NAV are not counted as up."],
+ contrib:["Weight, gain and risk","Weight is your chosen split. Share of gain is how many of the mix's rupee gain each scheme produced (using its drifted weight through the month). Share of ups and downs is each scheme's covariance with the mix divided by the mix's variance, so the shares add to 100%."],
+ div:["Mixing effect","A diagnostic, not a headline number: it compares the mix's volatility with the simple weighted average of the schemes' own volatilities. A saving appears when the schemes do not move together."],
+ corr:["Moving together (correlation)","From −1 to +1. Near +1 the two schemes' daily returns rise and fall together; near 0 they move mostly independently; negative means opposite directions."],
+ top10:["Top-10 holdings only","Our factsheet data carries only each scheme's ten largest stocks with weights. A stock outside a scheme's top 10 is not counted, so the exposure shown is a minimum and real overlap can only be higher. Names are matched by text, not ISIN."],
+ alloc:["Asset mix","Weighted by your split, using each scheme's equity, debt and cash figures from its AMC factsheet. Whether those figures are gross or net of derivatives is not stated in our data."],
+ mcap:["Market-cap split","Share of the equity part in large, mid and small caps, weighted by how much equity each scheme holds."]
+};
+/* ---------- charts ---------- */
+function niceTicks(lo,hi,n){const span=hi-lo||1,raw=span/n,p=Math.pow(10,Math.floor(Math.log10(raw)));const f=raw/p;const st=(f<1.5?1:f<3.5?2:f<7.5?5:10)*p;const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let x=a;x<=b+st/2;x+=st)t.push(+x.toFixed(10));return t}
+function lineChart(id,series,dates,o){o=o||{};const W=360,H=o.h||210,L=38,R=10,T=10,B=24;
+ let lo=Infinity,hi=-Infinity;series.forEach(s=>s.y.forEach(v=>{if(v!=null){lo=Math.min(lo,v);hi=Math.max(hi,v)}}));if(o.zero){lo=Math.min(lo,0);hi=Math.max(hi,0)}
+ const tk=niceTicks(lo,hi,4);lo=tk[0];hi=tk[tk.length-1];const n=dates.length;
+ const X=i=>L+(W-L-R)*(n>1?i/(n-1):0),Y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo||1));
+ let g="";tk.forEach(v=>{g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="var(--line)" stroke-width="1"/><text x="'+(L-5)+'" y="'+(Y(v)+3.5)+'" text-anchor="end" font-size="10" fill="var(--muted)" font-family="var(--font-data)">'+(o.fmt?o.fmt(v):v)+'</text>'});
+ const seen={};const xt=[];for(let i=0;i<n;i++){const m=dates[i].slice(0,7);if(!seen[m]){seen[m]=1;xt.push(i)}}
+ const step=Math.ceil(xt.length/5);xt.forEach((i,j)=>{if(j%step===0)g+='<text x="'+X(i)+'" y="'+(H-6)+'" text-anchor="middle" font-size="10" fill="var(--muted)">'+fmtM(dates[i])+'</text>'});
+ if(o.zero)g+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="var(--muted)" stroke-width="1" opacity=".6"/>';
+ series.forEach(s=>{let d="",first=true;s.y.forEach((v,i)=>{if(v==null)return;d+=(first?"M":"L")+X(i).toFixed(1)+" "+Y(v).toFixed(1);first=false});
+  if(s.area){const base=Y(Math.min(Math.max(0,lo),hi));const fi=s.y.findIndex(v=>v!=null);let la=s.y.length-1;while(la>0&&s.y[la]==null)la--;let a=d+"L"+X(la).toFixed(1)+" "+base+"L"+X(fi).toFixed(1)+" "+base+"Z";g+='<path d="'+a+'" fill="'+s.color+'" opacity=".18"/>'}
+  g+='<path d="'+d+'" fill="none" stroke="'+s.color+'" stroke-width="'+(s.w||2)+'"'+(s.dash?' stroke-dasharray="5 4"':'')+' stroke-linejoin="round" stroke-linecap="round"/>'});
+ if(o.mark)o.mark.forEach(m=>{g+='<circle cx="'+X(m.i)+'" cy="'+Y(m.v)+'" r="4" fill="'+m.c+'" stroke="var(--surface)" stroke-width="1.5"/>'});
+ g+='<line class="cx" x1="0" x2="0" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--ink)" stroke-width="1" opacity="0" />';
+ CH[id]={series,dates,X,W,L,R,n,fmt:o.fmt,tipFmt:o.tipFmt||o.fmt};
+ return '<div class="chartbox" id="'+id+'"><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+esc(o.aria||"chart")+'">'+g+'<rect class="ov" x="'+L+'" y="'+T+'" width="'+(W-L-R)+'" height="'+(H-T-B)+'" fill="transparent"/></svg><div class="tip"></div></div>'}
+function bindCharts(){document.querySelectorAll(".chartbox").forEach(el=>{const c=CH[el.id];if(!c)return;const svg=el.querySelector("svg"),tip=el.querySelector(".tip"),cx=svg.querySelector(".cx");
+ const move=e=>{const r=svg.getBoundingClientRect();const px=((e.touches?e.touches[0].clientX:e.clientX)-r.left)/r.width*c.W;let i=Math.round((px-c.L)/(c.W-c.L-c.R)*(c.n-1));i=Math.max(0,Math.min(c.n-1,i));const x=c.X(i);cx.setAttribute("x1",x);cx.setAttribute("x2",x);cx.setAttribute("opacity",.5);
+  let h='<div class="note">'+fmtD(c.dates[i])+'</div>';c.series.forEach(s=>{if(s.y[i]!=null)h+='<div><i style="display:inline-block;width:9px;height:9px;border-radius:50%;background:'+s.color+';margin-right:6px"></i>'+esc(s.name)+' <b>'+(c.tipFmt?c.tipFmt(s.y[i]):s.y[i])+'</b></div>'});
+  tip.innerHTML=h;tip.style.display="block";const left=(x/c.W)*r.width;tip.style.left=Math.min(Math.max(0,left-65),r.width-135)+"px"};
+ const out=()=>{tip.style.display="none";cx.setAttribute("opacity",0)};
+ svg.addEventListener("pointermove",move);svg.addEventListener("pointerdown",move);svg.addEventListener("pointerleave",out);svg.addEventListener("touchend",()=>setTimeout(out,1500))})}
+function donut(parts,size){const r=44,c=2*Math.PI*r;let off=0,s='<svg viewBox="0 0 120 120" width="'+(size||150)+'" height="'+(size||150)+'" role="img" aria-label="Asset mix"><g transform="rotate(-90 60 60)">';
+ parts.forEach(p=>{const len=p.v/100*c;s+='<circle cx="60" cy="60" r="'+r+'" fill="none" stroke="'+p.c+'" stroke-width="18" stroke-dasharray="'+len+' '+(c-len)+'" stroke-dashoffset="'+(-off)+'"/>';off+=len});return s+'</g></svg>'}
+const infoBtn=k=>'<button class="i" data-act="info" data-k="'+k+'" aria-label="What is this?">i</button>';
+/* ---------- results ---------- */
+const infoIn=k=>'<button class="i in" data-act="info" data-k="'+k+'" aria-label="What is this?">i</button>';
+const TR={
+ abs:{l:"Absolute return",info:"total",f:o=>o.total,fmt:v=>pct(v),sg:1},
+ cagr:{l:"CAGR (yearly)",info:"cagr",f:o=>o.cagr,fmt:v=>pct(v),sg:1,star:1},
+ vol:{l:"Volatility",info:"vol",f:o=>o.vol,fmt:v=>pc2(v)},
+ ddv:{l:"Downside swings",info:"ddv",f:o=>o.dd,fmt:v=>pc2(v)},
+ mdd:{l:"Worst fall",info:"mdd",f:o=>o.mdd,fmt:v=>pct(v)},
+ rec:{l:"Recovery",info:"rec",f:o=>o.mdd<0?(o.rec?o.recDays:-1):0,fmt:v=>v===0?"No fall":v<0?"Not yet":v+" days"},
+ sharpe:{l:"Sharpe",info:"sharpe",f:o=>o.sharpe,fmt:v=>v.toFixed(2)},
+ sortino:{l:"Sortino",info:"sortino",f:o=>o.sortino,fmt:v=>v.toFixed(2)},
+ beta:{l:"Beta",info:"beta",f:o=>o.beta,fmt:v=>v.toFixed(2)},
+ var:{l:"Bad-day size",info:"var",f:o=>o.var,fmt:v=>pct(v)},
+ up:{l:"Days up",info:"up",f:o=>o.upDays,fmt:v=>pc2(v,0)}
+};
+function build(){
+ const ids=S.sel,w=S.w;const po=periodOptions(ids);if(po.c.length<3)return{err:"These schemes have too few common trading days to build a mix. Try other schemes."};
+ let opt=po.opts.find(o=>o.k===S.period);if(!opt||!opt.ok){opt=po.opts[0];S.period=opt.k}
+ const sim=simulate(ids,w,opt.from,po.c);const st=stats(sim,S.bm);const mon=monthly(sim);
+ const fst=ids.map(id=>stats(simulate([id],[100],opt.from,po.c),S.bm));
+ return{ids,w,po,opt,sim,st,mon,fst,sch:ids.map(i=>SBY[i])}}
+function cmpTable(R,groups,plain){const cols=[R.st].concat(R.fst);let na=false,star=false;
+ let h='<div class="legend" style="margin:0 0 8px">'+R.sch.map((s,i)=>'<span><b class="mono" style="color:var(--ink)">'+"ABC"[i]+'</b><i class="dot" style="background:'+COL[i]+';margin:0"></i>'+esc(s.name)+'</span>').join("")+'</div>';
+ h+='<div class="tbl" style="--k:'+cols.length+'" role="table"><div class="th l" role="columnheader">Parameter</div><div class="th mix" role="columnheader">MIXLAB</div>'+R.sch.map((s,i)=>'<div class="th" role="columnheader" title="'+esc(s.name)+'"><i class="dot" style="background:'+COL[i]+'"></i>'+"ABC"[i]+'</div>').join("");
+ groups.forEach(([g,keys])=>{h+='<div class="tg">'+g+'</div>';keys.forEach(key=>{const d=TR[key];h+='<div class="tc l">'+d.l+(d.star&&R.st.short?'<sup>*</sup>':'')+(plain?'':infoIn(d.info))+'</div>'+cols.map((o,j)=>{const v=d.f(o);const m=j===0?" mix":"";if(v==null||Number.isNaN(v)){na=true;return '<div class="tc na'+m+'">n/a</div>'}if(d.star&&R.st.short)star=true;return '<div class="tc'+m+(d.sg?(v>=0?" up":" dn"):"")+'">'+d.fmt(v)+'</div>'}).join("")})});
+ h+='</div>';
+ if(star&&!plain)h+='<div class="hint warnt">* CAGR here is annualised from only '+Math.round(R.st.days)+' days. Short periods can look much better or worse than a full year would. Treat it as indicative.</div>';
+ if(na&&!plain)h+='<div class="hint">n/a means not enough common trading days: 60 are needed for volatility and beta, and 120 for downside swings, Sharpe, Sortino and bad-day size. This mix has '+R.st.n+'.</div>';
+ return h}
+function riskMap(R,plain){const pts=[{k:"MIX",x:R.st.total*100,y:R.st.vol==null?null:R.st.vol*100,c:MIXC,r:12}];R.fst.forEach((o,i)=>pts.push({k:"ABC"[i],x:o.total*100,y:o.vol==null?null:o.vol*100,c:COL[i],r:9}));
+ const ok=pts.filter(p=>p.y!=null);if(!ok.length||R.st.vol==null)return '<div class="empty">The risk-and-return map needs 60 common trading days. This mix has '+R.st.n+'.</div>';
+ const bmp=(R.st.bmOK&&R.st.bmVol!=null)?{k:"BM",x:R.st.bmTotal*100,y:R.st.bmVol*100,c:"var(--bmk)",r:8,bm:1}:null;const all=bmp?ok.concat([bmp]):ok;
+ const W=360,H=plain?235:300,L=44,Rr=14,T=14,B=44;let xl=Math.min(...all.map(p=>p.x)),xh=Math.max(...all.map(p=>p.x)),yl=Math.min(...all.map(p=>p.y)),yh=Math.max(...all.map(p=>p.y));
+ const px=(xh-xl)*.22||1,py=(yh-yl)*.25||1;xl-=px;xh+=px;yl=Math.max(0,yl-py);yh+=py;
+ const xt=niceTicks(xl,xh,5),yt=niceTicks(yl,yh,5);xl=Math.min(xl,xt[0]);xh=Math.max(xh,xt[xt.length-1]);yl=Math.min(yl,yt[0]);yh=Math.max(yh,yt[yt.length-1]);
+ const X=v=>L+(v-xl)/(xh-xl)*(W-L-Rr),Y=v=>H-B-(v-yl)/(yh-yl)*(H-B-T);let g="";
+ xt.forEach(v=>{g+='<line x1="'+X(v).toFixed(1)+'" x2="'+X(v).toFixed(1)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--line)" stroke-dasharray="2 4"/><text x="'+X(v).toFixed(1)+'" y="'+(H-B+15)+'" text-anchor="middle" font-size="10.5" fill="var(--muted)">'+v.toFixed(xt[1]-xt[0]<1?1:0)+'%</text>'});
+ yt.forEach(v=>{g+='<line x1="'+L+'" x2="'+(W-Rr)+'" y1="'+Y(v).toFixed(1)+'" y2="'+Y(v).toFixed(1)+'" stroke="var(--line)" stroke-dasharray="2 4"/><text x="'+(L-6)+'" y="'+(Y(v)+3.5).toFixed(1)+'" text-anchor="end" font-size="10.5" fill="var(--muted)">'+v.toFixed(yt[1]-yt[0]<1?1:0)+'%</text>'});
+ if(xl<0&&xh>0)g+='<line x1="'+X(0)+'" x2="'+X(0)+'" y1="'+T+'" y2="'+(H-B)+'" stroke="var(--muted)" opacity=".5"/>';
+ g+='<text x="'+((L+W-Rr)/2)+'" y="'+(H-6)+'" text-anchor="middle" font-size="11.5" fill="var(--ink)">Return over the period</text><text transform="translate(12 '+((T+H-B)/2)+') rotate(-90)" text-anchor="middle" font-size="11.5" fill="var(--ink)">Standard deviation, yearly</text>';
+ all.slice().sort((a,b)=>(a.r===12)-(b.r===12)).forEach(p=>{const cx=X(p.x),cy=Y(p.y);
+  if(p.bm)g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+p.r+'" fill="none" stroke="var(--bmk)" stroke-width="2" stroke-dasharray="3 3"/><text x="'+cx.toFixed(1)+'" y="'+(cy+3.5).toFixed(1)+'" text-anchor="middle" font-size="9" font-weight="700" fill="var(--muted)">BM</text>';
+  else g+='<circle cx="'+cx.toFixed(1)+'" cy="'+cy.toFixed(1)+'" r="'+p.r+'" fill="'+p.c+'" fill-opacity="'+(p.k==="MIX"?.35:.4)+'" stroke="'+p.c+'" stroke-width="'+(p.k==="MIX"?3:2)+'"/><text x="'+cx.toFixed(1)+'" y="'+(cy+3.8).toFixed(1)+'" text-anchor="middle" font-size="'+(p.k==="MIX"?10:11)+'" font-weight="800" fill="var(--ink)">'+p.k+'</text>'});
+ const miss=pts.filter(p=>p.y==null).map(p=>p.k);
+ const svg='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Return against yearly standard deviation: the mix and each scheme">'+g+'</svg>';if(plain)return svg;return svg+'<div class="legend"><span><b class="mono" style="color:var(--ink)">MIX</b><i style="border-color:'+MIXC+';border-top-width:4px"></i>MIXLAB mix</span>'+R.sch.map((s,i)=>'<span><b class="mono" style="color:var(--ink)">'+"ABC"[i]+'</b><i style="border-color:'+COL[i]+'"></i>'+esc(s.name)+'</span>').join("")+(bmp?'<span><b class="mono" style="color:var(--ink)">BM</b>'+esc(S.bm)+'</span>':'')+'</div>'+
+  '<div class="hint">Across: return over the period. Up: yearly standard deviation, how much the daily NAV jumps around. Further right means more return; lower down means a smoother ride. Past data only.</div>'+(miss.length?'<div class="hint warnt">'+miss.join(", ")+' not plotted: needs 60 common trading days.</div>':'')}
+function sec2(R){const{sim,st,sch,w}=R;const s0=sim.dates[0],s1=sim.dates[sim.dates.length-1];
+ let h='<div class="story card" style="margin-top:0"><div class="mixname">'+sch.map((s,i)=>'<span><i class="dot" style="background:'+COL[i]+';margin:0"></i>'+esc(s.name)+' <b class="mono">'+w[i]+'%</b></span>').join("")+'</div>';
+ h+='<div class="big1">If ₹1,00,000 had been put in this mix on '+fmtD(s0)+'<span class="pill warn" style="margin-left:8px">hypothetical</span></div><div class="big2 '+(st.total>=0?'up':'dn')+'">'+inr(100000*(1+st.total))+'</div>';
+ h+='<div class="big3"><b class="'+(st.total>=0?'up':'dn')+'">'+pct(st.total)+'</b> by '+fmtD(s1)+' ('+Math.round(st.days)+' days).'+(st.bmOK?' Over the same dates '+esc(S.bm)+' returned <b>'+pct(st.bmTotal)+'</b>.':'')+'</div>';
+ if(st.mdd<0)h+='<div class="big3">Along the way the mix fell as much as <b class="dn">'+pct(st.mdd)+'</b> from a high (about '+inr(Math.abs(st.mdd)*100000)+' on ₹1,00,000).</div>';
+ h+='<div class="hint">Monthly reset to your split · NAV data to '+fmtD(D.asof)+' · Not actual investor returns.</div></div>';
+ h+='<div class="card"><h2>Mix vs each scheme</h2><div class="sub">Same dates and same method for every column, so the numbers compare fairly. Each scheme is shown on its own, without mixing.</div>'+cmpTable(R,[["Returns",["abs","cagr"]],["Risk and ratios",["vol","mdd","sharpe","sortino","beta","var","up"]]])+'</div>';
+ return h}
+function sec3(R){const{sim,st,mon}=R;let h='<div class="card"><h2>How ₹100 in the mix grew</h2><div class="sub">Drag over the chart to read any date. The grey dashed line is the benchmark, for reference only.</div>';
+ const ser=[{name:"MIXLAB mix",y:sim.idx,color:MIXC,w:2.6}];if(st.bmOK)ser.push({name:S.bm,y:st.bmIdx,color:"var(--bmk)",dash:true,w:1.8});
+ h+=lineChart("c_growth",ser,sim.dates,{fmt:v=>v.toFixed(0),tipFmt:v=>v.toFixed(1),aria:"Growth of 100 in the mix"});
+ h+='<div class="legend"><span><i style="border-color:'+MIXC+'"></i>MIXLAB mix</span>'+(st.bmOK?'<span><i class="d" style="border-color:var(--bmk)"></i>'+esc(S.bm)+'</span>':'<span class="pill warn">Benchmark missing for some dates</span>')+'</div></div>';
+ const full=mon.filter(m=>!m.part);let mh='<div class="card"><h2>Month by month</h2><div class="sub">Green months gained, red months fell. Darker means a bigger move. Part-months are marked *.</div>';
+ const yrs=[...new Set(mon.map(m=>m.k.slice(0,4)))];const mx=Math.max(...mon.map(m=>Math.abs(m.r)),0.01);
+ yrs.forEach(y=>{mh+='<div class="yr">'+y+'</div><div class="mth">';for(let m=1;m<=12;m++){const k=y+"-"+String(m).padStart(2,"0");const x=mon.find(q=>q.k===k);if(!x){mh+='<div class="e"><small>'+MONTHS[m-1]+'</small><b>·</b></div>';continue}
+  const a=Math.min(1,Math.abs(x.r)/mx);const c=x.r>=0?"15,122,73":"179,56,44";mh+='<div style="background:rgba('+c+','+(0.12+a*0.55).toFixed(2)+')"><small>'+MONTHS[m-1]+(x.part?"*":"")+'</small><b>'+pct(x.r)+'</b></div>'}mh+='</div>'});
+ if(full.length>=3){const b=full.reduce((a,x)=>x.r>a.r?x:a),wst=full.reduce((a,x)=>x.r<a.r?x:a);mh+='<div class="kv" style="margin-top:12px"><span>Best full month</span><b class="up">'+MONTHS[+b.k.slice(5)-1]+" "+b.k.slice(0,4)+" · "+pct(b.r)+'</b></div><div class="kv"><span>Weakest full month</span><b class="dn">'+MONTHS[+wst.k.slice(5)-1]+" "+wst.k.slice(0,4)+" · "+pct(wst.r)+'</b></div><div class="kv"><span>Months that gained</span><b>'+full.filter(x=>x.r>0).length+' of '+full.length+'</b></div>'}
+ else mh+='<div class="hint">Best and weakest month need at least 3 full months of common data.</div>';
+ h+=mh+'</div>';
+ const rw=[[1,"1 month"],[3,"3 months"],[6,"6 months"],[12,"1 year"]].filter(([k])=>rolling(sim,k).some(v=>v!=null));
+ if(rw.length){const k0=(window.__rk&&rw.find(r=>r[0]===window.__rk))?window.__rk:rw[0][0];const rr=rolling(sim,k0);const vals=rr.filter(v=>v!=null);
+  h+='<div class="card rolls"><h2>Rolling returns</h2><div class="sub">What an investor would have earned over any '+rw.find(r=>r[0]===k0)[1]+' stretch inside this period.</div><div class="chips">'+rw.map(([k,l])=>'<button class="chip" data-act="roll" data-v="'+k+'" aria-pressed="'+(k===k0)+'">'+l+'</button>').join("")+'</div>'+
+  lineChart("c_roll",[{name:"Rolling "+k0+"M return",y:rr.map(v=>v==null?null:v*100),color:MIXC,w:2.2,area:true}],sim.dates,{zero:true,fmt:v=>v.toFixed(0)+"%",tipFmt:v=>v.toFixed(1)+"%",aria:"Rolling return"})+
+  '<div class="kv" style="margin-top:8px"><span>Lowest</span><b class="dn">'+pct(Math.min(...vals))+'</b></div><div class="kv"><span>Highest</span><b class="up">'+pct(Math.max(...vals))+'</b></div>'+(rw.length<4?'<div class="hint">Longer windows appear when the mix has enough history.</div>':'')+'</div>'}
+ return h}
+function sec4(R){const{sim,st,sch,w}=R;let h='<div class="card"><h2>Risk and return map</h2><div class="sub">Where the mix (MIX) sits next to each scheme (A, B, C) over the same dates.</div>'+riskMap(R)+'</div>';
+ h+='<div class="card"><h2>Risk: mix vs each scheme</h2><div class="sub">Same dates, same method for every column.</div>'+cmpTable(R,[["Ups and downs",["vol","ddv"]],["Falls",["mdd","rec","var"]],["Market link",["beta"]]])+'</div>';
+ h+='<div class="card"><h2>The rough patches</h2><div class="sub">How far the mix sat below its previous high on each day.</div>';
+ const ddmark=st.mdd<0?[{i:sim.dates.indexOf(st.trD),v:st.mdd*100,c:"var(--bad)"}]:[];
+ h+=lineChart("c_dd",[{name:"Below its high",y:st.ddS.map(v=>v*100),color:"var(--bad)",w:1.8,area:true}],sim.dates,{zero:true,fmt:v=>v.toFixed(0)+"%",tipFmt:v=>v.toFixed(1)+"%",mark:ddmark,aria:"Drawdown chart"});
+ if(st.mdd<0){h+='<div class="kv" style="margin-top:8px"><span>Biggest fall</span><b class="dn">'+pct(st.mdd)+'</b></div><div class="kv"><span>From the high of</span><b>'+fmtD(st.pkD)+'</b></div><div class="kv"><span>To the low of</span><b>'+fmtD(st.trD)+'</b></div><div class="kv"><span>Recovered</span><b>'+(st.rec?fmtD(st.rec)+' ('+st.recDays+' days later)':'Not yet · now '+pct(st.cur)+' from the high')+'</b></div>'}h+='</div>';
+ const totPts=sim.pts.reduce((a,b)=>a+b,0);const rc=sim.comp.map(c=>cov(c,sim.rp)/cov(sim.rp,sim.rp));
+ h+='<div class="card"><h2>Who does what in the mix'+infoBtn("contrib")+'</h2><div class="sub">Your split compared with where the gain and the ups and downs actually came from.</div><div class="cmp">';
+ sch.forEach((s,i)=>{h+='<div class="cr"><div class="h"><span class="dot" style="background:'+COL[i]+';margin:0"></span>'+esc(s.name)+'</div>'+
+  '<div class="br"><span>Your split</span><div class="tr"><i style="width:'+w[i]+'%;background:'+COL[i]+'"></i></div><b>'+w[i]+'%</b></div>'+
+  '<div class="br"><span>Gain made</span><div class="tr"><i style="width:'+Math.min(100,Math.abs(sim.pts[i])/Math.max(...sim.pts.map(Math.abs),0.01)*100)+'%;background:'+(sim.pts[i]>=0?'var(--good)':'var(--bad)')+'"></i></div><b class="'+(sim.pts[i]>=0?'up':'dn')+'">'+(sim.pts[i]>=0?'+':'−')+'₹'+Math.abs(sim.pts[i]).toFixed(1)+'</b></div>'+
+  (sim.n>=60?'<div class="br"><span>Ups and downs</span><div class="tr"><i style="width:'+Math.max(0,Math.min(100,rc[i]*100))+'%;background:'+COL[i]+';opacity:.55"></i></div><b>'+pc2(rc[i],0)+'</b></div>':'<div class="br"><span>Ups and downs</span><div class="note" style="grid-column:2/4">Needs 60 common days</div></div>')+'</div>'});
+ h+='</div><div class="hint">“Gain made” is each scheme\'s part of the mix\'s total gain of ₹'+totPts.toFixed(1)+' on ₹100. “Ups and downs” is its share of the mix\'s daily swings; the shares add to 100%.</div></div>';
+ if(sim.n>=60){const vols=sch.map((s,i)=>sdv(sim.rets.map(r=>r[i]))*Math.sqrt(ANN));const wav=vols.reduce((a,v,i)=>a+v*w[i]/100,0);const sav=1-st.vol/wav;
+  let pr="";for(let i=0;i<sch.length;i++)for(let j=i+1;j<sch.length;j++){const c=corr(sim.rets.map(r=>r[i]),sim.rets.map(r=>r[j]));const lbl=c>=0.7?"move together a lot":c>=0.3?"move together somewhat":c>-0.3?"move together little":"tend to move in opposite directions";pr+='<div class="kv"><span><b class="mono">'+"ABC"[i]+' &amp; '+"ABC"[j]+'</b></span><b>'+c.toFixed(2)+' · '+lbl+'</b></div>'}
+  h+='<div class="card"><h2>Mixing effect'+infoBtn("div")+'</h2><div class="sub">Diagnostic: what combining did to the ups and downs.</div><div class="kv"><span>Simple average of the schemes\' own ups and downs</span><b>'+pc2(wav)+'</b></div><div class="kv"><span>Ups and downs of the mix</span><b>'+pc2(st.vol)+'</b></div><div class="kv"><span>'+(sav>=0?'Reduced by':'Higher by')+'</span><b class="'+(sav>=0?'up':'dn')+'">'+pc2(Math.abs(sav),0)+'</b></div><div style="margin-top:8px;font-size:12px;color:var(--muted)">How closely they move'+infoIn("corr")+'</div>'+pr+'</div>'}
+ return h}
+function sec7(R){return '<div class="sub" style="margin-top:10px">Take the whole report as a PDF, or just the one-page picture: charts and key tables only, ready to share.</div><div class="btns2"><button class="btn pri big" data-act="pdf" style="margin-top:0">Download full PDF</button><button class="btn big" data-act="pic" style="margin-top:0">Download one-page picture</button></div><div class="sub" style="margin-top:14px;font-weight:700">One-page picture preview</div><div class="pw">'+picHTML(R)+'</div>'}
+function setSum(R){return;const q=(n,t)=>{const e=document.getElementById("sm"+n);if(e)e.textContent=t};
+ q(1,S.sel.map((id,i)=>SBY[id].name.split(" ")[0]+" "+S.w[i]+"%").join(" · "));
+ if(!R||R.err){q(2,"");return}
+ q(2,inr(100000*(1+R.st.total))+" · "+pct(R.st.total));q(3,"Growth, months, rolling");q(4,(R.st.vol!=null?"Volatility "+pc2(R.st.vol)+" · ":"")+"Worst fall "+pct(R.st.mdd));q(5,"Top-10 stocks, asset mix");q(6,"What the data cannot show");q(7,"A4 PDF");q(8,"Formulas and data dates")}
+function renderResults(){const keep=S;S=G||S;try{renderInner()}finally{S=keep}fitPic()}
+function renderInner(){const R=build();CH={};LASTR=R.err?null:R;
+ if(R.err){$("#b2").innerHTML='<div class="empty">'+R.err+'</div>';[3,4,5,6,7].forEach(n=>$("#b"+n).innerHTML="");setSum(R);return}
+ $("#b2").innerHTML=sec2(R);$("#b3").innerHTML=sec3(R);$("#b4").innerHTML=sec4(R);$("#b5").innerHTML=compositionHTML(R);$("#b6").innerHTML=flagsHTML(R);$("#b7").innerHTML=sec7(R);setSum(R);bindCharts()}
+function compositionHTML(R){const{ids,w,sch}=R;let h='';
+ /* top 10 */
+ const have=sch.map(s=>(D.fs[s.id]&&D.fs[s.id].top)||null);const ex={};
+ sch.forEach((s,i)=>{if(!have[i])return;have[i].forEach(([n,x])=>{const k=nkey(n);(ex[k]=ex[k]||{n,per:sch.map(()=>null)}).per[i]=x})});
+ const rows=Object.values(ex).map(e=>{e.tot=e.per.reduce((a,x,i)=>a+(x||0)*w[i]/100,0);e.cnt=e.per.filter(x=>x!=null).length;return e}).sort((a,b)=>b.tot-a.tot);
+ h+='<div class="card"><h2>Biggest stocks in the mix'+infoBtn("top10")+'</h2><div class="sub">Share of the whole mix, from each scheme\'s disclosed top-10 stocks. A stock below a scheme\'s top 10 is not counted, so these are minimums.</div>';
+ if(!have.some(Boolean))h+='<div class="empty">None of the selected schemes has top-10 holdings in our factsheet data yet.</div>';
+ else{h+=rows.slice(0,12).map(e=>'<div class="stk"><span class="nm" title="'+esc(e.n)+'">'+esc(e.n)+(e.cnt>1?' <span class="pill">in '+e.cnt+' top-10s</span>':'')+'</span><div class="tr">'+e.per.map((x,i)=>x?'<i style="width:'+(x*w[i]/100*100/Math.max(rows[0].tot,0.01)*0.98)+'%;background:'+COL[i]+'"></i>':"").join("")+'</div><b>≥'+e.tot.toFixed(2)+'%</b></div>').join("");
+  const inAll=rows.filter(e=>e.cnt>1).length;const tot10=rows.slice(0,10).reduce((a,e)=>a+e.tot,0);
+  h+='<div class="kv" style="margin-top:12px"><span>Stocks in more than one top-10 list</span><b>'+inAll+'</b></div><div class="kv"><span>Top 10 stocks together (minimum)</span><b>'+tot10.toFixed(1)+'% of the mix</b></div>';
+  const pairs=[];for(let i=0;i<sch.length;i++)for(let j=i+1;j<sch.length;j++){if(!have[i]||!have[j])continue;const ov=rows.reduce((a,e)=>a+(e.per[i]!=null&&e.per[j]!=null?Math.min(e.per[i],e.per[j]):0),0);pairs.push('<div class="kv"><span>'+esc(sch[i].name.split(" ")[0])+' &amp; '+esc(sch[j].name.split(" ")[0])+' top-10 overlap</span><b>'+ov.toFixed(1)+'% (at least)</b></div>')}
+  h+=pairs.join("");
+  h+='<div class="legend">'+sch.map((s,i)=>'<span><i style="border-color:'+COL[i]+'"></i>'+esc(s.name.split(" ")[0])+'</span>').join("")+'</div>';
+  h+='<div class="hint">Disclosure as on '+[...new Set(sch.map(s=>D.fs[s.id]&&D.fs[s.id].asOn).filter(Boolean))].join(" / ")+'. Names are matched by text (no ISIN in our data).</div>'}
+ h+='</div>';
+ /* asset mix */
+ const fsx=sch.map(s=>D.fs[s.id]||{});const comp=fsx.map(f=>{if(f.eq==null)return null;const e=f.eq,d=f.debt||0,c=f.cash||0;return{e,d,c,o:Math.max(0,100-e-d-c)}});
+ h+='<div class="card"><h2>Asset mix'+infoBtn("alloc")+'</h2><div class="sub">Equity, debt and cash of the mix, weighted by your split.</div>';
+ if(!comp.some(Boolean))h+='<div class="empty">Asset mix is not available for these schemes in our factsheet data.</div>';
+ else{const parts=[{n:"Equity",c:"var(--accent)",v:0},{n:"Debt",c:"var(--cb)",v:0},{n:"Cash",c:"var(--warn)",v:0},{n:"Other / unallocated",c:"var(--bmk)",v:0},{n:"Not in our data",c:"var(--line)",v:0}];
+  comp.forEach((c,i)=>{const x=w[i];if(!c){parts[4].v+=x;return}parts[0].v+=c.e*x/100;parts[1].v+=c.d*x/100;parts[2].v+=c.c*x/100;parts[3].v+=c.o*x/100});
+  const pp=parts.filter(p=>p.v>0.05);
+  h+='<div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;justify-content:center">'+donut(pp,150)+'<div style="flex:1;min-width:150px">'+pp.map(p=>'<div class="kv" style="border:0;padding:4px 0"><span><i class="dot" style="display:inline-block;background:'+p.c+';margin:0 7px 0 0"></i>'+p.n+'</span><b>'+p.v.toFixed(1)+'%</b></div>').join("")+'</div></div>';
+  const miss=sch.filter((s,i)=>!comp[i]).map(s=>s.name);if(miss.length)h+='<div class="flag"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg><div><b>Part of the mix is not counted</b><span>No asset split in our data for '+esc(miss.join(", "))+'.</span></div></div>';
+  h+='<div class="hint">Latest factsheet figures. Net vs gross of derivatives is not stated in our data.</div>'}
+ h+='</div>';
+ /* market cap */
+ const cap=sch.map((s,i)=>{const f=fsx[i];return f.lc!=null&&f.eq!=null?{w:w[i]*f.eq/100,lc:f.lc,mc:f.mc,sc:f.sc}:null});
+ if(cap.some(Boolean)){const tw=cap.reduce((a,c)=>a+(c?c.w:0),0);const cm={lc:0,mc:0,sc:0};cap.forEach(c=>{if(c){cm.lc+=c.lc*c.w/tw;cm.mc+=c.mc*c.w/tw;cm.sc+=c.sc*c.w/tw}});
+  const eqAll=sch.reduce((a,s,i)=>a+(fsx[i].eq!=null?w[i]*fsx[i].eq/100:0),0);const covd=tw/eqAll;
+  h+='<div class="card"><h2>Large, mid and small caps'+infoBtn("mcap")+'</h2><div class="sub">Share of the equity part of the mix.</div><div class="abar" style="height:22px">'+[["Large","var(--ca)",cm.lc],["Mid","var(--cb)",cm.mc],["Small","var(--cc)",cm.sc]].map(([n,c,v])=>'<i style="width:'+v+'%;background:'+c+'"></i>').join("")+'</div><div class="legend">'+[["Large-cap","var(--ca)",cm.lc],["Mid-cap","var(--cb)",cm.mc],["Small-cap","var(--cc)",cm.sc]].map(([n,c,v])=>'<span><i style="border-color:'+c+'"></i>'+n+' <b class="mono" style="color:var(--ink)">'+v.toFixed(0)+'%</b></span>').join("")+'</div>'+(covd<0.995?'<div class="hint">Covers '+Math.round(covd*100)+'% of the mix\'s equity; the rest has no market-cap split in our data.</div>':'')+'</div>'}
+ /* strategy profile */
+ h+='<div class="card"><h2>Strategy profile</h2><div class="sub">What the schemes are classified as, and what the latest disclosure shows. Not a view on how the managers think.</div>'+
+  sch.map((s,i)=>'<div class="kv"><span><i class="dot" style="display:inline-block;background:'+COL[i]+';margin:0 6px 0 0"></i>'+esc(s.name.split(" ")[0])+'</span><b>'+esc(s.cat.replace(" Fund",""))+'</b></div>').join("")+
+  (comp.some(Boolean)?'<div class="kv"><span>Equity share of the mix (latest disclosure)</span><b>'+comp.reduce((a,c,i)=>a+(c?c.e*w[i]/100:0),0).toFixed(0)+'%'+(comp.every(Boolean)?'':' of the part we have data for')+'</b></div>':'')+
+  '</div>';return h}
+function flagsHTML(R){const{sch,st,sim,po}=R;const f=[];const ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16.5v.5"/></svg>';
+ const add=(t,b)=>f.push('<div class="flag">'+ic+'<div><b>'+t+'</b><span>'+b+'</span></div></div>');
+ add("Sector split, unique stock count, concentration (HHI) and the full overlap chart are not shown","Our data holds only each scheme's top-10 stocks. There is no full portfolio, ISIN or sector per stock. These come once full monthly portfolios are collected.");
+ add("Long, short, gross and net derivative exposure are not shown","No verified derivative exposure data is held for these schemes, and we do not estimate it.");
+ add("3-year and 5-year periods are not offered","The oldest NAV we hold is from "+fmtD(D.dates[0])+". Most SIFs launched in 2025–26.");
+ const young=sch.reduce((a,s)=>s.i0>a.i0?s:a,sch[0]);add("The common period starts when the youngest scheme did","The period begins "+fmtD(D.dates[young.i0])+", set by "+esc(young.name)+". Older history of the other schemes is not used, so the schemes are compared on the same days.");
+ const need=[];if(sim.n<60)need.push("volatility, beta and the risk shares need 60 common trading days");if(sim.n<120)need.push("Sharpe, Sortino and bad-day size need 120");if(need.length)add("Some measures are hidden for this period","This mix has "+sim.n+" common trading days: "+need.join("; ")+".");
+ sch.forEach(s=>{const x=D.fs[s.id]||{};const m=[];if(!x.top)m.push("top-10 stocks");if(x.eq==null)m.push("asset split");if(x.lc==null)m.push("market-cap split");if(m.length)add(esc(s.name)+": missing in our factsheet data","No "+m.join(", ")+" is held for this scheme yet, so those parts of the page leave it out.")});
+ if(!st.bmOK)add("Benchmark line unavailable for this period","Benchmark values are missing for some of the mix's dates.");
+ return f.join("")}
+function assetStrip(R){const{sch,w}=R;const f=sch.map(s=>D.fs[s.id]);if(f.some(x=>!x||x.eq==null))return"";const g=k=>f.reduce((a,x,i)=>a+(x[k]||0)*w[i]/100,0);const known=f.every(x=>x.debt!=null);
+ const parts=[["Equity","#0b6e6e",g("eq")]].concat(known||f.some(x=>x.debt!=null)?[["Debt","#8a5cc9",g("debt")]]:[]).concat([["Cash","#8a5a00",g("cash")]]);const tot=parts.reduce((a,x)=>a+x[2],0);const rest=Math.max(0,100-tot);if(rest>0.5)parts.push(["Not in our data","#c9d3d3",rest]);const den=Math.max(100,tot);
+ return '<div><h5>Asset mix (latest factsheet)</h5><div class="ab2">'+parts.map(p=>'<i style="width:'+(p[2]/den*100).toFixed(1)+'%;background:'+p[1]+'"></i>').join("")+'</div><div class="lg2">'+parts.map(p=>'<span><u style="background:'+p[1]+'"></u>'+p[0]+' '+p[2].toFixed(0)+'%</span>').join("")+'</div></div>'}
+function monthTiles(R){const m=R.mon.slice(-12);const mx=Math.max(...m.map(x=>Math.abs(x.r)),0.01);return '<div class="mt">'+m.map(x=>{const a=Math.min(1,Math.abs(x.r)/mx);const c=x.r>=0?"15,122,73":"179,56,44";return '<div style="background:rgba('+c+','+(0.12+a*0.5).toFixed(2)+')"><small>'+MONTHS[+x.k.slice(5)-1]+(x.part?"*":"")+'</small><b>'+pct(x.r,1)+'</b></div>'}).join("")+'</div>'}
+function picHTML(R){const{sch,w,st,sim}=R;
+ const ser=[{name:"MIXLAB mix",y:sim.idx,color:MIXC,w:2.4}];if(st.bmOK)ser.push({name:S.bm,y:st.bmIdx,color:"var(--bmk)",dash:true,w:1.6});
+ const g=lineChart("c_pic",ser,sim.dates,{fmt:v=>v.toFixed(0),h:115,aria:"Growth of 100"});
+ return '<div class="pic"><div class="ph"><div><b>MIX<i>LAB</i></b><div style="font-size:10px;color:#566362;margin-top:1px">SIF Radar · hypothetical mix of existing SIF schemes</div></div><small>'+fmtD(sim.dates[0])+' to '+fmtD(sim.dates[sim.dates.length-1])+'<br>'+Math.round(st.days)+' days · monthly reset to your split</small></div>'+
+ '<div class="pm">'+sch.map((s,i)=>'<span><i class="dot" style="background:'+COL[i]+';margin:0;width:10px;height:10px;display:inline-block"></i>'+"ABC"[i]+' · '+esc(s.name)+' <b>'+w[i]+'%</b></span>').join("")+'</div>'+
+ '<div class="hl">₹1,00,000 would have become <b class="'+(st.total>=0?'up':'dn')+'">'+inr(100000*(1+st.total))+'</b> ('+pct(st.total)+')'+(st.bmOK?' · '+esc(S.bm)+' '+pct(st.bmTotal):'')+'</div>'+
+ '<div><h5>Growth of ₹100</h5>'+g+'</div>'+
+ '<div><h5>Mix vs each scheme</h5>'+cmpTable(R,[["Returns and risk",["abs","cagr","vol","mdd","sharpe"]]],true)+'</div>'+
+ '<div class="two"><div><h5>Risk and return map</h5>'+riskMap(R,true)+'</div><div><h5>Last months</h5>'+monthTiles(R)+'<div style="height:10px"></div>'+assetStrip(R)+'</div></div>'+
+ '<div class="ft">MIXLAB creates a hypothetical combination of existing SIF schemes for research and analytical purposes. It does not create a new SIF or an AMC-managed product. * CAGR under one year is only indicative. Simulated results are not actual investor returns or guarantees of future performance. Source: SIF Radar NAV data to '+fmtD(D.asof)+'; factsheet data as loaded. Consult your Personal Finance Professional (PFP) before taking a decision.<br>www.sifradar.in · Deep Pocket Fintech Pvt Ltd · ARN-281808</div></div>'}
+function fitPic(){document.querySelectorAll(".pw").forEach(w=>{const p=w.firstElementChild;if(!p||!w.clientWidth)return;const sc=w.clientWidth/620;p.style.transform="scale("+sc+")";w.style.height=(877*sc)+"px"})}
+function renderDisc(){$("#b8").innerHTML='<ul class="how"><li><b>Combined value.</b> We start with ₹100 split as you chose. Each scheme grows by its own daily NAV change. On the first trading day of every month the mix is reset to your split. Between resets each scheme\'s share drifts with its performance.</li><li><b>Same days only.</b> Only days when every selected scheme has a NAV are used. Missing days are never filled and never treated as zero. Weekend rows that only repeat Friday\'s NAV are dropped, as in the SIF Radar risk figures.</li><li><b>Risk and ratios.</b> Volatility = standard deviation of daily returns × √252. Drawdown is measured from the running high of the mix. Sharpe and Sortino use a risk-free rate of '+D.rf.toFixed(2)+'% (repo '+D.repo.toFixed(2)+'% as on '+fmtD(D.repoAsOf)+' + '+D.spread.toFixed(2)+'% spread). Beta is covariance with the benchmark ÷ benchmark variance.</li><li><b>Benchmarks.</b> Total-return indices; on a day with no index value the last available value is used for the benchmark only.</li><li><b>Holdings.</b> Stock exposure = your split × the stock\'s weight in each scheme\'s top-10 list. Overlap = the smaller of the two weights, added across common stocks.</li><li><b>Expenses.</b> NAVs already include expenses; nothing is deducted twice.</li><li><b>Mix versus each scheme.</b> Each scheme in the comparison table is run on its own over exactly the same dates as the mix (no monthly reset is needed for one scheme), using the same formulas.</li><li><b>Absolute return and CAGR.</b> Absolute return = last value ÷ first value − 1. CAGR = (1 + absolute return)^(365.25 ÷ calendar days) − 1. Under one year it is only an annualised extrapolation and is marked with *. It is not shown for periods under 30 days.</li><li><b>Risk and return map.</b> Across: absolute return over the period. Up: yearly standard deviation (same method as the Fund Personality map).</li></ul><p><b>Data dates:</b> NAV to '+fmtD(D.asof)+' · Holdings and asset mix from the latest AMC factsheet loaded (month-end, shown beside each section).</p>';$("#disc").innerHTML='<p>MIXLAB creates a hypothetical combination of existing SIF schemes for research and analytical purposes. It does not create a new SIF or an AMC-managed product. Historical simulated returns and portfolio characteristics are based on disclosed data and selected assumptions. They are not actual investor returns or guarantees of future performance.</p><p>Consult your Personal Finance Professional (PFP) before taking a decision.</p><p>SIF Radar · Deep Pocket Fintech Pvt Ltd · ARN-281808</p>'}
+/* ---------- events ---------- */
+let G=null,busy=false;
+function markStale(){if(G){$("#stale").hidden=false;$("#res").classList.add("dim")}}
+function startGen(){if(busy)return;busy=true;G=JSON.parse(JSON.stringify(S));const steps=["Lining up NAV dates…","Applying your split and monthly reset…","Calculating returns and risk…","Drawing the charts and tables…"];
+ $("#stale").hidden=true;$("#res").hidden=true;$("#res").classList.remove("dim");const pr=$("#proc");pr.hidden=false;const bar=pr.querySelector(".bar");bar.innerHTML="<i></i>";let k=0;$("#procT").textContent=steps[0];const iv=setInterval(()=>{k=Math.min(k+1,steps.length-1);$("#procT").textContent=steps[k]},500);
+ pr.scrollIntoView({behavior:"smooth",block:"center"});
+ setTimeout(()=>{clearInterval(iv);renderResults();pr.hidden=true;$("#res").hidden=false;fitPic();busy=false;requestAnimationFrame(()=>$("#as2").scrollIntoView({behavior:"smooth",block:"start"}))},2000)}
+window.addEventListener("resize",fitPic);
+let OPEN=1;
+let tmr;const refresh=()=>{renderBuilder();markStale()};
+document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;const a=t.dataset.act;
+ if(a==="close"){closeSheet();return}
+ if(a==="info"){const x=INFO[t.dataset.k];openSheet(x[0],'<p style="margin:0;font-size:14px;line-height:1.55">'+esc(x[1])+'</p>');return}
+ if(a==="plan"){if(S.plan!==t.dataset.v){S.plan=t.dataset.v;S.sel=S.sel.map(id=>{const s=SBY[id];const m=D.schemes.find(q=>q.plan===S.plan&&groupKey(q)===groupKey(s));return m?m.id:id});refresh()}return}
+ if(a==="pick"){openPick(+t.dataset.i);return}
+ if(a==="choose"){S.sel[pickSlot]=t.dataset.id;closeSheet();S.period="full";refresh();return}
+ if(a==="add"){const used=S.sel.map(id=>groupKey(SBY[id]));const c=pool().filter(s=>s.n2>=60&&!used.includes(groupKey(s))).sort((x,y)=>y.n2-x.n2)[0];if(c){S.sel.push(c.id);equal();S.period="full";refresh()}return}
+ if(a==="rm"){S.sel.splice(+t.dataset.i,1);equal();S.period="full";refresh();return}
+ if(a==="eq"){equal();refresh();return}
+ if(a==="reset"){S=JSON.parse(JSON.stringify(DEF));refresh();return}
+ if(a==="per"){S.period=t.dataset.v;refresh();return}
+ if(a==="gen"){startGen();return}
+ if(a==="pdf"){doPdf(t);return}
+ if(a==="pic"){doPic(t);return}
+ if(a==="roll"){window.__rk=+t.dataset.v;renderResults();return}});
+document.addEventListener("input",e=>{const t=e.target;if(t.dataset.act==="wr"){setWeight(+t.dataset.i,+t.value);const sl=document.querySelectorAll('[data-act="wr"]'),nb=document.querySelectorAll('[data-act="wn"]');S.w.forEach((x,i)=>{if(i!==+t.dataset.i)sl[i].value=x;nb[i].value=x});document.querySelector(".abar").innerHTML=S.w.map((x,i)=>'<i style="width:'+x+'%;background:'+COL[i]+'"></i>').join("");markStale()}});
+document.addEventListener("change",e=>{const t=e.target;if(t.dataset.act==="wn"){setWeight(+t.dataset.i,parseFloat(t.value));refresh()}if(t.dataset.act==="bm"){S.bm=t.value;markStale()}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
+/* ---------- downloads: one-page picture (canvas, 2480 x 3508) and full PDF (jsPDF, self-hosted, loaded on press) ---------- */
+let LASTR=null;
+const BASEP=/^\/sifradar(\/|$)/.test(location.pathname)?"/sifradar":"";
+function loadJsPdf(){return new Promise((ok,no)=>{if(window.jspdf)return ok(window.jspdf);const sc=document.createElement("script");sc.src=BASEP+"/vendor/jspdf.umd.min.js";sc.onload=()=>window.jspdf?ok(window.jspdf):no(new Error("pdf"));sc.onerror=()=>no(new Error("pdf"));document.head.appendChild(sc)})}
+function dlBlob(blob,name){const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000)}
+const fname=R=>"SIFRadar-MIXLAB-"+R.sim.dates[R.sim.dates.length-1]+".";
+function drawOnePager(R){
+ const SC=4,W=620,H=877,cv=document.createElement("canvas");cv.width=W*SC;cv.height=H*SC;const c=cv.getContext("2d");c.scale(SC,SC);
+ const INK="#14282a",MU="#566362",LN="#e5e8ea",SO="#f5f7f7",AC="#0b6e6e",ACS="#eef6f5",GD="#0f7a49",BD="#b3382c",WN="#8a5a00",CL=["#2f6fd0","#8a5cc9","#c2478f"],BMC="#7d8a89";
+ const FU=(w,s)=>w+" "+s+"px Manrope, system-ui, sans-serif",FM=s=>"500 "+s+"px 'IBM Plex Mono', ui-monospace, monospace";
+ const T=(s,x,y,f,col,al)=>{c.font=f;c.fillStyle=col||INK;c.textAlign=al||"left";c.textBaseline="alphabetic";c.fillText(s,x,y)};
+ const wd=(s,f)=>{c.font=f;return c.measureText(s).width};
+ const RR=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}};
+ const wrap=(s,x,y,mw,f,col,lh)=>{c.font=f;const words=s.split(" ");let l="";for(const w of words){const t=l?l+" "+w:w;if(c.measureText(t).width>mw&&l){T(l,x,y,f,col);y+=lh;l=w}else l=t}if(l){T(l,x,y,f,col);y+=lh}return y};
+ const{sch,w,st,sim,fst}=R;const M=20,CW=W-2*M;
+ c.fillStyle="#fff";c.fillRect(0,0,W,H);
+ /* header */
+ T("MIX",M,34,FU(800,19),INK);T("LAB",M+wd("MIX",FU(800,19)),34,FU(800,19),AC);
+ T("SIF Radar · hypothetical mix of existing SIF schemes",M,47,FU(500,10),MU);
+ T(fmtD(sim.dates[0])+" to "+fmtD(sim.dates[sim.dates.length-1]),W-M,30,FU(500,10),MU,"right");
+ T(Math.round(st.days)+" days · monthly reset to your split",W-M,43,FU(500,10),MU,"right");
+ c.fillStyle=AC;c.fillRect(M,54,CW,2);
+ /* schemes */
+ let x=M,y=72;sch.forEach((s,i)=>{const lab="ABC"[i]+" · "+s.name+" ",pw=w[i]+"%",tw=wd(lab,FU(500,11))+wd(pw,FU(800,11))+18;if(x+tw>W-M&&x>M){x=M;y+=15}
+  c.fillStyle=CL[i];c.beginPath();c.arc(x+5,y-3.5,4.5,0,6.283);c.fill();T(lab,x+14,y,FU(500,11),INK);T(pw,x+14+wd(lab,FU(500,11)),y,FU(800,11),INK);x+=tw+12});
+ /* headline */
+ y+=26;const h1="₹1,00,000 would have become ";T(h1,M,y,FU(500,13),INK);let hx=M+wd(h1,FU(500,13));const hv=inr(100000*(1+st.total));T(hv,hx,y,FM(20),st.total>=0?GD:BD);hx+=wd(hv,FM(20))+6;
+ const h2="("+pct(st.total)+")"+(st.bmOK?" · "+S.bm+" "+pct(st.bmTotal):"");T(h2,hx,y,FU(500,12),INK);
+ /* growth chart */
+ y+=22;T("GROWTH OF ₹100",M,y,FU(800,10),AC);const cy0=y+8,ch=135,cx0=M+30,cw=CW-34;
+ const ser=[{y:sim.idx,c:AC,w:2.2}];if(st.bmOK)ser.push({y:st.bmIdx,c:BMC,w:1.5,d:[4,3]});
+ let lo=Infinity,hi=-Infinity;ser.forEach(s=>s.y.forEach(v=>{if(v<lo)lo=v;if(v>hi)hi=v}));const tk=niceTicks(lo,hi,4);lo=Math.min(lo,tk[0]);hi=Math.max(hi,tk[tk.length-1]);
+ const X=i=>cx0+i/(sim.idx.length-1)*cw,Y=v=>cy0+ch-(v-lo)/(hi-lo)*ch;
+ tk.forEach(v=>{c.strokeStyle=LN;c.lineWidth=.7;c.setLineDash([2,3]);c.beginPath();c.moveTo(cx0,Y(v));c.lineTo(cx0+cw,Y(v));c.stroke();c.setLineDash([]);T(String(Math.round(v)),cx0-5,Y(v)+3,FU(500,9),MU,"right")});
+ ser.slice().reverse().forEach(s=>{c.strokeStyle=s.c;c.lineWidth=s.w;c.setLineDash(s.d||[]);c.beginPath();s.y.forEach((v,i)=>{i?c.lineTo(X(i),Y(v)):c.moveTo(X(i),Y(v))});c.stroke();c.setLineDash([])});
+ [0,Math.floor((sim.dates.length-1)/2),sim.dates.length-1].forEach((i,k)=>T(fmtM(sim.dates[i]),X(i),cy0+ch+13,FU(500,9),MU,k===0?"left":k===2?"right":"center"));
+ /* table */
+ y=cy0+ch+34;T("MIX VS EACH SCHEME",M,y,FU(800,10),AC);y+=12;
+ const lg=sch.map((s,i)=>"ABC"[i]+" "+s.name).join("   ");wrap(lg,M,y,CW,FU(500,9),MU,11);y+=4;
+ const cols=[st].concat(fst),rows=[["Absolute return","abs"],["CAGR (yearly)*","cagr"],["Volatility","vol"],["Worst fall","mdd"],["Sharpe","sharpe"]];
+ const lw=150,cwid=(CW-lw)/cols.length,rh=22;
+ RR(M,y,CW,rh*(rows.length+1),8,null,LN);RR(M,y,CW,rh,0,SO);c.fillStyle=ACS;c.fillRect(M+lw,y+rh,cwid,rh*rows.length);
+ T("Parameter",M+9,y+15,FU(700,11),INK);["MIXLAB"].concat(sch.map((s,i)=>"ABC"[i])).forEach((n,j)=>{const cx=M+lw+cwid*j+cwid/2;if(j>0){c.fillStyle=CL[j-1];c.beginPath();c.arc(cx-11,y+11,4.5,0,6.283);c.fill();T(n,cx-3,y+15,FU(800,11),INK)}else T(n,cx,y+15,FU(800,11),AC,"center")});
+ rows.forEach(([lab,k],ri)=>{const yy=y+rh*(ri+1);c.strokeStyle=LN;c.lineWidth=1;c.beginPath();c.moveTo(M,yy);c.lineTo(M+CW,yy);c.stroke();T(lab,M+9,yy+15,FU(600,11),INK);
+  const d=TR[k];cols.forEach((o,j)=>{const v=d.f(o),cx=M+lw+cwid*j+cwid/2;if(v==null||Number.isNaN(v))T("n/a",cx,yy+15,FU(500,10.5),MU,"center");else T(d.fmt(v),cx,yy+15,FM(11),d.sg?(v>=0?GD:BD):INK,"center")})});
+ y+=rh*(rows.length+1)+22;
+ /* risk map (left) */
+ const mx0=M,mw=300,mh=250;T("RISK AND RETURN MAP",M,y,FU(800,10),AC);
+ const pts=[{k:"MIX",x:st.total*100,y:st.vol==null?null:st.vol*100,c:AC,r:11}];fst.forEach((o,i)=>pts.push({k:"ABC"[i],x:o.total*100,y:o.vol==null?null:o.vol*100,c:CL[i],r:8.5}));
+ const ok=pts.filter(p=>p.y!=null),bm=(st.bmOK&&st.bmVol!=null)?{k:"BM",x:st.bmTotal*100,y:st.bmVol*100,bm:1,r:8}:null;
+ if(!ok.length||st.vol==null)T("Needs 60 common trading days.",M,y+30,FU(500,10),MU);
+ else{const all=bm?ok.concat([bm]):ok;let xl=Math.min(...all.map(p=>p.x)),xh=Math.max(...all.map(p=>p.x)),yl=Math.min(...all.map(p=>p.y)),yh=Math.max(...all.map(p=>p.y));const px=(xh-xl)*.22||1,py=(yh-yl)*.25||1;xl-=px;xh+=px;yl=Math.max(0,yl-py);yh+=py;
+  const xt=niceTicks(xl,xh,5),yt=niceTicks(yl,yh,5);xl=Math.min(xl,xt[0]);xh=Math.max(xh,xt[xt.length-1]);yl=Math.min(yl,yt[0]);yh=Math.max(yh,yt[yt.length-1]);
+  const L=34,Rr=8,T0=y+12,B=30,PX=v=>mx0+L+(v-xl)/(xh-xl)*(mw-L-Rr),PY=v=>T0+(mh-B-12)-(v-yl)/(yh-yl)*(mh-B-12);
+  xt.forEach(v=>{c.strokeStyle=LN;c.lineWidth=.7;c.setLineDash([2,3]);c.beginPath();c.moveTo(PX(v),T0);c.lineTo(PX(v),PY(yl));c.stroke();c.setLineDash([]);T(v.toFixed(xt[1]-xt[0]<1?1:0)+"%",PX(v),PY(yl)+12,FU(500,8.5),MU,"center")});
+  yt.forEach(v=>{c.strokeStyle=LN;c.lineWidth=.7;c.setLineDash([2,3]);c.beginPath();c.moveTo(mx0+L,PY(v));c.lineTo(mx0+mw-Rr,PY(v));c.stroke();c.setLineDash([]);T(v.toFixed(yt[1]-yt[0]<1?1:0)+"%",mx0+L-4,PY(v)+3,FU(500,8.5),MU,"right")});
+  T("Return over the period",mx0+L+(mw-L-Rr)/2,PY(yl)+25,FU(600,9),INK,"center");c.save();c.translate(mx0+9,T0+(mh-B-12)/2);c.rotate(-Math.PI/2);T("Standard deviation, yearly",0,0,FU(600,9),INK,"center");c.restore();
+  all.slice().sort((a,b)=>(a.r===11)-(b.r===11)).forEach(p=>{const cx=PX(p.x),cyy=PY(p.y);c.beginPath();c.arc(cx,cyy,p.r,0,6.283);
+   if(p.bm){c.setLineDash([3,2]);c.strokeStyle=BMC;c.lineWidth=1.6;c.stroke();c.setLineDash([]);T("BM",cx,cyy+3,FU(800,8),MU,"center")}
+   else{c.fillStyle=p.c+"66";c.fill();c.strokeStyle=p.c;c.lineWidth=p.k==="MIX"?2.6:1.8;c.stroke();T(p.k,cx,cyy+3.5,FU(800,p.k==="MIX"?8.5:9.5),INK,"center")}})}
+ /* right column */
+ const rx=M+mw+16,rw=W-M-rx;T("LAST MONTHS",rx,y,FU(800,10),AC);
+ const mons=R.mon.slice(-12),mxa=Math.max(...mons.map(q=>Math.abs(q.r)),0.01),tw=(rw-12)/4;
+ mons.forEach((q,i)=>{const col=i%4,row=Math.floor(i/4),tx=rx+col*(tw+4),ty=y+8+row*40,a=Math.min(1,Math.abs(q.r)/mxa),rgb=q.r>=0?"15,122,73":"179,56,44";RR(tx,ty,tw,36,6,"rgba("+rgb+","+(0.12+a*0.5).toFixed(2)+")");
+  T(MONTHS[+q.k.slice(5)-1]+(q.part?"*":""),tx+tw/2,ty+14,FU(600,9),INK,"center");T(pct(q.r,1),tx+tw/2,ty+28,FM(10.5),INK,"center")});
+ const f=sch.map(s=>D.fs[s.id]);
+ if(!f.some(q=>!q||q.eq==null)){const g=k=>f.reduce((a,q,i)=>a+(q[k]||0)*w[i]/100,0);const parts=[["Equity",AC,g("eq")]];if(f.some(q=>q.debt!=null))parts.push(["Debt","#8a5cc9",g("debt")]);parts.push(["Cash",WN,g("cash")]);const tot=parts.reduce((a,q)=>a+q[2],0);if(100-tot>0.5)parts.push(["Not in our data","#c9d3d3",100-tot]);
+  const ay=y+8+3*40+26;T("ASSET MIX (LATEST FACTSHEET)",rx,ay-8,FU(800,10),AC);const den=Math.max(100,tot);let bx=rx;c.save();c.beginPath();c.roundRect(rx,ay,rw,14,7);c.clip();parts.forEach(p=>{const bw=p[2]/den*rw;c.fillStyle=p[1];c.fillRect(bx,ay,bw,14);bx+=bw});c.restore();
+  let lx=rx,ly=ay+30;parts.forEach(p=>{const s=p[0]+" "+p[2].toFixed(0)+"%",ww=wd(s,FU(500,9.5))+16;if(lx+ww>rx+rw&&lx>rx){lx=rx;ly+=13}c.fillStyle=p[1];c.beginPath();c.arc(lx+4,ly-3,3.5,0,6.283);c.fill();T(s,lx+11,ly,FU(500,9.5),MU);lx+=ww+4})}
+ /* footer */
+ const fy=H-62;c.fillStyle=LN;c.fillRect(M,fy-8,CW,1);
+ let yy=wrap("* CAGR under one year is only indicative. MIXLAB creates a hypothetical combination of existing SIF schemes for research and analytical purposes. It does not create a new SIF or an AMC-managed product. Simulated results are not actual investor returns or guarantees of future performance. Source: SIF Radar NAV data to "+fmtD(D.asof)+"; factsheet data as loaded. Consult your Personal Finance Professional (PFP) before taking a decision.",M,fy+4,CW,FU(500,8.5),MU,11.5);
+ T("www.sifradar.in · Deep Pocket Fintech Pvt Ltd · ARN-281808",M,yy+3,FU(700,8.5),MU);
+ return cv}
+async function doPic(btn){const old=btn.textContent;btn.disabled=true;btn.textContent="Preparing…";try{await document.fonts.load("800 19px Manrope");await document.fonts.load("500 11px 'IBM Plex Mono'");const cv=drawOnePager(LASTR);const blob=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",.95));if(!blob)throw 0;dlBlob(blob,fname(LASTR)+"jpg")}catch(e){btn.textContent="Could not make the picture, try again";setTimeout(()=>{btn.textContent=old},2500);btn.disabled=false;return}btn.textContent=old;btn.disabled=false}
+async function doPdf(btn){const old=btn.textContent;btn.disabled=true;btn.textContent="Preparing…";const R=LASTR;
+ try{const J=await loadJsPdf();await document.fonts.load("800 19px Manrope");await document.fonts.load("500 11px 'IBM Plex Mono'");
+  const doc=new J.jsPDF({unit:"mm",format:"a4"}),Wp=210,Hp=297,Mg=15,CWp=Wp-2*Mg;
+  const A=t=>String(t==null?"":t).replace(/[\u2013\u2014\u2212]/g,"-").replace(/\u20b9/g,"Rs ").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u00b7/g,"|").replace(/[^\x20-\x7e\xa0-\xff]/g,"");
+  const cv=drawOnePager(R);doc.addImage(cv.toDataURL("image/jpeg",.93),"JPEG",0,0,Wp,Hp);
+  doc.addPage();let y=Mg;const NAVY=[11,29,36],TEAL=[11,110,110],MUT=[86,99,98],LINE=[229,232,234],HEAD=[238,246,245];
+  const col=c=>doc.setTextColor(c[0],c[1],c[2]);const ensure=n=>{if(y+n>Hp-18){doc.addPage();y=Mg}};
+  const H1=(t)=>{y+=3;ensure(14);doc.setFont("helvetica","bold");doc.setFontSize(12);col(TEAL);doc.text(A(t),Mg,y);y+=2;doc.setDrawColor(11,110,110);doc.line(Mg,y,Mg+CWp,y);y+=6};
+  const P=(t,sz,c,b)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz||9);col(c||NAVY);doc.splitTextToSize(A(t),CWp).forEach(l=>{ensure(5);doc.text(l,Mg,y);y+=4.3});y+=1};
+  doc.setFont("helvetica","bold");doc.setFontSize(16);col(NAVY);doc.text("MIXLAB | full details",Mg,y);y+=6;
+  P(R.sch.map((s,i)=>"ABC"[i]+": "+s.name+" "+R.w[i]+"%").join("   |   "),9,MUT);
+  P("Period "+fmtD(R.sim.dates[0])+" to "+fmtD(R.sim.dates[R.sim.dates.length-1])+" ("+Math.round(R.st.days)+" days, "+R.st.n+" common trading days). Monthly reset to the chosen split. Benchmark: "+S.bm+". Hypothetical, not actual investor returns.",9,MUT);y+=2;
+  H1("Mix versus each scheme (same dates, same method)");
+  const cols=[R.st].concat(R.fst),keys=["abs","cagr","vol","ddv","mdd","rec","sharpe","sortino","beta","var","up"],lw=58,cw=(CWp-lw)/cols.length;
+  doc.setFillColor(238,246,245);doc.rect(Mg,y-4,CWp,6.5,"F");doc.setFont("helvetica","bold");doc.setFontSize(8.5);col(NAVY);doc.text("Parameter",Mg+2,y);["MIXLAB"].concat(R.sch.map((s,i)=>"Scheme "+"ABC"[i])).forEach((n,j)=>doc.text(n,Mg+lw+cw*j+cw/2,y,{align:"center"}));y+=6;
+  keys.forEach(k=>{const d=TR[k];ensure(6);doc.setFont("helvetica","normal");doc.setFontSize(8.5);col(NAVY);doc.text(A(d.l+(d.star&&R.st.short?" *":"")),Mg+2,y);cols.forEach((o,j)=>{const v=d.f(o);doc.setFont("courier","normal");col(MUT);doc.setTextColor(...(v==null||Number.isNaN(v)?MUT:NAVY));doc.text(A(v==null||Number.isNaN(v)?"n/a":d.fmt(v)),Mg+lw+cw*j+cw/2,y,{align:"center"})});doc.setDrawColor(...LINE);doc.line(Mg,y+1.8,Mg+CWp,y+1.8);y+=6});
+  if(R.st.short)P("* CAGR is annualised from only "+Math.round(R.st.days)+" days, so it is indicative only.",8,MUT);
+  y+=2;H1("Month by month (mix)");
+  const full=R.mon;let line="";full.forEach((m,i)=>{line+=MONTHS[+m.k.slice(5)-1]+" "+m.k.slice(2,4)+(m.part?"*":"")+": "+pct(m.r)+"    ";if((i+1)%4===0||i===full.length-1){P(line,8.5,NAVY);line=""}});
+  H1("Where the gain and risk came from");
+  const tp=R.sim.pts.reduce((a,b)=>a+b,0),rc=R.sim.comp.map(cc=>cov(cc,R.sim.rp)/cov(R.sim.rp,R.sim.rp));
+  R.sch.forEach((s,i)=>P("Scheme "+"ABC"[i]+" ("+s.name+"): split "+R.w[i]+"%, gain made Rs "+R.sim.pts[i].toFixed(1)+" of Rs "+tp.toFixed(1)+" on Rs 100"+(R.sim.n>=60?", share of ups and downs "+pc2(rc[i],0):"")+".",8.5,NAVY));
+  H1("What the mix holds");
+  R.sch.forEach((s,i)=>{const f=D.fs[s.id]||{};P("Scheme "+"ABC"[i]+" top-10 stocks"+(f.month?" (factsheet "+f.month+")":"")+": "+(f.top?f.top.map(q=>q[0]+" "+q[1].toFixed(1)+"%").join("; "):"not held in our data yet")+(f.eq!=null?". Equity "+f.eq+"%"+(f.debt!=null?", debt "+f.debt+"%":"")+(f.cash!=null?", cash "+f.cash+"%":"")+".":"."),8,NAVY)});
+  P("Only each scheme's top-10 stocks are held in our data, so overlap and exposure shown on the page are a minimum. Sector split, full portfolio, concentration and derivative exposure are not shown because the data is not held.",8,MUT);
+  H1("How MIXLAB calculates");
+  ["Combined value: start with Rs 100 split as chosen; each scheme grows by its own daily NAV change; on the first trading day of every month the mix is reset to the chosen split.","Only days on which every selected scheme has a NAV are used. Missing days are never filled. Weekend rows that only repeat Friday's NAV are dropped.","Absolute return = last / first - 1. CAGR = (1 + absolute return) ^ (365.25 / calendar days) - 1; under one year it is only an annualised extrapolation.","Volatility = standard deviation of daily returns x sqrt(252). Downside deviation counts only days below the risk-free daily rate. Sharpe = (annualised average return - risk-free) / volatility. Sortino uses downside deviation. Risk-free rate "+D.rf.toFixed(2)+"% (repo "+D.repo.toFixed(2)+"% + "+D.spread.toFixed(2)+"% spread).","Beta = covariance with the benchmark / benchmark variance. Bad-day size = the 5th percentile of daily returns (historical VaR 95%). NAVs already include expenses."].forEach(t=>P("- "+t,8.5,NAVY));
+  y+=2;P("MIXLAB creates a hypothetical combination of existing SIF schemes for research and analytical purposes. It does not create a new SIF or an AMC-managed product. Historical simulated returns and portfolio characteristics are based on disclosed data and selected assumptions. They are not actual investor returns or guarantees of future performance. Data: NAV to "+fmtD(D.asof)+". Consult your Personal Finance Professional (PFP) before taking a decision.",8,MUT);
+  const n=doc.getNumberOfPages();for(let p=2;p<=n;p++){doc.setPage(p);doc.setFont("helvetica","normal");doc.setFontSize(7.5);col(MUT);doc.text("SIF Radar | www.sifradar.in | Deep Pocket Fintech Pvt Ltd | ARN-281808",Mg,Hp-8);doc.text("Page "+p+" of "+n,Wp-Mg,Hp-8,{align:"right"})}
+  dlBlob(doc.output("blob"),fname(R)+"pdf")}catch(e){btn.textContent="Could not make the PDF, try again";setTimeout(()=>{btn.textContent=old},2500);btn.disabled=false;return}
+ btn.textContent=old;btn.disabled=false}
+
+renderBuilder();renderDisc();
+
+}
+})();
+</script>
+</body></html>

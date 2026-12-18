@@ -20,9 +20,12 @@ jobs:
           python-version: '3.12'
       - name: Compute 6M risk parameters from daily NAV
         run: python scripts/compute_parameters.py
+      - name: Build MIXLAB data file
+        continue-on-error: true
+        run: python scripts/build_mixlab.py
       - name: Save if changed
         run: |
           git config user.name "parameters-bot"
           git config user.email "parameters-bot@users.noreply.github.com"
-          git add data/parameters.json
+          git add data/parameters.json data/mixlab.json
           git diff --cached --quiet || (git commit -m "Risk parameters $(date -u +%F)" && git pull --rebase -q && git push)
