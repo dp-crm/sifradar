@@ -2619,12 +2619,14 @@ function newsItem(n){
 function fdate(d){var t=new Date(d+"T00:00:00Z");return t.getUTCDate()+" "+MON[t.getUTCMonth()]+" "+t.getUTCFullYear()}
 /* the date the news itself happened (item date); falls back to the day we listed it */
 function ndate(n){var i=String(n.idate||"").slice(0,10);return /^\d{4}-\d{2}-\d{2}$/.test(i)?i:n.d}
+/* newest news first, by the date shown next to the headline (the news date; the listed day when there is none) */
+function newsByDate(){var a=S.news.slice();a.sort(function(x,y){var dx=ndate(x),dy=ndate(y);return dx<dy?1:dx>dy?-1:(x.d<y.d?1:x.d>y.d?-1:x.rank-y.rank)});return a}
 function renderNewsHome(){
   var b=$("newsHome");if(!b)return;
   if(S.news==null){b.innerHTML="";return}
   var head="<div class=\"radh\"><h2 class=\"t\">SIF News</h2><button type=\"button\" class=\"radmore\" data-go=\"news\">All news →</button></div>";
   if(!S.news.length){b.innerHTML="<div class=\"radar nws\">"+head+"<p class=\"lead\" style=\"margin:8px 0 0\">"+(S.newsErr?"The SIF News sheet could not be read.":"No news yet. The top 5 are added each morning.")+"</p></div>";return}
-  var items=S.news.slice(0,8);
+  var items=newsByDate().slice(0,8);
   var li=function(n,dup){
     var meta="<span class=\"rdrh\"><b>"+esc(n.h)+"</b> <span class=\"rdnd\">"+esc(fdate(ndate(n)))+"</span></span>";
     return n.url?"<a class=\"nwi"+(dup?" dup":"")+"\" href=\""+esc(n.url)+"\" target=\"_blank\" rel=\"noopener noreferrer\""+(dup?" tabindex=\"-1\" aria-hidden=\"true\"":"")+">"+meta+"</a>"
@@ -2697,7 +2699,7 @@ function fillNews(){
   }
   var lim=nf.lim||50,shown=list.slice(0,lim);
   var ch=$("nfChip");if(ch)ch.innerHTML=srch?"<div class=\"nchip\"><span>Searching all news for \u201c"+esc((nf.q||"").trim())+"\u201d</span><button type=\"button\" id=\"nfClr\" aria-label=\"Clear news search\">Clear \u00d7</button></div>":"";
-  var top=$("nfTop");if(top)top.innerHTML=srch?"":"<div class=\"nbox\"><div class=\"nwl\">"+S.news.slice(0,10).map(newsItem).join("")+"</div></div>";
+  var top=$("nfTop");if(top)top.innerHTML=srch?"":"<div class=\"nbox\"><div class=\"nwl\">"+newsByDate().slice(0,10).map(newsItem).join("")+"</div></div>";
   var h=note?"<p class=\"note\">"+note+"</p>":"";
   if(!list.length&&srch)h+="<div class=\"empty\">No headline has all of these words. Try fewer or shorter words.</div>";
   var cur="",grp="";
