@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Turn the Index tab of the SIF factsheet master sheet (values as JSON from the Sheets API)
-into data/factsheet.json, keyed by SIF ID. Public AMC factsheet facts only. The internal
+into data/factsheet.json, keyed by SIF ID. Public AMC factsheet facts only (now also asset mix, cap split, top 10 holdings and the changes note, Index columns R to AA). The internal
 'Status / Note' column is never copied.
 Usage: python3 scripts/build_factsheet.py <values.json> [out.json]"""
 import json,re,sys,datetime
@@ -20,6 +20,15 @@ def docs(t):
             lab=part.split(":")[0].strip() if ":" in part.split("http")[0] else "Document"
             o.append([lab or "Document",m.group(0)])
     return o
+def nm(t):
+    try: return float(str(t).replace(",","").replace("%",""))
+    except: return None
+def top10(t):
+    o=[]
+    for part in re.split(r"\s*;\s*",t):
+        m=re.match(r"(.+?)\s+(-?\d+(?:\.\d+)?)%?$",part.strip())
+        if m:o.append([m.group(1).strip(),float(m.group(2))])
+    return o[:10]
 funds={}
 for r in v[1:]:
     sid=g(r,"SIF ID")
@@ -29,6 +38,13 @@ for r in v[1:]:
        "er":g(r,"Expense Ratio"),"mgr":g(r,"Fund Manager"),"aum":g(r,"AUM"),"aumCr":aum_cr(g(r,"AUM")),
        "web":g(r,"Official Website"),"docs":docs(g(r,"SID / KIM / Other Documents (web address)")),
        "band":band,"asOn":g(r,"Data As On"),"src":g(r,"Source URL"),"month":g(r,"Factsheet Month")}
+    for k,h in (("eq","Equity %"),("debt","Debt %"),("com","Commodity %"),("cash","Cash %"),("der","Derivatives %"),("lc","Large cap %"),("mc","Mid cap %"),("sc","Small cap %")):
+        n=nm(g(r,h))
+        if n is not None:f[k]=n
+    t=top10(g(r,"Top 10 holdings"))
+    if t:f["top"]=t
+    c=g(r,"Changes (previous factsheet to this one)")
+    if c and not re.match(r"^(no change|no factsheet)",c,re.I):f["chg"]=c
     funds[sid]={k:x for k,x in f.items() if x not in ("",None,[])}
 json.dump({"builtAt":datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),"source":"SIF factsheet master sheet (Index tab), read from the AMC factsheets","funds":funds},open(out,"w"),ensure_ascii=False,separators=(",",":"))
 print(len(funds),"funds ->",out)
