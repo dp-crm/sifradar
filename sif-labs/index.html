@@ -138,6 +138,7 @@ tbody tr[data-id]{cursor:pointer}
 .cell .val{font-size:15px}
 .note{font-size:12px;color:var(--muted);margin:4px 0}
 svg text{fill:var(--muted);font:10px var(--mono)}
+.cmptip{position:absolute;z-index:6;pointer-events:none;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;box-shadow:0 8px 24px rgba(0,0,0,.2);padding:9px 11px;min-width:210px;max-width:calc(100% - 12px);font:600 12.5px var(--sans,system-ui,sans-serif)}.cmptd{font-weight:800;font-size:13px;padding-bottom:6px;margin-bottom:5px;border-bottom:1px solid var(--line)}.cmptr{display:flex;align-items:center;gap:7px;padding:2px 0;white-space:nowrap}.cmptr i{width:10px;height:10px;border-radius:50%;flex:none}.cmptn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;font-weight:600;color:var(--muted)}.cmptr b{font-weight:800}.cmptr em{font-style:normal;font-weight:700;min-width:58px;text-align:right}@media(max-width:600px){.cmptip{min-width:0;padding:7px 9px;font-size:11.5px;border-radius:10px}.cmptd{font-size:12px;padding-bottom:4px;margin-bottom:3px}.cmptr{gap:5px}.cmptr em{min-width:50px}}
 .chartbox{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:8px;margin-top:8px}
 footer{margin-top:32px;color:var(--muted);font-size:12px;max-width:80ch}
 
@@ -2954,7 +2955,26 @@ async function cmpDraw(rows){
   var cm=chartMulti(series,null,true);
   box.innerHTML="<div class=\"chartbox\">"+cm.svg.replace(/id="(svg|cur|hd\d+)"/g,'id="c$1"')+"</div>";
   $("cmpLeg").innerHTML=series.map(function(x){var e=x.pts[x.pts.length-1][1];return "<span class=\"cmpli\"><i style=\"background:"+x.color+"\"></i>"+esc(x.label)+" <b class=\""+cls(e)+"\">"+fmtPct(e,1)+"</b></span>"}).join("");
-  $("cmpNote").textContent="Each line shows the percentage change since "+new Date(t0).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+", the first date when every selected fund has a NAV. Past data only.";
+  $("cmpNote").textContent="Each line shows the percentage change since "+new Date(t0).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})+", the first date when every selected fund has a NAV. Past data only. Move the mouse or drag a finger over the graph to see each fund's NAV and change on that day.";
+  /* hover / touch pop-up: date, then each fund's NAV and % change since the start (compare graph only) */
+  var cb=box.querySelector(".chartbox"),sv=$("csvg"),cu=$("ccur");if(!cb||!sv||!cu)return;
+  cb.style.position="relative";var tp=document.createElement("div");tp.className="cmptip";tp.hidden=true;cb.appendChild(tp);
+  var navs=all.map(function(a){return a.filter(function(p){return p[0]>=t0})});
+  function hide(){tp.hidden=true;cu.setAttribute("visibility","hidden");series.forEach(function(x,i){var d=$("chd"+i);if(d)d.setAttribute("visibility","hidden")})}
+  function mv(ev){
+    var b=sv.getBoundingClientRect(),px=(ev.clientX-b.left)/b.width*cm.W,t=cm.x0+(px-cm.L)/(cm.W-cm.L-cm.R)*(cm.x1-cm.x0);t=Math.max(cm.x0,Math.min(cm.x1,t));
+    var fp=atOrBefore(series[0].pts,t)||series[0].pts[0];t=fp[0];var X=cm.X(t);
+    cu.setAttribute("x1",X);cu.setAttribute("x2",X);cu.setAttribute("visibility","visible");
+    var rowsT=[];series.forEach(function(x,i){var q=atOrBefore(x.pts,t),d=$("chd"+i);if(q&&d){d.setAttribute("cx",cm.X(q[0]).toFixed(1));d.setAttribute("cy",cm.Y(q[1]).toFixed(1));d.setAttribute("visibility","visible")}
+      var nv=atOrBefore(navs[i],t);rowsT.push({c:x.color,n:shNm(rows[i]).replace(/\s+Long[\s-]*Short(\s+(Fund|SIF))?$/i,""),p:q?q[1]:null,v:nv?nv[1]:null})});
+    rowsT.sort(function(a,b2){return (b2.p==null?-1e9:b2.p)-(a.p==null?-1e9:a.p)});
+    var dt=new Date(t);
+    tp.innerHTML="<div class=\"cmptd\">"+dt.getUTCDate()+" "+MON[dt.getUTCMonth()]+" "+dt.getUTCFullYear()+"</div>"+rowsT.map(function(r){return "<div class=\"cmptr\"><i style=\"background:"+r.c+"\"></i><span class=\"cmptn\">"+esc(r.n)+"</span><b>"+(r.v!=null?"\u20b9"+r.v.toFixed(2):"\u2013")+"</b><em class=\""+cls(r.p)+"\">"+(r.p!=null?fmtPct(r.p):"\u2013")+"</em></div>"}).join("");
+    tp.hidden=false;var cr=cb.getBoundingClientRect(),cx=b.left-cr.left+X/cm.W*b.width,w=tp.offsetWidth,left=cx+14;if(left+w>cr.width-6)left=cx-14-w;left=Math.max(6,left);
+    tp.style.left=left+"px";tp.style.top=(b.top-cr.top+10)+"px"}
+  sv.addEventListener("pointermove",mv);sv.addEventListener("pointerdown",mv);
+  sv.addEventListener("pointerleave",function(ev){if(ev.pointerType==="mouse")hide()});
+  document.addEventListener("pointerdown",function f(ev){if(!document.body.contains(cb)){document.removeEventListener("pointerdown",f);return}if(!cb.contains(ev.target))hide()});
 }
 function renderShort(){
   var b=$("shortBox");if(!b)return;
