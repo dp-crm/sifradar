@@ -219,7 +219,7 @@ function backendHtml(issues){
     if(h.triggers){var n=0,names=[];Object.keys(h.triggers).forEach(function(k){n+=h.triggers[k];names.push(esc(k)+(h.triggers[k]>1?" ×"+h.triggers[k]:""))});out.push(li("Timers in the project",'<span class="num">'+n+' of 20</span>',names.join(", ")));if(n>=19)issues.push({k:"warn",t:"Apps Script timers are almost at the limit of 20."})}
     var bk=Object.keys(h.beats||{});
     if(bk.length)bk.sort().forEach(function(k){var t=new Date(h.beats[k]);out.push(li("Job "+esc(k)+" last ran",esc(ago(t))))});
-    else out.push(li("Job heartbeats",'<span class="muted">not connected</span>',"Add anBeat_('nav') at the end of a job to see when it last ran here."));
+    else out.push(li("Job heartbeats",'<span class="muted">waiting for first run</span>',"Appears after the nightly jobs run once with the updated 07_Nightly.gs."));
   }
   return '<div class="list">'+out.join("")+'</div>';
 }
