@@ -1407,7 +1407,7 @@ html.mm .lq-news .nwsw:active .nwst{animation-play-state:paused!important}
 
 /* first paint (19 Dec 2026): show the page the address asks for before the script runs, keep the ticker's space, so nothing jumps */
 html[data-rt]:not([data-rt="boards"]) #v-boards{display:none!important}
-html[data-rt="quart"] #v-quart,html[data-rt="find"] #v-find,html[data-rt="labs"] #v-labs,html[data-rt="cush"] #v-cush,html[data-rt="pain"] #v-pain,html[data-rt="persona"] #v-persona,html[data-rt="nfo"] #v-nfo,html[data-rt="news"] #v-news,html[data-rt="whatif"] #v-whatif,html[data-rt="strats"] #v-strats,html[data-rt="houses"] #v-houses,html[data-rt="feedback"] #v-feedback,html[data-rt="short"] #v-short,html[data-rt="screen"] #v-screen{display:block!important}
+html[data-rt="fund"] #v-fund,html[data-rt="quart"] #v-quart,html[data-rt="find"] #v-find,html[data-rt="labs"] #v-labs,html[data-rt="cush"] #v-cush,html[data-rt="pain"] #v-pain,html[data-rt="persona"] #v-persona,html[data-rt="nfo"] #v-nfo,html[data-rt="news"] #v-news,html[data-rt="whatif"] #v-whatif,html[data-rt="strats"] #v-strats,html[data-rt="houses"] #v-houses,html[data-rt="feedback"] #v-feedback,html[data-rt="short"] #v-short,html[data-rt="screen"] #v-screen{display:block!important}
 html.mm .tick[hidden]{display:block!important;visibility:hidden}
 html.mm main{display:flow-root}
 #staleBar{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#F7ECD2;color:#5c3c00;font-weight:700;font-size:13px;border:1px solid #e3c98f}
@@ -1423,7 +1423,7 @@ html.mm.fab-away #chatDock,html.mm.fab-away .wafab{transform:translateX(140%);op
 @media (prefers-reduced-motion:reduce){html.mm #chatDock,html.mm .wafab{transition:none}}
 </style>
 </head><body>
-<script>(function(){try{var R={boards:"home",quart:"ranking",screen:"screener",labs:"sif-labs",cush:"fall-cushion",pain:"pain-meter",persona:"fund-personality",find:"find-my-sif",news:"sif-news",nfo:"nfo",whatif:"what-if",short:"compare",feedback:"feedback",strats:"live-strategies",houses:"fund-houses"},seg=location.pathname.replace(/\/+$/,"").split("/").pop(),t="boards";if(seg==="shortlist")t="short";for(var k in R)if(R[k]===seg)t=k;if(t==="labs"&&document.documentElement.classList.contains("mm"))t="persona";document.documentElement.setAttribute("data-rt",t);if(t!=="boards"){document.documentElement.classList.add("ld");setTimeout(function(){document.documentElement.classList.remove("ld")},12000)}}catch(e){}})()</script>
+<script>(function(){try{var R={boards:"home",quart:"ranking",screen:"screener",labs:"sif-labs",cush:"fall-cushion",pain:"pain-meter",persona:"fund-personality",find:"find-my-sif",news:"sif-news",nfo:"nfo",whatif:"what-if",short:"compare",feedback:"feedback",strats:"live-strategies",houses:"fund-houses"},seg=location.pathname.replace(/\/+$/,"").split("/").pop(),t="boards";if(seg==="shortlist")t="short";for(var k in R)if(R[k]===seg)t=k;if(/\/(fund\/[^\/]+|funds)\/?$/.test(location.pathname))t="fund";if(t==="labs"&&document.documentElement.classList.contains("mm"))t="persona";document.documentElement.setAttribute("data-rt",t);if(t!=="boards"&&t!=="fund"){document.documentElement.classList.add("ld");setTimeout(function(){document.documentElement.classList.remove("ld")},12000)}}catch(e){}})()</script>
 
 <div class="wrap">
   <header class="hdr">
@@ -1542,6 +1542,7 @@ html.mm.fab-away #chatDock,html.mm.fab-away .wafab{transform:translateX(140%);op
   <section class="view" id="v-feedback" hidden><h2 class="t">Feedback and suggestions</h2><p class="lead">Found something wrong, confusing or missing? Tell us. Every message reaches our inbox and is read by a person.</p><div id="fbBox"></div></section>
   <div id="cmpToast" role="status" aria-live="polite" hidden></div>
   <section class="view" id="v-short" hidden><h2 class="t">Compare funds</h2><p class="lead">Compare up to 3 funds side by side on every parameter and take the questions to your Personal Finance Professional.</p><div id="shortBox"></div></section>
+  <section class="view" id="v-fund" hidden></section>
   <section class="view" id="v-screen" hidden>
     <img class="dd dr s" src="/img/magnify-card.webp" width="180" height="153" alt="" loading="lazy" decoding="async" onerror="this.remove()"><h2 class="t">Screener</h2>
     <p class="lead">Narrow the list with any mix of filters: category, style of management, fund house, quartile, consistency, track record, return and drawdown. Tap a column heading to sort. Tap again to reverse. Blank values always go to the bottom.</p>
@@ -3371,7 +3372,7 @@ function fbSubmit(){
     });
   }).catch(function(){btn.disabled=false;fbStat("Could not send. Please check your connection and try again.",true)});
 }
-function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();if(seg==="is-sif-for-me"){S.openChat=1;return "boards"}if(seg==="shortlist")return "short";for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
+function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();if(seg==="is-sif-for-me"){S.openChat=1;return "boards"}if(seg==="shortlist")return "short";if(/\/(fund\/[^\/]+|funds)$/.test(location.pathname.replace(/\/+$/,"")))return "fund";for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
 /* phones: put Menu, logo, plan switch, theme button (and the menu list) into the sticky bar; restore on bigger screens */
 var HP={on:false,items:[]};
 function metaFit(){
@@ -3425,7 +3426,7 @@ function setTab(t,noPush){
   if(!noPush){try{var u=BASE+"/"+ROUTES[t]+"/";if(location.pathname!==u){history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
   if(t!=="boards")chatOpen(false);
   [].forEach.call($("tabs").querySelectorAll("[data-t]"),function(b){b.setAttribute("aria-pressed",(b.dataset.t===t&&!b.dataset.jump)?"true":"false")});[].forEach.call(document.querySelectorAll("#bnav [data-t]"),function(b){b.setAttribute("aria-pressed",(b.dataset.t===t||(b.dataset.t==="labs"&&/^(find|whatif|cush|pain|persona)$/.test(t)))?"true":"false")});[].forEach.call($("tabs").querySelectorAll(".ng"),function(g){g.classList.toggle("on",!!g.querySelector("[aria-pressed=true]"))});
-  ["boards","quart","screen","labs","find","whatif","cush","pain","persona","news","nfo","short","feedback","strats","houses"].forEach(function(v){$("v-"+v).hidden=(v!==t)});if(t==="nfo")loadNfo().then(renderNfo);if(t==="houses")loadNfo().then(function(){if(S.tab==="houses")gpRender()});
+  ["boards","fund","quart","screen","labs","find","whatif","cush","pain","persona","news","nfo","short","feedback","strats","houses"].forEach(function(v){$("v-"+v).hidden=(v!==t)});if(t==="nfo")loadNfo().then(renderNfo);if(t==="houses")loadNfo().then(function(){if(S.tab==="houses")gpRender()});
   labStrip(t);
   renderAll();
 }

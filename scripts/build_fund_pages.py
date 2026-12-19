@@ -89,73 +89,29 @@ def style_group(c):
 
 
 CSS = """
-@font-face{font-family:'Manrope';font-weight:200 800;font-display:swap;src:url(/fonts/manrope-latin-wght-normal.woff2) format('woff2')}
-@font-face{font-family:'IBM Plex Mono';font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2')}
-:root{--bg:#fff;--card:#fff;--soft:#f5f7f7;--line:#e5e8ea;--ink:#14282a;--muted:#566362;--accent:#0b6e6e;--accent-d:#084f4f;--tint:#eef6f5;--good:#0f7a49;--bad:#b3382c}
-:root[data-theme=dark]{--bg:#071014;--card:#0d1b20;--soft:#132a30;--line:#1d373e;--ink:#e8f1f0;--muted:#94abae;--accent:#46c9bd;--accent-d:#8ee0d8;--tint:#112f30;--good:#44d69a;--bad:#ff7d73;color-scheme:dark}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 'Manrope',"Segoe UI",system-ui,"Helvetica Neue",Arial,sans-serif}
-a{color:var(--accent)}a:hover{color:var(--accent-d)}
-.wrap{max-width:860px;margin:0 auto;padding:0 14px}
-header.top{border-bottom:1px solid var(--line);background:var(--card)}
-header.top .wrap{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;padding-top:10px;padding-bottom:10px}
-header.top b{font-size:17px;margin-right:auto}
-header.top a{font-size:14px;text-decoration:none;font-weight:600}
-nav.crumb{font-size:12px;color:var(--muted);margin:14px 0 4px}
-nav.crumb a{color:var(--muted)}
-h1{font-size:26px;line-height:1.25;margin:6px 0 4px}
-h2{font-size:17px;margin:26px 0 8px}
-.sub{color:var(--muted);margin:0 0 14px}
-.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
-.card{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
-.card small{display:block;font-size:11px;color:var(--muted)}
-.card .v{font:400 17px 'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
-.tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
-table{border-collapse:collapse;width:100%;font-size:12px}
-th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
-th:first-child,td:first-child{text-align:left}
-th{background:var(--soft);font-weight:700}
-tr:last-child td{border-bottom:0}
-td.n{font-family:'IBM Plex Mono',ui-monospace,monospace;font-variant-numeric:tabular-nums}
-.pos{color:var(--good)}.neg{color:var(--bad)}
-.btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
-.btn{display:inline-block;padding:10px 14px;border-radius:10px;background:var(--accent);color:#fff;text-decoration:none;font-weight:700;font-size:14px}
-.btn.alt{background:var(--tint);color:var(--accent-d);border:1px solid var(--line)}
-:root[data-theme=dark] .btn:not(.alt){color:#031a1a}
-ul.l{margin:6px 0 0;padding-left:18px}ul.l li{margin:3px 0}
-.note{font-size:11px;color:var(--muted);margin:8px 0}
-footer{margin-top:34px;border-top:1px solid var(--line);padding:14px 0 26px;font-size:11px;color:var(--muted)}
-@media(min-width:600px){.cards{grid-template-columns:repeat(4,1fr)}}
+.fp{max-width:860px;margin:0 auto}
+.fp nav.crumb{font-size:12px;color:var(--muted);margin:6px 0 4px}
+.fp nav.crumb a{color:var(--muted)}
+.fp h1{font-size:26px;line-height:1.25;margin:6px 0 4px}
+.fp h2{font-size:17px;margin:24px 0 8px}
+.fp .sub{color:var(--muted);margin:0 0 14px}
+.fp .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.fp .cd{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fp .cd small{display:block;font-size:11px;color:var(--muted)}
+.fp .cd .v{font-size:17px;font-variant-numeric:tabular-nums}
+.fp .tw{overflow-x:auto;border:1px solid var(--line);border-radius:10px}
+.fp table{border-collapse:collapse;width:100%;font-size:12px}
+.fp th,.fp td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+.fp th:first-child,.fp td:first-child{text-align:left}
+.fp th{background:var(--soft);font-weight:700}
+.fp tr:last-child td{border-bottom:0}
+.fp td.n{font-variant-numeric:tabular-nums}
+.fp .pos{color:var(--good)}.fp .neg{color:var(--bad)}
+.fp .btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.fp ul.l{margin:6px 0 0;padding-left:18px}.fp ul.l li{margin:3px 0}
+.fp .note{font-size:11px;color:var(--muted);margin:8px 0}
+@media(min-width:600px){.fp .cards{grid-template-columns:repeat(4,1fr)}}
 """
-
-THEME_JS = ('<script>try{var t=localStorage.getItem("sifTheme");document.documentElement.setAttribute("data-theme",'
-            't==="light"?"light":"dark")}catch(e){}</script>')
-
-NAV = ('<header class="top"><div class="wrap"><b>SIF Radar</b><a href="/home/">Home</a><a href="/funds/">All funds</a>'
-       '<a href="/ranking/">Ranking</a><a href="/screener/">Screener</a><a href="/compare/">Compare</a>'
-       '<a href="/is-sif-for-me/">Is a SIF for me?</a></div></header>')
-
-
-def head(title, desc, url, extra=""):
-    return ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8">'
-            '<meta name="viewport" content="width=device-width,initial-scale=1">'
-            '<title>%s</title><meta name="description" content="%s">'
-            '<link rel="canonical" href="%s">'
-            '<meta property="og:title" content="%s"><meta property="og:description" content="%s">'
-            '<meta property="og:type" content="website"><meta property="og:site_name" content="SIF Radar">'
-            '<meta property="og:url" content="%s"><meta property="og:image" content="%s/img/og.jpg">'
-            '<meta name="theme-color" content="#0b6e6e">'
-            '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; '
-            'style-src \'self\' \'unsafe-inline\'; img-src \'self\' data:; font-src \'self\'; base-uri \'self\'; form-action \'self\'">'
-            '<meta name="referrer" content="strict-origin-when-cross-origin">'
-            '<link rel="icon" href="/icons/apple-touch-icon.png">%s'
-            '<style>%s</style>%s</head><body>' % (esc(title), esc(desc), url, esc(title), esc(desc), url, SITE, extra, CSS, THEME_JS))
-
-
-def foot(asof):
-    return ('<footer><div class="wrap"><div>%s  |  %s</div>'
-            '<div style="margin-top:6px">NAV as published by the fund house. Returns calculated by SIF Radar from published NAVs. '
-            'Latest NAV on this page: %s.</div></div></footer></body></html>' % (esc(OWNER), esc(DISC), esc(asof)))
 
 
 def breadcrumb_ld(items):
@@ -186,44 +142,68 @@ def load():
     return d["meta"], funds
 
 
-def fund_page(f, funds, asof):
+def split_shell():
+    """Same split as sync_routes.py: head = up to the theme-color meta, body = everything after it."""
+    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
+    i = idx.index('<meta name="theme-color"')
+    i = idx.index("\n", i) + 1
+    return idx[:i], idx[i:]
+
+
+def make_head(head, title, desc, url, ld):
+    def sub(pat, rep):
+        nonlocal head
+        head, n = re.subn(pat, lambda m: rep, head, count=1, flags=re.S)
+        if n != 1:
+            raise SystemExit("shell head marker not found: " + pat)
+    sub(r"<title>.*?</title>", "<title>%s</title>" % esc(title))
+    sub(r'<meta name="description" content="[^"]*">', '<meta name="description" content="%s">' % esc(desc))
+    sub(r'<link rel="canonical" href="[^"]*">', '<link rel="canonical" href="%s">' % url)
+    sub(r'<meta property="og:title" content="[^"]*">', '<meta property="og:title" content="%s">' % esc(title))
+    sub(r'<meta property="og:description" content="[^"]*">', '<meta property="og:description" content="%s">' % esc(desc))
+    sub(r'<meta property="og:url" content="[^"]*">', '<meta property="og:url" content="%s">' % url)
+    return head + ld + "\n"
+
+
+def put_in_shell(shell, title, desc, url, ld, inner):
+    head, body = shell
+    marker = '<section class="view" id="v-fund" hidden></section>'
+    if body.count(marker) != 1:
+        raise SystemExit("v-fund container not found in index.html")
+    section = '<section class="view" id="v-fund"><style>%s</style><div class="fp">%s</div></section>' % (CSS, inner)
+    return make_head(head, title, desc, url, ld) + body.replace(marker, section)
+
+
+def fund_inner(f, funds, asof):
     reg, dire = f["pl"]["Regular"], f["pl"]["Direct"]
-    url = "%s/fund/%s/" % (SITE, f["slug"])
-    house = f["house"].replace(" SIF", "") if f["house"].endswith(" SIF") else f["house"]
     navr, navd = num(reg[5]), num(dire[5])
     navdate = reg[4]
-    title = "%s: NAV and returns | SIF Radar" % f["name"]
-    desc = ("%s by %s. Latest NAV %s (Regular) and %s (Direct) on %s, with returns and plan details. Tracked daily on SIF Radar."
-            % (f["name"], f["house"], fmt_nav(navr), fmt_nav(navd), navdate))
-    ld = breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("All funds", SITE + "/funds/"), (f["name"], url)])
-    h = head(title, desc, url, ld) + NAV + '<main class="wrap">'
-    h += ('<nav class="crumb"><a href="/home/">SIF Radar</a> › <a href="/funds/">All funds</a> › %s</nav>' % esc(f["name"]))
+    h = '<nav class="crumb"><a href="/home/">SIF Radar</a> › <a href="/funds/">All funds</a> › %s</nav>' % esc(f["name"])
     h += '<h1>%s</h1><p class="sub">%s · %s</p>' % (esc(f["name"]), esc(f["house"]), esc(short_cat(f["cat"])))
-    h += ('<div class="cards"><div class="card"><small>Regular Growth NAV</small><div class="v">%s</div></div>'
-          '<div class="card"><small>Direct Growth NAV</small><div class="v">%s</div></div>'
-          '<div class="card"><small>NAV date</small><div class="v">%s</div></div>'
-          '<div class="card"><small>First NAV</small><div class="v">%s</div></div></div>'
+    h += ('<div class="cards"><div class="cd"><small>Regular Growth NAV</small><div class="v">%s</div></div>'
+          '<div class="cd"><small>Direct Growth NAV</small><div class="v">%s</div></div>'
+          '<div class="cd"><small>NAV date</small><div class="v">%s</div></div>'
+          '<div class="cd"><small>First NAV</small><div class="v">%s</div></div></div>'
           % (fmt_nav(navr), fmt_nav(navd), esc(navdate), esc(reg[19] or "–")))
     h += '<h2>Returns</h2><div class="tw"><table><thead><tr><th>Period</th><th>Regular</th><th>Direct</th></tr></thead><tbody>'
-    shown = 0
     for i, lab in PERIODS:
         a, b = num(reg[i]), num(dire[i])
         if a is None and b is None:
             continue
-        shown += 1
         h += '<tr><td>%s</td><td class="n %s">%s</td><td class="n %s">%s</td></tr>' % (lab, cls(a), fmt_pct(a), cls(b), fmt_pct(b))
     sa, sb = num(reg[20]), num(dire[20])
     h += ('<tr><td>Since first NAV</td><td class="n %s">%s</td><td class="n %s">%s</td></tr></tbody></table></div>'
           % (cls(sa), fmt_pct(sa), cls(sb), fmt_pct(sb)))
     h += ('<p class="note">Returns up to 12 months are absolute; 2 years and longer are annualised (CAGR). A period appears only once '
           'the fund has NAV from the start of that period. Past returns do not indicate future returns.</p>')
-    h += ('<div class="btns"><a class="btn" href="/home/?f=%s&amp;plan=Regular">Open interactive view</a>'
-          '<a class="btn alt" href="/compare/">Compare funds</a><a class="btn alt" href="/ranking/">Monthly ranking</a></div>'
+    h += ('<div class="btns"><a class="btn btn-p" href="/home/?f=%s&amp;plan=Regular">Open interactive view</a>'
+          '<a class="btn btn-g" href="/compare/">Compare funds</a><a class="btn btn-g" href="/ranking/">Monthly ranking</a></div>'
           % esc(reg[0]))
     h += '<h2>About this page</h2>'
     h += ('<p>%s is offered by %s under SEBI\'s Specialised Investment Fund framework. Category: %s. SIF Radar lists the Regular and '
-          'Direct plans (Growth option) and updates the NAV when the fund house publishes it. Scheme IDs on SIF Radar: %s (Regular) and %s (Direct).</p>'
-          % (esc(f["name"]), esc(f["house"]), esc(f["cat"]), esc(reg[0]), esc(dire[0])))
+          'Direct plans (Growth option) and updates the NAV when the fund house publishes it. Scheme IDs on SIF Radar: %s (Regular) and %s (Direct). '
+          'NAV is as published by the fund house; returns are calculated by SIF Radar from published NAVs. Latest NAV on this page: %s.</p>'
+          % (esc(f["name"]), esc(f["house"]), esc(f["cat"]), esc(reg[0]), esc(dire[0]), esc(asof)))
     same_house = [g for g in funds if g["house"] == f["house"] and g["slug"] != f["slug"]]
     same_cat = [g for g in funds if g["cat"] == f["cat"] and g["slug"] != f["slug"]]
     if same_house:
@@ -232,19 +212,11 @@ def fund_page(f, funds, asof):
     if same_cat:
         h += '<h2>Other funds in %s</h2><ul class="l">' % esc(short_cat(f["cat"]))
         h += "".join('<li><a href="/fund/%s/">%s</a></li>' % (g["slug"], esc(g["name"])) for g in same_cat) + '</ul>'
-    h += '</main>' + foot(asof)
     return h
 
 
-def hub_page(funds, asof):
-    url = SITE + "/funds/"
-    title = "All SIFs in India: NAV and returns, %d funds | SIF Radar" % len(funds)
-    desc = ("Every Specialised Investment Fund (SIF) tracked on SIF Radar, grouped by category, with latest NAV and NAV date. "
-            "Open any fund for returns in Regular and Direct plans.")
-    ld = breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("All funds", url)])
-    h = head(title, desc, url, ld) + NAV + '<main class="wrap">'
-    h += '<nav class="crumb"><a href="/home/">SIF Radar</a> › All funds</nav>'
-    h += '<h1>All SIFs in India</h1>'
+def hub_inner(funds, asof):
+    h = '<nav class="crumb"><a href="/home/">SIF Radar</a> › All funds</nav><h1>All SIFs in India</h1>'
     h += ('<p class="sub">%d Specialised Investment Funds tracked daily. NAV shown is the Regular Growth plan, as on the date given. '
           'Tap a fund for Regular and Direct NAV and returns.</p>' % len(funds))
     cats = []
@@ -258,7 +230,6 @@ def hub_page(funds, asof):
             h += ('<tr><td><a href="/fund/%s/">%s</a></td><td class="n">%s</td><td>%s</td></tr>'
                   % (f["slug"], esc(f["name"]), fmt_nav(num(r[5])), esc(r[4])))
         h += '</tbody></table></div>'
-    h += '</main>' + foot(asof)
     return h
 
 
@@ -275,9 +246,22 @@ def main():
         lastmod = datetime.strptime(asof, "%d-%b-%Y").strftime("%Y-%m-%d")
     except ValueError:
         lastmod = None
+    shell = split_shell()
     for f in funds:
-        write(os.path.join(ROOT, "fund", f["slug"], "index.html"), fund_page(f, funds, asof))
-    write(os.path.join(ROOT, "funds", "index.html"), hub_page(funds, asof))
+        reg, dire = f["pl"]["Regular"], f["pl"]["Direct"]
+        url = "%s/fund/%s/" % (SITE, f["slug"])
+        title = "%s: NAV and returns | SIF Radar" % f["name"]
+        desc = ("%s by %s. Latest NAV %s (Regular) and %s (Direct) on %s, with returns and plan details. Tracked daily on SIF Radar."
+                % (f["name"], f["house"], fmt_nav(num(reg[5])), fmt_nav(num(dire[5])), reg[4]))
+        ld = breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("All funds", SITE + "/funds/"), (f["name"], url)])
+        write(os.path.join(ROOT, "fund", f["slug"], "index.html"),
+              put_in_shell(shell, title, desc, url, ld, fund_inner(f, funds, asof)))
+    url = SITE + "/funds/"
+    title = "All SIFs in India: NAV and returns, %d funds | SIF Radar" % len(funds)
+    desc = ("Every Specialised Investment Fund (SIF) tracked on SIF Radar, grouped by category, with latest NAV and NAV date. "
+            "Open any fund for returns in Regular and Direct plans.")
+    ld = breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("All funds", url)])
+    write(os.path.join(ROOT, "funds", "index.html"), put_in_shell(shell, title, desc, url, ld, hub_inner(funds, asof)))
     lm = "<lastmod>%s</lastmod>" % lastmod if lastmod else ""
     urls = ["%s/%s/" % (SITE, r) for r in APP_ROUTES]
     urls += [SITE + "/funds/"] + ["%s/fund/%s/" % (SITE, f["slug"]) for f in funds]

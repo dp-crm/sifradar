@@ -11,3 +11,6 @@ open(os.path.join(root,'404.html'),'w').write(idx)
 for d in ROUTES:
     f=os.path.join(root,d,'index.html'); head=split(open(f).read())[0]; open(f,'w').write(head+body)
 print('synced',len(ROUTES),'routes')
+# fund pages and the /funds/ hub reuse the same shell, so rebuild them here too
+import subprocess, sys
+subprocess.check_call([sys.executable, os.path.join(root, 'scripts', 'build_fund_pages.py')])
