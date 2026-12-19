@@ -73,14 +73,14 @@ for r in ret:
 twin_bad = []
 for k, v in pairs.items():
     if len(v) < 2:
-        have = next(iter(v.values()))[0]
+        have = re.sub(r'\s*-?\s*(Regular|Direct)?\s*(Plan)?\s*-?\s*Growth.*$', '', next(iter(v.values()))[0], flags=re.I)
         twin_bad.append(f"{have}: the {'Direct' if 'Regular' in v else 'Regular'} plan is missing")
         continue
     (rn, rd, rv), (dn, dd, dv) = v['Regular'], v['Direct']
     if bool(rv) != bool(dv):
         twin_bad.append(f"{(rn if rv else dn)}: NAV on one plan only")
     elif rd != dd:
-        twin_bad.append(f"{rn.split(' - ')[0]}: Regular NAV is {rd or 'blank'}, Direct NAV is {dd or 'blank'}")
+        twin_bad.append(f"{re.sub(r'\s*-?\s*(Regular|Direct)?\s*(Plan)?\s*-?\s*Growth.*$', '', rn, flags=re.I)}: Regular NAV is {rd or 'blank'}, Direct NAV is {dd or 'blank'}")
 check(not twin_bad, f'All {len(pairs)} strategies have Regular and Direct NAVs on the same date.',
       'Regular/Direct mismatch for ' + str(len(twin_bad)) + ' strategies: ' + '; '.join(twin_bad[:8]) + ('; ...' if len(twin_bad) > 8 else ''))
 

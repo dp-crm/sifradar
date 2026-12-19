@@ -182,7 +182,7 @@ async function loadPublic(){
     d.cards.push(card("Funds behind latest NAV",String(old.length),old.length?"newer NAV not published":"all up to date",old.length?["warn","behind"]:["ok","none"]));
     if(old.length)d.behind=old;
     var tw={};for(var q=1;q<ret.length;q++){var nm=String(ret[q][1]||"");if(!/growth/i.test(nm))continue;var kk=nm.toLowerCase().replace(/direct|regular|plan|growth|option/g,"").replace(/[^a-z0-9]+/g,"");(tw[kk]=tw[kk]||{})[/direct/i.test(nm)?"D":"R"]=ret[q]}
-    var tb=[];Object.keys(tw).forEach(function(kk){var v=tw[kk],nmx=String((v.R||v.D)[1]).split(" - ")[0];if(!v.R||!v.D)tb.push(nmx+": "+(v.R?"Direct":"Regular")+" plan missing");else if(!!v.R[5]!==!!v.D[5])tb.push(nmx+": NAV on one plan only");else if(v.R[4]!==v.D[4])tb.push(nmx+": Regular "+(v.R[4]||"blank")+", Direct "+(v.D[4]||"blank"))});
+    var tb=[];Object.keys(tw).forEach(function(kk){var v=tw[kk],nmx=String((v.R||v.D)[1]).replace(/\s*-?\s*(Regular|Direct)?\s*(Plan)?\s*-?\s*Growth.*$/i,"");if(!v.R||!v.D)tb.push(nmx+": "+(v.R?"Direct":"Regular")+" plan missing");else if(!!v.R[5]!==!!v.D[5])tb.push(nmx+": NAV on one plan only");else if(v.R[4]!==v.D[4])tb.push(nmx+": Regular "+(v.R[4]||"blank")+", Direct "+(v.D[4]||"blank"))});
     d.cards.push(card("Regular and Direct pairs",String(Object.keys(tw).length-tb.length)+" of "+Object.keys(tw).length,tb.length?"NAV missing or on different dates":"both plans match",tb.length?["bad","mismatch"]:["ok","matched"]));
     if(tb.length){bad("Regular/Direct NAV mismatch for "+tb.length+" strateg"+(tb.length>1?"ies":"y")+": "+tb.slice(0,4).join("; ")+(tb.length>4?"; ...":""));d.behind=(d.behind||[]).concat(tb)}
   }catch(e){d.cards.push(card("Website data","could not load",String(e.message||e),["bad","error"]));bad("Website data file could not be loaded.")}
@@ -294,6 +294,9 @@ function renderAnalytics(){
   var first=0;for(var i=0;i<j.daily.length;i++){if(j.daily[i].v){first=i;break}}
   var days=j.daily.length-first,wk=Math.min(100,j.d7.v),dp=Math.min(100,Math.round(100*days/28));
   h+='<h2>Is there enough data?</h2><div class="card"><small>Days of data</small><b>'+days+' of 28</b><div class="bar"><i style="width:'+dp+'%"></i></div><small style="margin-top:10px">Unique visitors in the last 7 days</small><b>'+j.d7.v+' of 100</b><div class="bar"><i style="width:'+wk+'%"></i></div><span class="sub">'+(days>=28&&j.d7.v>=100?"Enough to read direction week against week.":"Too early to judge direction. Wait for 28 days and 100+ unique visitors a week, then compare week with week.")+'</span></div>';
+  var pl=j.plans;h+='<h2>Regular or Direct plan (7 days)</h2>';
+  if(!pl)h+='<div class="msg">Appears after the new 11_Analytics.gs (version 3) is pasted and redeployed, and visitors have used the site.</div>';
+  else{var pt=pl.r+pl.d;h+='<div class="grid">'+card("On Regular",pl.r,pt?Math.round(100*pl.r/pt)+"% of browsers":"no data yet")+card("On Direct",pl.d,pt?Math.round(100*pl.d/pt)+"% of browsers":"no data yet")+card("Plan switches",pl.sw7,pl.sw30+" in 30 days")+'</div><p class="muted">A browser counts under the last plan it used. Switches are taps on the Regular or Direct button.</p>'}
   h+='<h2>Pages people open (30 days)</h2>'+plist(j.pages,function(r){return esc(r[0])});
   h+='<h2>Funds opened most (30 days)</h2>'+plist(j.funds,function(r){return esc(NAMES[r[0]]||r[0])});
   var a=j.actions;h+='<h2>What people do</h2><div class="list" style="padding:2px 8px">'+table(["","7 days","30 days"],[["WhatsApp taps","wa"],["Added to compare","cmp"],["Opened a fund","open"],["Installed as app","install"]].map(function(x){var v=a[x[1]]||[0,0];return '<tr><td>'+x[0]+'</td><td class="n">'+v[0]+'</td><td class="n">'+v[1]+'</td></tr>'}))+'</div>';

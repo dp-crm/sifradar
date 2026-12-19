@@ -4278,7 +4278,7 @@ function bind(){
   function pr(a,b,on){a.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-pressed",on?"false":"true")}
   $("bPeriods").onclick=function(ev){var b=ev.target.closest("[data-bp]");if(!b)return;S.bp=+b.dataset.bp;renderBoards()};
   pr($("pReg"),$("pDir"),S.plan!=="Direct");
-  function setPlan(p){if(S.plan===p)return;S.plan=p;S.fom=null;try{localStorage.setItem("sifPlan",p)}catch(e){}pr($("pReg"),$("pDir"),p==="Regular");syncSel();renderAll();try{svSync();cmpSync()}catch(e){}
+  function setPlan(p){if(S.plan===p)return;try{track("plan","to-"+p)}catch(e){}S.plan=p;S.fom=null;try{localStorage.setItem("sifPlan",p)}catch(e){}pr($("pReg"),$("pDir"),p==="Regular");syncSel();renderAll();try{svSync();cmpSync()}catch(e){}
     if(S.detId&&$("sheet").classList.contains("open")){var n=inPlan(S.detId);if(n!==S.detId)openDetail(n)}}
   $("pReg").onclick=function(){setPlan("Regular")};
   $("pDir").onclick=function(){setPlan("Direct")};
@@ -4506,6 +4506,7 @@ bind();bindX();
   });
   window.addEventListener("scroll",closeG,true);
 })();
+setTimeout(function(){try{track("plan",S.plan)}catch(e){}},1500);
 try{var c=JSON.parse(localStorage.getItem("sifdesk2")||"null");if(c&&c.rows){S.rows=c.rows;S.sig=JSON.stringify(c.rows);S.loadedAt=c.at+" (saved)";syncSel();renderAll()}}catch(e){}
 (async function(){
   try{S.mcp=window.claude?await window.claude.use("mcp"):null}catch(e){S.mcp=null}
