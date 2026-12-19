@@ -204,12 +204,12 @@ a{color:var(--accent)}
 
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px;max-width:760px;margin:0 auto;padding:10px max(16px,env(safe-area-inset-right,0px)) 0 max(16px,env(safe-area-inset-left,0px))}
 .bk{font-weight:800;color:var(--accent);text-decoration:none;font-size:14px;min-height:36px;display:inline-flex;align-items:center}
-.thm2{font:inherit;font-weight:700;font-size:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:7px 11px;cursor:pointer;min-height:36px}
+#mxPlan button{padding:6px 11px;min-height:36px;font-size:13px}.thm2{font:inherit;font-weight:700;font-size:12px;border:1px solid var(--line);background:var(--soft);color:var(--ink);border-radius:10px;padding:7px 11px;cursor:pointer;min-height:36px}
 .load{padding:18px 4px;color:var(--muted);text-align:center}
 
 </style></head><body>
 
-<div class="top"><a class="bk" href="/home/">&larr; SIF Radar</a><button type="button" class="thm2" id="thm" aria-label="Switch light or dark theme">Light / Dark</button></div>
+<div class="top"><a class="bk" href="/home/">&larr; SIF Radar</a><div class="seg" id="mxPlan" role="group" aria-label="Plan: Regular or Direct"><button type="button" data-act="plan" data-v="Regular" aria-pressed="true">Regular</button><button type="button" data-act="plan" data-v="Direct" aria-pressed="false">Direct</button></div><button type="button" class="thm2" id="thm" aria-label="Switch light or dark theme">Theme</button></div>
 <div class="wrap" id="app">
   <div class="hero">
     <div class="brand"><div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></svg></div><div><b>MIX<i>LAB</i></b><div class="tag">SIF Combination &amp; Portfolio Intelligence Lab</div></div></div>
@@ -251,6 +251,8 @@ const BMF={};BMN.forEach(n=>{const o=D.bm[n].slice();let l=null;for(let i=0;i<o.
 /* ---------- state ---------- */
 const DEF={plan:"Regular",sel:["SIF-34","SIF-11"],w:[60,40],period:"full",bm:"Nifty 500 TRI"};
 let S=JSON.parse(JSON.stringify(DEF)),pickSlot=0,CH={};
+function mapSel(p){S.plan=p;S.sel=S.sel.map(id=>{const s=SBY[id];const m=D.schemes.find(q=>q.plan===p&&groupKey(q)===groupKey(s));return m?m.id:id})}
+(function(){let p=null;try{const q=new URLSearchParams(location.search).get("plan");p=q?(/^d/i.test(q)?"Direct":"Regular"):localStorage.getItem("sifPlan")}catch(e){}if(p==="Direct")mapSel("Direct")})();
 /* ---------- maths ---------- */
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
 const sdv=a=>{const m=mean(a);return Math.sqrt(a.reduce((x,y)=>x+(y-m)*(y-m),0)/(a.length-1))};
@@ -297,6 +299,7 @@ const nkey=s=>s.toLowerCase().replace(/\b(ltd|limited|ltd\.|inc|corp)\b\.?/g,"")
 function pool(){return D.schemes.filter(s=>s.plan===S.plan)}
 function groupKey(s){return s.amc+"|"+s.name}
 function renderBuilder(){
+ document.querySelectorAll("#mxPlan button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===S.plan)));
  const ids=S.sel,k=ids.length;
  let h='<div class="sub" style="margin-top:12px">Pick 2 or 3 schemes. Your split always adds up to 100%.</div>';
  h+='<div class="row" style="justify-content:space-between"><span class="note">Plan type</span><div class="seg" role="group" aria-label="Plan">'+["Regular","Direct"].map(p=>'<button data-act="plan" data-v="'+p+'" aria-pressed="'+(S.plan===p)+'">'+p+'</button>').join("")+'</div></div>';
@@ -544,13 +547,13 @@ let tmr;const refresh=()=>{renderBuilder();markStale()};
 document.addEventListener("click",e=>{const t=e.target.closest("[data-act]");if(!t)return;const a=t.dataset.act;
  if(a==="close"){closeSheet();return}
  if(a==="info"){const x=INFO[t.dataset.k];openSheet(x[0],'<p style="margin:0;font-size:14px;line-height:1.55">'+esc(x[1])+'</p>');return}
- if(a==="plan"){if(S.plan!==t.dataset.v){S.plan=t.dataset.v;S.sel=S.sel.map(id=>{const s=SBY[id];const m=D.schemes.find(q=>q.plan===S.plan&&groupKey(q)===groupKey(s));return m?m.id:id});refresh()}return}
+ if(a==="plan"){if(S.plan!==t.dataset.v){mapSel(t.dataset.v);try{localStorage.setItem("sifPlan",S.plan)}catch(e){}refresh()}return}
  if(a==="pick"){openPick(+t.dataset.i);return}
  if(a==="choose"){S.sel[pickSlot]=t.dataset.id;closeSheet();S.period="full";refresh();return}
  if(a==="add"){const used=S.sel.map(id=>groupKey(SBY[id]));const c=pool().filter(s=>s.n2>=60&&!used.includes(groupKey(s))).sort((x,y)=>y.n2-x.n2)[0];if(c){S.sel.push(c.id);equal();S.period="full";refresh()}return}
  if(a==="rm"){S.sel.splice(+t.dataset.i,1);equal();S.period="full";refresh();return}
  if(a==="eq"){equal();refresh();return}
- if(a==="reset"){S=JSON.parse(JSON.stringify(DEF));refresh();return}
+ if(a==="reset"){const pl=S.plan;S=JSON.parse(JSON.stringify(DEF));if(pl!=="Regular")mapSel(pl);refresh();return}
  if(a==="per"){S.period=t.dataset.v;refresh();return}
  if(a==="gen"){startGen();return}
  if(a==="pdf"){doPdf(t);return}

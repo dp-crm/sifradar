@@ -3164,9 +3164,9 @@ function drawInd(boxId,pre,bare){
     cell("Live strategies · NAV "+(reg.length&&reg[0].navDate?String(reg[0].navDate).slice(0,6).replace("-"," "):""),reg.length?String(reg.length):"–")+
     cell("SIF houses",reg.length?String(Object.keys(houses).length):"–")+
     cell("AMFI count"+(lastA?" · "+monLabel(lastA.k):""),lastA&&lastA.sch!=null?String(lastA.sch):"–")+"</div>";
-  box.innerHTML=head+(bare?"":"<p class=\"lead\">"+(function(){var a=ind12().filter(function(x){return x.aum!=null});return a.length?"From "+monLabel(a[0].k)+". ":""})()+"Month-end industry AUM as published by AMFI, and the number of Regular Growth schemes with a NAV in our data. Tap a month for its figures.</p>"+m)+
+  box.innerHTML=head+(bare?"":"<p class=\"lead\">"+(function(){var a=ind12().filter(function(x){return x.aum!=null});return a.length?"From "+monLabel(a[0].k)+". ":""})()+"Month-end industry AUM as published by AMFI, and the number of strategies with a Growth NAV in our data (each has a Regular and a Direct plan). Tap a month for its figures.</p>"+m)+
     "<div class=\"chartbox\">"+svg+"<div class=\"tip\" id=\""+pre+"tip\">Tap a month to see its figures.</div></div>"+
-    "<p class=\"note\">AUM and net inflow come from the AMFI SIF Monthly Report. A month with no bar has no AUM entered yet. Live strategies is the number of strategies with a Regular Growth NAV on the latest NAV date. AMFI count is the number of operating strategies in AMFI’s monthly report for that month; new launches after that month appear only in the first number.</p>";
+    "<p class=\"note\">AUM and net inflow come from the AMFI SIF Monthly Report. A month with no bar has no AUM entered yet. Live strategies is the number of strategies with a Growth NAV (Regular or Direct) on the latest NAV date. AMFI count is the number of operating strategies in AMFI’s monthly report for that month; new launches after that month appear only in the first number.</p>";
   var sv=$(pre+"svg");
   if(sv)sv.onclick=function(ev){var t=ev.target;if(!t||!t.classList||!t.classList.contains("indhit"))return;
     var x=d[+t.getAttribute("data-i")];
@@ -3795,7 +3795,7 @@ async function fundPdf(r,btn){
     H2("About this report",30);
     para("Returns and risk numbers come from the published daily NAVs of the Growth option. Rankings compare the fund only with its category peers. Nothing here is a recommendation or a forecast. Method: see 'How we calculate' on SIF Radar. Report generated on "+stamp+".",{sz:8});
     var N=doc.getNumberOfPages();for(var pi=1;pi<=N;pi++){doc.setPage(pi);doc.setFont("helvetica","normal");doc.setFontSize(6.8);col(MUT);doc.text("Generated on "+stamp+"  |  ",M,H-5.2);var gw=doc.getTextWidth("Generated on "+stamp+"  |  ");col(TEAL);doc.textWithLink("www.sifradar.in",M+gw,H-5.2,{url:"https://www.sifradar.in"});col(MUT);doc.text("Page "+pi+" of "+N,W-M,H-5.2,{align:"right"})}
-    doc.save("SIF-Radar-"+A(shortName(r.name)).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)+".pdf");
+    doc.save("SIF-Radar-"+A(shortName(r.name)).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,60)+"-"+(r.plan||"")+"-plan.pdf");
   }catch(e){console.log(e);btn.style.outline="2px solid var(--bad)";setTimeout(function(){btn.style.outline=""},2500)}
   btn.disabled=false;btn.style.opacity="";
 }
@@ -3936,7 +3936,7 @@ async function comparePdf(rows,btn){
         doc.text("Standard deviation, yearly",M+2,(ry0+ry1)/2,{angle:90,align:"center"});
         doc.setFontSize(6.6);doc.text(doc.splitTextToSize("Across is the return over the period. Up is the yearly standard deviation of daily NAV moves, the same method as the Fund Personality map. Further right and lower down is a better mix of return and ride. Only these funds are shown. Past data only.",CW),M,bot0-1.2)}
     }
-    doc.save("SIF-Radar-Compare-"+rows.map(function(r){return A(r.sif||r.id).replace(/[^A-Za-z0-9]+/g,"")}).join("-").slice(0,60)+".pdf");
+    doc.save("SIF-Radar-Compare-"+rows.map(function(r){return A(r.sif||r.id).replace(/[^A-Za-z0-9]+/g,"")}).join("-").slice(0,60)+"-"+((rows[0]&&rows[0].plan)||S.plan)+"-plan.pdf");
   }catch(e){console.log(e);btn.style.outline="2px solid var(--bad)";setTimeout(function(){btn.style.outline=""},2500)}
   btn.disabled=false;btn.style.opacity="";btn.textContent=old;
 }
@@ -4110,6 +4110,7 @@ async function shareScreen(btn){
   else if(!hold){var seen={},cats=[];groups[0].rows.forEach(function(r){if(!seen[r.cat]){seen[r.cat]=1;cats.push(r.cat)}});var bs=[],bseen={};cats.forEach(function(ct){scrBmVals(ct).forEach(function(b){if(!bseen[b.n]){bseen[b.n]=1;bs.push(b)}})});bmRows=bs.slice(0,4);bmNote="Total return indices, same period"}
   if(bmRows&&bmRows.length||grouped)bmNote+=". * = SIF Radar rebuilt index";
   shareCard([],btn,{file:file,cap:cap,draw:function(c,W,H){shDrawScr(c,W,H,{title:title,sub:sub,groups:groups,grouped:grouped,per:per,perShort:perShort,key:key,hold:hold,hmap:hmap,nd:nd,bmRows:bmRows,bmNote:bmNote})}})}
+function planFile(n,rows){if(/fund-houses/i.test(n))return n;var p=(rows&&rows.length&&rows[0].plan)||S.plan;return n.replace(/\.jpg$/i,"-"+p+"-plan.jpg")}
 async function shareCard(rows,btn,custom){
   var old=btn.textContent;btn.disabled=true;btn.textContent="Making picture\u2026";
   try{
@@ -4118,12 +4119,12 @@ async function shareCard(rows,btn,custom){
     var W=1240,H=1754,K=2,cv=document.createElement("canvas");cv.width=W*K;cv.height=H*K;var c=cv.getContext("2d");c.scale(K,K);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
     shFrame(c,W,H);if(custom)custom.draw(c,W,H);else if(cmp)shDrawCmp(c,W,H,rows);else shDrawFund(c,W,H,rows[0]);shFooter(c,W,H);S.cmpRkData=null;
     var blob=await new Promise(function(ok){cv.toBlob(ok,"image/jpeg",.95)});if(!blob)throw new Error("img");
-    var nmf=custom?custom.file:"SIF-Radar-"+rows.map(function(r){return shNm(r).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)}).join("-vs-")+".jpg",file=new File([blob],nmf,{type:"image/jpeg"});
+    var nmf=custom?custom.file:"SIF-Radar-"+rows.map(function(r){return shNm(r).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)}).join("-vs-")+".jpg",file=new File([blob],planFile(nmf,rows),{type:"image/jpeg"});
     var cap=custom?custom.cap:(cmp?"SIF comparison: "+rows.map(shNm).join(" vs "):shNm(rows[0])+" (SIF)")+". Returns as on "+shND(rows[0])+", past data. See every SIF at "+SH.URL+"\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.";
     try{track("share","picture")}catch(e){}
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],text:cap,title:"SIF Radar"})}catch(e){if(!e||e.name!=="AbortError"){shSave(blob,nmf,cap,btn)}}
-    }else shSave(blob,nmf,cap,btn)
+      try{await navigator.share({files:[file],text:cap,title:"SIF Radar"})}catch(e){if(!e||e.name!=="AbortError"){shSave(blob,planFile(nmf,rows),cap,btn)}}
+    }else shSave(blob,planFile(nmf,rows),cap,btn)
   }catch(e){console.log(e);btn.style.outline="2px solid var(--bad)";setTimeout(function(){btn.style.outline=""},2500)}
   btn.disabled=false;if(btn.textContent==="Making picture\u2026")btn.textContent=old}
 function shSave(blob,name,cap,btn){var a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove()},4000);
@@ -4155,7 +4156,7 @@ function gpRender(){var k=S.tab==="strats"?"strat":S.tab==="houses"?"house":null
   var l=gpSorted(k);
   if(k==="strat"){t.textContent=l.length+" live SIF strategies";
     var two=window.innerWidth>=1000,h=Math.ceil(l.length/2);
-    b.innerHTML=(two?'<div class="gp2">'+gpTbl(k,l.slice(0,h))+gpTbl(k,l.slice(h))+'</div>':gpTbl(k,l))+'<p class="gpnote">One row per strategy (Regular Plan, Growth Option; the Direct plan has the same strategy). Tap a strategy to open it. Tap a heading to sort.</p>'}
+    b.innerHTML=(two?'<div class="gp2">'+gpTbl(k,l.slice(0,h))+gpTbl(k,l.slice(h))+'</div>':gpTbl(k,l))+'<p class="gpnote">One row per strategy ('+S.plan+' Plan, Growth Option). Tap a strategy to open it. Tap a heading to sort.</p>'}
   else{t.textContent=l.length+" fund houses with a live SIF";b.innerHTML=gpTbl(k,l)+'<p class="gpnote">Strategies = live SIF strategies of that fund house in our list. NFO shows an open or announced new fund offer, from our NFO list (confirm on the fund house site). Tap a fund house name to open its SIF page. Tap a heading to sort.</p>'}}
 var GPV={strat:"strats",house:"houses"};
 document.addEventListener("click",function(ev){
@@ -4185,7 +4186,7 @@ function shDrawStrat(c,W,H,d){
         var f=shrFit(c,gpShortName(it),hw-hs17-36,700,npx,npx);shT(c,f[0],x+12,yy+rh/2-npx/2-1,shF(700,npx),SH.NAVY);
         var h2=shrFit(c,it.h,hs17,600,17,17);shT(c,h2[0],x+hw-12,yy+rh/2-8.5-1,shF(600,17),SH.MUT,"right")}
       c.strokeStyle="#e3e7ec";c.lineWidth=1;c.beginPath();c.moveTo(x,yy+rh);c.lineTo(x+hw,yy+rh);c.stroke();yy+=rh})});
-  shSources(c,70,1285,[["Strategies","One row per strategy, Regular Plan, Growth Option. NAV list: AMFI daily NAV"],["Fund house","As per SIF Radar records of each SIF brand. Listing is not a recommendation"],["Picture made on",shStamp()]],W-140)}
+  shSources(c,70,1285,[["Strategies","One row per strategy, "+S.plan+" Plan, Growth Option. NAV list: AMFI daily NAV"],["Fund house","As per SIF Radar records of each SIF brand. Listing is not a recommendation"],["Picture made on",shStamp()]],W-140)}
 function shDrawHouses(c,W,H,d){
   var x0=70,TW=W-140,y=214;
   shT(c,d.title,W/2,y,shF(800,46),SH.NAVY,"center");y+=60;
@@ -4201,7 +4202,7 @@ function shDrawHouses(c,W,H,d){
     shT(c,String(o.cnt),vx[2]+cw/2,y+rh/2-13,shF(800,25),SH.NAVY,"center");
     var nt=o.nfo.length?o.nfo[0].st+(o.nfo.length>1?"  +"+(o.nfo.length-1):""):"\u2013",nf=shrFit(c,nt,440-26,o.nfo.length?700:500,npx2,npx2);shT(c,nf[0],vx[3]+14,y+rh/2-npx2/2-1,shF(o.nfo.length?700:500,npx2),o.nfo.length?SH.TEAL:SH.MUT);
     line(y,rh);y+=rh});
-  shSources(c,70,1285,[["Strategies","Live SIF strategies of the fund house, Regular Plan, Growth Option"],["NFO","From the SIF Radar NFO list. Confirm dates on the fund house site"],["Picture made on",shStamp()]],W-140)}
+  shSources(c,70,1285,[["Strategies","Live SIF strategies of the fund house, "+S.plan+" Plan, Growth Option"],["NFO","From the SIF Radar NFO list. Confirm dates on the fund house site"],["Picture made on",shStamp()]],W-140)}
 function gpShare(btn){var k=btn.dataset.gk;if(!k)return;var l=gpSorted(k),nd=shND(S.rows[0]||{}),file,title,cap,draw;
   if(k==="strat"){title=l.length+" live SIF strategies";file="SIF-Radar-live-SIF-strategies.jpg";draw=function(c,W,H){shDrawStrat(c,W,H,{title:title,sub:"Every live strategy, grouped by category, with its fund house. NAV date "+nd,list:l})}}
   else{l=l.slice().sort(function(a,b){return b.cnt-a.cnt||a.k.localeCompare(b.k)});title=l.length+" fund houses with a live SIF";file="SIF-Radar-SIF-fund-houses.jpg";draw=function(c,W,H){shDrawHouses(c,W,H,{title:title,sub:"Fund houses ranked by number of live strategies, with any open or announced NFO. NAV date "+nd,list:l})}}
