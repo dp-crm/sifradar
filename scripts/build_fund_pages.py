@@ -143,11 +143,11 @@ def load():
 
 
 def split_shell():
-    """Same split as sync_routes.py: head = up to the theme-color meta, body = everything after it."""
-    idx = open(os.path.join(ROOT, "index.html"), encoding="utf-8").read()
-    i = idx.index('<meta name="theme-color"')
-    i = idx.index("\n", i) + 1
-    return idx[:i], idx[i:]
+    """Slim shell shared with every other page: (head, body) from scripts/shell.py."""
+    import sys
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    import shell
+    return shell.get_shell()
 
 
 def make_head(head, title, desc, url, ld):

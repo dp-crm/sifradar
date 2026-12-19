@@ -1,9 +1,10 @@
 /* SIF Radar service worker. Public data only. Works from /sifradar/ today and from the domain root later (everything is relative to its own scope).
    - pages (navigations): network first, saved copy if offline or slow
    - data/*.json: network first (always fresh when online), saved copy after 4 seconds or offline
+   - assets/app.<hash>.js and .css: saved copy first (the file name changes whenever the content changes)
    - images and icons: saved copy first, refreshed in the background
    Bump VERSION to clear old saved files. */
-var VERSION = 'sifradar-v5', SCOPE = self.registration.scope;
+var VERSION = 'sifradar-v6', SCOPE = self.registration.scope;
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   var urls = ['home/', 'icons/icon-192.png', 'data/data.json', 'data/slow.json', 'data/news.json', 'data/parameters.json'];
@@ -59,5 +60,6 @@ self.addEventListener('fetch', function (e) {
   var p = u.pathname;
   if (req.mode === 'navigate') { e.respondWith(networkFirst(req, 2500, SCOPE + 'home/')); return; }
   if (/\/data\/[^/]+\.json$/.test(p)) { e.respondWith(dataFast(req, e)); return; }
+  if (/\/assets\/app\.[0-9a-f]+\.(js|css)$/.test(p)) { e.respondWith(caches.match(req).then(function (m) { return m || fetch(req).then(function (res) { return put(req, res); }); })); return; }
   if (/\/(img|icons)\//.test(p) || /\.(webp|png|svg|webmanifest)$/.test(p)) { e.respondWith(staleWhileRevalidate(req)); return; }
 });
