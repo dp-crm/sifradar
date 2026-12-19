@@ -19,3 +19,5 @@ for d in ROUTES:
 print('synced',len(ROUTES),'routes')
 # fund pages and the /funds/ hub reuse the same shell, so rebuild them here too
 subprocess.check_call([sys.executable, os.path.join(root,'scripts','build_fund_pages.py')])
+# guides, /learn/ hub, /about/ and the site structured data on /home/
+subprocess.check_call([sys.executable, os.path.join(root,'scripts','build_learn_pages.py')])

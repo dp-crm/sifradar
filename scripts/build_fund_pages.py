@@ -199,6 +199,7 @@ def fund_inner(f, funds, asof):
     h += ('<div class="btns"><a class="btn btn-p" href="/home/?f=%s&amp;plan=Regular">Open interactive view</a>'
           '<a class="btn btn-g" href="/compare/">Compare funds</a><a class="btn btn-g" href="/ranking/">Monthly ranking</a></div>'
           % esc(reg[0]))
+    h += '<p class="note">New to SIFs? Read <a href="/learn/what-is-sif/">what a SIF is</a> and <a href="/learn/how-to-read-sif-nav/">how to read a SIF NAV</a>.</p>'
     h += '<h2>About this page</h2>'
     h += ('<p>%s is offered by %s under SEBI\'s Specialised Investment Fund framework. Category: %s. SIF Radar lists the Regular and '
           'Direct plans (Growth option) and updates the NAV when the fund house publishes it. Scheme IDs on SIF Radar: %s (Regular) and %s (Direct). '
@@ -219,6 +220,7 @@ def hub_inner(funds, asof):
     h = '<nav class="crumb"><a href="/home/">SIF Radar</a> › All funds</nav><h1>All SIFs in India</h1>'
     h += ('<p class="sub">%d Specialised Investment Funds tracked daily. NAV shown is the Regular Growth plan, as on the date given. '
           'Tap a fund for Regular and Direct NAV and returns.</p>' % len(funds))
+    h += '<p class="note">New to SIFs? Start with <a href="/learn/">our guides</a>.</p>'
     cats = []
     for f in funds:
         if f["cat"] not in cats:
@@ -265,6 +267,11 @@ def main():
     lm = "<lastmod>%s</lastmod>" % lastmod if lastmod else ""
     urls = ["%s/%s/" % (SITE, r) for r in APP_ROUTES]
     urls += [SITE + "/funds/"] + ["%s/fund/%s/" % (SITE, f["slug"]) for f in funds]
+    try:
+        import build_learn_pages
+        urls += build_learn_pages.urls()
+    except ImportError:
+        pass
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
     xml += "".join("<url><loc>%s</loc>%s</url>\n" % (u, lm if "/fund" in u else "") for u in urls) + "</urlset>\n"
     write(os.path.join(ROOT, "sitemap.xml"), xml)
