@@ -3296,6 +3296,7 @@ function tkFlush(){
 function track(ev,d){
   try{
     if(/^(localhost|127\.|\[::1\])/.test(location.hostname)&&!localStorage.getItem("sifTrackTest"))return;
+    try{if(localStorage.getItem("sifOwner")==="1")return}catch(e){}
     if(navigator.doNotTrack==="1"||navigator.webdriver||/bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent))return;
     fbUrl().then(function(u){
       if(!u||!FB_TRACK)return;
@@ -3317,10 +3318,8 @@ function renderFeedback(){
     '<label>What is this about?<select id="fbType"><option>Suggestion</option><option>Something looks wrong</option><option>Numbers or data look wrong</option><option>Hard to use or confusing</option><option>Other</option></select></label>'+
     '<label>Which page?<select id="fbPage"><option value="">Not sure</option><option>Home</option><option>Ranking</option><option>Screener</option><option>SIF Labs</option><option>Find My SIF</option><option>SIF News</option><option>Is SIF for me?</option><option>What if</option><option>Compare</option></select></label>'+
     '<label>Your message<textarea id="fbMsg" maxlength="1500" placeholder="Tell us what you saw or what you would like. If a number looks wrong, name the fund and the number."></textarea></label>'+
-    '<label>Your name (optional)<input id="fbName" maxlength="80" autocomplete="name"></label>'+
-    '<label>Email or mobile, only if you want a reply (optional)<input id="fbContact" maxlength="120" autocomplete="email"></label>'+
     '<div class="hp" aria-hidden="true"><label>Leave this empty<input id="fbHp" tabindex="-1" autocomplete="off"></label></div>'+
-    '<p class="fbn">Please do not write PAN, Aadhaar, bank, folio or policy numbers here. This form is for opinions about the website only.</p>'+
+    '<p class="fbn">Please do not write PAN, Aadhaar, bank, folio or policy numbers, or your name, email or mobile here. This form is for opinions about the website only.</p>'+
     '<div><button class="btn primary" id="fbSend" type="submit">Send feedback</button></div>'+
     '<div class="fbs" id="fbStat" role="status" hidden></div></form>';
   var pg={boards:"Home",quart:"Ranking",screen:"Screener",labs:"SIF Labs",cush:"Fall Cushion",pain:"Pain Meter",persona:"Fund Personality",find:"Find My SIF",news:"SIF News",ready:"Is SIF for me?",whatif:"What if",short:"Compare"};
@@ -3336,7 +3335,7 @@ function fbSubmit(){
   var btn=$("fbSend");btn.disabled=true;fbStat("Sending…");
   fbUrl().then(function(u){
     if(!u){btn.disabled=false;return fbStat("Feedback is not switched on for this copy of the page. Please use www.sifradar.in.",true)}
-    var body=JSON.stringify({type:$("fbType").value,page:$("fbPage").value,message:$("fbMsg").value.trim().slice(0,1500),name:$("fbName").value.trim().slice(0,80),contact:$("fbContact").value.trim().slice(0,120),plan:S.plan,url:location.href.slice(0,200),ua:navigator.userAgent.slice(0,120),t:new Date().toISOString()});
+    var body=JSON.stringify({type:$("fbType").value,page:$("fbPage").value,message:$("fbMsg").value.trim().slice(0,1500),plan:S.plan,url:location.href.slice(0,200),ua:navigator.userAgent.slice(0,120),t:new Date().toISOString()});
     return fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:body}).then(function(){
       FB_LAST=Date.now();$("fbMsg").value="";btn.disabled=false;fbStat("Thank you. Your feedback has been sent to us.");
     });

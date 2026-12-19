@@ -33,7 +33,8 @@ svg text{fill:var(--muted);font:10px system-ui,sans-serif}
 .links a{display:block;padding:8px 0;border-bottom:1px solid var(--line);color:var(--accent)}
 </style></head><body><div class="wrap">
 <header><div><h1>SIF Radar admin</h1><div class="muted">Private. Not listed on the site or in search. Visits are counted without names, phone numbers or emails.</div></div>
-<div class="row"><button type="button" id="th">Dark</button><a class="btn" href="../home/">Open site</a></div></header>
+<div class="row"><button type="button" class="p" id="rf">Refresh</button><button type="button" id="th">Dark</button><a class="btn" href="../home/">Open site</a></div></header>
+<div class="msg" id="own"></div>
 
 <h2>Data health</h2>
 <div id="health" class="grid"><div class="card"><small>Loading</small><b>…</b></div></div>
@@ -44,7 +45,7 @@ svg text{fill:var(--muted);font:10px system-ui,sans-serif}
 <div id="vmsg" class="msg" hidden></div>
 <div id="vis" hidden>
   <div class="grid" id="vcards"></div>
-  <h2>Visitors per day (last 30 days)</h2><div class="card" id="vchart"></div>
+  <h2>Unique visitors per day (last 30 days)</h2><div class="card" id="vchart"></div>
   <div class="two">
     <div><h2>Pages people open (30 days)</h2><div class="card" id="vpages"></div></div>
     <div><h2>Funds opened most (30 days)</h2><div class="card" id="vfunds"></div></div>
@@ -112,16 +113,20 @@ async function visitors(){
     try{j=JSON.parse(t)}catch(e){box.textContent="The Apps Script did not return visitor data. Add the analytics file and redeploy the web app (see the steps in 11_Analytics.gs).";return}
     if(!j.ok){box.textContent=j.error==="locked"?"Too many wrong keys. Try again in 15 minutes.":j.error==="nokey"?"ADMIN_KEY is not set in the Apps Script project settings.":"The key was not accepted.";return}
     box.hidden=true;$("vis").hidden=false;
-    $("vcards").innerHTML=card("Visitors today",j.today.v,j.today.p+" page views")+card("Last 7 days",j.d7.v,j.d7.p+" page views")+card("Last 30 days",j.d30.v,j.d30.p+" page views")+card("Phone share",(j.devices.m+j.devices.d?Math.round(100*j.devices.m/(j.devices.m+j.devices.d)):0)+"%",j.devices.m+" phone, "+j.devices.d+" computer");
+    $("vcards").innerHTML=card("Unique visitors today",j.today.v,j.today.p+" page views")+card("Unique, last 7 days",j.d7.v,j.d7.p+" page views")+card("Unique, last 30 days",j.d30.v,j.d30.p+" page views")+card("Phone share",(j.devices.m+j.devices.d?Math.round(100*j.devices.m/(j.devices.m+j.devices.d)):0)+"%",j.devices.m+" phone, "+j.devices.d+" computer");
     $("vchart").innerHTML=bars(j.daily);
     $("vpages").innerHTML=list(j.pages,function(r){return esc(r[0])});
     $("vfunds").innerHTML=list(j.funds,function(r){return esc(NAMES[r[0]]||r[0])});
     var a=j.actions;$("vact").innerHTML='<table><thead><tr><th></th><th class="n">7 days</th><th class="n">30 days</th></tr></thead><tbody>'+[["WhatsApp taps","wa"],["Added to compare","cmp"],["Opened a fund","open"],["Installed as app","install"]].map(function(x){var v=a[x[1]]||[0,0];return "<tr><td>"+x[0]+'</td><td class="n">'+v[0]+'</td><td class="n">'+v[1]+"</td></tr>"}).join("")+"</tbody></table>";
     $("vref").innerHTML=list(j.refs,function(r){return esc(r[0])});
-    $("vnote").textContent="A visitor is a browser. The same person on two devices counts twice, and clearing browser data makes a new visitor. Counts update live. Visits older than 120 days are removed. Checked "+new Date(j.generatedAt).toLocaleTimeString("en-IN")+".";
+    $("vnote").textContent="A visitor is one browser. Opening the site many times in one day counts once for that day; coming back the next day counts again for that day. The same person on two devices counts twice, and clearing browser data makes a new visitor. Browsers where you pressed \"Do not count this browser\" send nothing, but older test visits stay in the numbers. Counts update live. Visits older than 120 days are removed. Checked "+new Date(j.generatedAt).toLocaleTimeString("en-IN")+".";
     try{sessionStorage.setItem("sifAdminK",key)}catch(e){}
   }catch(e){box.textContent="Could not reach Apps Script: "+(e&&e.message||e)}
 }
+function ownerOn(){try{return localStorage.getItem("sifOwner")==="1"}catch(e){return false}}
+function ownerUi(){var on=ownerOn();$("own").innerHTML='<b>This browser: '+(on?'not counted':'counted')+' as a visitor.</b> '+(on?'Your visits from this browser are ignored from now on.':'Press the button once on every device and browser you use for testing (phone, Mac Chrome, Mac Firefox).')+' <button type="button" id="ownb" style="margin-left:6px">'+(on?'Count this browser again':'Do not count this browser')+'</button>';$("ownb").onclick=function(){try{if(ownerOn())localStorage.removeItem("sifOwner");else localStorage.setItem("sifOwner","1")}catch(e){}ownerUi()}}
+ownerUi();
+$("rf").onclick=function(){var b=$("rf");b.disabled=true;b.textContent="Refreshing…";var jobs=[health()];if($("key").value.trim())jobs.push(visitors());Promise.all(jobs).then(function(){b.disabled=false;b.textContent="Refresh"},function(){b.disabled=false;b.textContent="Refresh"})};
 $("go").onclick=visitors;$("key").addEventListener("keydown",function(e){if(e.key==="Enter")visitors()});
 try{var k=sessionStorage.getItem("sifAdminK");if(k){$("key").value=k}}catch(e){}
 
