@@ -58,6 +58,32 @@ fresh = (now - built).total_seconds() < 4 * 3600   # the parameters job runs a f
 check(par == nav or fresh, f'Risk parameters on {par}.', f'Risk parameters are for {par}, NAV is for {nav}, 4+ hours after the publish.')
 check(mix == nav or fresh, f'MIXLAB data on {mix}.', f'MIXLAB data is for {mix}, NAV is for {nav}, 4+ hours after the publish.')
 
+# Regular and Direct twins: every strategy must have both plans, both with a NAV on the same date.
+import re
+def pkey(n):
+    return re.sub(r'[^a-z0-9]+', '', re.sub(r'direct|regular|plan|growth|option', '', n.lower()))
+ret = d['sheets'].get('Returns', [])[1:]
+pairs = {}
+for r in ret:
+    nm = str(r[1])
+    if 'growth' not in nm.lower():
+        continue
+    pl = 'Direct' if 'direct' in nm.lower() else 'Regular'
+    pairs.setdefault(pkey(nm), {})[pl] = (nm, str(r[4] or ''), str(r[5] or ''))
+twin_bad = []
+for k, v in pairs.items():
+    if len(v) < 2:
+        have = next(iter(v.values()))[0]
+        twin_bad.append(f"{have}: the {'Direct' if 'Regular' in v else 'Regular'} plan is missing")
+        continue
+    (rn, rd, rv), (dn, dd, dv) = v['Regular'], v['Direct']
+    if bool(rv) != bool(dv):
+        twin_bad.append(f"{(rn if rv else dn)}: NAV on one plan only")
+    elif rd != dd:
+        twin_bad.append(f"{rn.split(' - ')[0]}: Regular NAV is {rd or 'blank'}, Direct NAV is {dd or 'blank'}")
+check(not twin_bad, f'All {len(pairs)} strategies have Regular and Direct NAVs on the same date.',
+      'Regular/Direct mismatch for ' + str(len(twin_bad)) + ' strategies: ' + '; '.join(twin_bad[:8]) + ('; ...' if len(twin_bad) > 8 else ''))
+
 lines = ['# SIF Radar data check, ' + now.strftime('%d %b %Y %H:%M IST'), '']
 if problems:
     lines += ['## Needs attention', ''] + ['- ' + p for p in problems] + ['']

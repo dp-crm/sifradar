@@ -181,6 +181,10 @@ async function loadPublic(){
     if(ndays>=4)warn("Latest NAV is "+m.navDate+", more than 4 days old (check holidays).");
     d.cards.push(card("Funds behind latest NAV",String(old.length),old.length?"newer NAV not published":"all up to date",old.length?["warn","behind"]:["ok","none"]));
     if(old.length)d.behind=old;
+    var tw={};for(var q=1;q<ret.length;q++){var nm=String(ret[q][1]||"");if(!/growth/i.test(nm))continue;var kk=nm.toLowerCase().replace(/direct|regular|plan|growth|option/g,"").replace(/[^a-z0-9]+/g,"");(tw[kk]=tw[kk]||{})[/direct/i.test(nm)?"D":"R"]=ret[q]}
+    var tb=[];Object.keys(tw).forEach(function(kk){var v=tw[kk],nmx=String((v.R||v.D)[1]).split(" - ")[0];if(!v.R||!v.D)tb.push(nmx+": "+(v.R?"Direct":"Regular")+" plan missing");else if(!!v.R[5]!==!!v.D[5])tb.push(nmx+": NAV on one plan only");else if(v.R[4]!==v.D[4])tb.push(nmx+": Regular "+(v.R[4]||"blank")+", Direct "+(v.D[4]||"blank"))});
+    d.cards.push(card("Regular and Direct pairs",String(Object.keys(tw).length-tb.length)+" of "+Object.keys(tw).length,tb.length?"NAV missing or on different dates":"both plans match",tb.length?["bad","mismatch"]:["ok","matched"]));
+    if(tb.length){bad("Regular/Direct NAV mismatch for "+tb.length+" strateg"+(tb.length>1?"ies":"y")+": "+tb.slice(0,4).join("; ")+(tb.length>4?"; ...":""));d.behind=(d.behind||[]).concat(tb)}
   }catch(e){d.cards.push(card("Website data","could not load",String(e.message||e),["bad","error"]));bad("Website data file could not be loaded.")}
   try{var n=await getJson("../data/news.json"),nb=new Date(n.builtAt),ok=hrs(nb)<48;d.cards.push(card("News file",nb.toLocaleDateString("en-IN",{dateStyle:"medium"}),ago(nb),ok?["ok","fresh"]:["warn","old"]));if(!ok)warn("News was last rebuilt "+ago(nb)+".")}catch(e){}
   try{var p=await getJson("../data/parameters.json"),pa=String(p.asof||""),gap=d.nav&&pa?Math.round((d.nav-new Date(pa+"T00:00:00"))/864e5):0;d.cards.push(card("Risk parameters",pa||"loaded","as of date",gap<=1?["ok","current"]:["warn","behind"]));if(gap>1)warn("Risk parameters are "+gap+" days behind the latest NAV.")}catch(e){}
