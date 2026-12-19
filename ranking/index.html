@@ -1619,6 +1619,16 @@ function emp(n,msg){var d=DIMS[n]||[72,72];return "<div class=\"emp\"><img src=\
 function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function catOf(c){for(var i=0;i<CATS.length;i++)if(CATS[i][1].test(c))return CATS[i][0];return null}
 function planOf(n){return /direct/i.test(n)?"Direct":"Regular"}
+/* Regular and Direct twins (19 Dec 2026): a fund is picked once; the plan switch decides which of its two schemes is shown. Compare and Saved never hold both plans of a fund. */
+function pkOf(n){return String(n).toLowerCase().replace(/direct|regular|plan|growth|option/g,"").replace(/[^a-z0-9]+/g,"")}
+function twinMap(){if(S._twR===S.rows)return S._tw;var m={},by={};S.rows.forEach(function(r){by[r.id]=r;if(!r.growth)return;var k=pkOf(r.name);(m[k]=m[k]||{})[r.plan]=r.id});S._tw={m:m,by:by};S._twR=S.rows;return S._tw}
+function inPlan(id){var t=twinMap(),r=t.by[id];if(!r||!r.growth)return id;var o=t.m[pkOf(r.name)];return (o&&o[S.plan])||id}
+function uniqIds(a){var o={};return a.filter(function(x){if(o[x])return false;o[x]=1;return true})}
+function syncSel(){if(!S.rows||!S.rows.length)return;
+  var a=uniqIds((S.short||[]).map(inPlan));if(a.join()!==(S.short||[]).join()){S.short=a;try{saveShort()}catch(e){}}
+  var v=svGet(),b=uniqIds(v.map(inPlan));if(b.join()!==v.join()){svSet(b);try{svSync()}catch(e){}}
+  var c=$("bnCmpN");if(c)c.textContent=S.short.length||""}
+(function(){var p=null;try{var q=new URLSearchParams(location.search).get("plan");p=q?(/^d/i.test(q)?"Direct":"Regular"):localStorage.getItem("sifPlan")}catch(e){}if(p==="Direct")S.plan="Direct"})();
 function isGrowth(n){return /growth/i.test(n)&&!/idcw|dividend/i.test(n)}
 function shortName(n){return n.replace(/\s*-\s*(Regular|Direct) Plan\s*-\s*Growth.*/i,"").replace(/\s*-?\s*(Regular|Direct)\s*-?\s*Growth.*/i,"").replace(/\s+/g," ").trim()}
 /* plain words, glossary, one-line summary, stale-NAV chip */
@@ -2281,7 +2291,7 @@ function renderSfPanes(){[["sfRgP",RGP],["sfRgR",RGR]].forEach(function(a){var e
   el.innerHTML="<div class=\"sfck\">"+a[1].map(function(k){return "<label class=\"sfk\"><input type=\"checkbox\" data-rgk=\""+k+"\""+(S.rgOn[k]?" checked":"")+">"+esc(RG[k][0])+"</label>"}).join("")+"</div><div class=\"rgcards\">"+a[1].filter(function(k){return S.rgOn[k]}).map(rgCard).join("")+"</div>"+(a[1].some(function(k){return S.rgOn[k]})?"":"<p class=\"note\" style=\"margin:8px 0 0\">Tick a measure to set a range for it.</p>")})}
 function sfSyncQuick(){var F=S.f||{};[].forEach.call(document.querySelectorAll("#sfQuick [data-quick]"),function(i){var kv=i.dataset.quick.split(":");i.checked=F[kv[0]]===kv[1]})}
 function sfTab(t){S.scTab=t;$("sflt").dataset.tab=t;[].forEach.call($("sfTabs").children,function(b){b.setAttribute("aria-selected",b.dataset.st===t?"true":"false")});renderScreen()}
-function starBtn(r){var on=svGet().indexOf(r.id)>=0;return "<button type=\"button\" class=\"starb"+(on?" on":"")+"\" data-star=\""+esc(r.id)+"\" aria-pressed=\""+(on?"true":"false")+"\" aria-label=\"Save "+esc(shortName(r.name))+"\" title=\"Save this fund\">"+(on?"\u2605":"\u2606")+"</button>"}
+function starBtn(r){var on=svGet().indexOf(inPlan(r.id))>=0;return "<button type=\"button\" class=\"starb"+(on?" on":"")+"\" data-star=\""+esc(r.id)+"\" aria-pressed=\""+(on?"true":"false")+"\" aria-label=\"Save "+esc(shortName(r.name))+"\" title=\"Save this fund\">"+(on?"\u2605":"\u2606")+"</button>"}
 function renderScreen(){
   var rows=peers();
   if(!S.rgInit){S.rgInit=1;renderSfPanes()}sfSyncQuick();
@@ -2889,10 +2899,10 @@ function evidenceHtml(r,ev){
 }
 async function detailExtras(r){
   var sb=$("saveFund");
-  if(sb){var us=function(){var on=svGet().indexOf(r.id)>=0;sb.textContent=on?"\u2605 Saved":"\u2606 Save fund";sb.setAttribute("aria-pressed",on?"true":"false")};us();sb.onclick=function(){var ok=svToggle(r.id);us();}}
+  if(sb){var us=function(){var on=svGet().indexOf(inPlan(r.id))>=0;sb.textContent=on?"\u2605 Saved":"\u2606 Save fund";sb.setAttribute("aria-pressed",on?"true":"false")};us();sb.onclick=function(){var ok=svToggle(r.id);us();}}
   var ab=$("addShort");
   if(ab){
-    var upd=function(){var on=S.short.indexOf(r.id)>=0;ab.textContent=on?"Remove from compare":"Add to compare";ab.setAttribute("aria-pressed",on?"true":"false")};
+    var upd=function(){var on=S.short.indexOf(inPlan(r.id))>=0;ab.textContent=on?"Remove from compare":"Add to compare";ab.setAttribute("aria-pressed",on?"true":"false")};
     upd();ab.onclick=function(){cmpToggle(r.id);upd()};
   }
   var box=$("evid");if(!box)return;
@@ -2949,10 +2959,10 @@ function insufficientMsg(r){return "Insufficient data, since "+shortName(r.name)
 /* shortlist and brief */
 var CMPMAX=3;
 function saveShort(){try{localStorage.setItem("sifshort",JSON.stringify(S.short))}catch(e){}var bc=$("bnCmpN");if(bc)bc.textContent=S.short.length||"";var b=$("shortBtn");if(b)b.textContent="Compare ("+S.short.length+")";cmpSync()}
-function cmpBtn(r){var on=S.short.indexOf(r.id)>=0;return "<button type=\"button\" class=\"cmpb"+(on?" on":"")+"\" data-cmp=\""+esc(r.id)+"\" aria-pressed=\""+(on?"true":"false")+"\">"+(on?"Added to compare":"Add to compare")+"</button>"}
-function cmpSync(){[].forEach.call(document.querySelectorAll("[data-cmp]"),function(b){var on=S.short.indexOf(b.dataset.cmp)>=0;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Added to compare":"Add to compare"})}
+function cmpBtn(r){var on=S.short.indexOf(inPlan(r.id))>=0;return "<button type=\"button\" class=\"cmpb"+(on?" on":"")+"\" data-cmp=\""+esc(r.id)+"\" aria-pressed=\""+(on?"true":"false")+"\">"+(on?"Added to compare":"Add to compare")+"</button>"}
+function cmpSync(){[].forEach.call(document.querySelectorAll("[data-cmp]"),function(b){var on=S.short.indexOf(inPlan(b.dataset.cmp))>=0;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.textContent=on?"Added to compare":"Add to compare"})}
 function cmpToast(m,ms,undo){var t=$("cmpToast");if(!t)return;t.textContent=m;if(undo){var u=document.createElement("button");u.type="button";u.className="tu";u.textContent="Undo";u.onclick=function(){undo();t.hidden=true};t.appendChild(u)}t.hidden=false;clearTimeout(cmpToast.h);cmpToast.h=setTimeout(function(){t.hidden=true},ms||3200)}
-function cmpToggle(id){var i=S.short.indexOf(id);if(i>=0){S.short.splice(i,1);saveShort();return "removed"}
+function cmpToggle(id){id=inPlan(id);var i=S.short.indexOf(id);if(i>=0){S.short.splice(i,1);saveShort();return "removed"}
   if(S.short.length>=CMPMAX){cmpToast("Compare is full ("+CMPMAX+" funds). Remove one first.");return "full"}
   S.short.push(id);saveShort();track("cmp",id);var r=S.rows.find(function(x){return x.id===id});cmpToast((r?shortName(r.name):"Fund")+" added. "+S.short.length+" of "+CMPMAX+" in Compare.");return "added"}
 var ASK=["Redemption: how often can I sell, and is there a notice period (up to 15 working days is allowed)?","Exit load and any lock-in: what exactly applies to my amount and my holding period?","Derivatives and short positions: how much unhedged short exposure does this strategy allow?","Minimum: will a redemption take me below ₹10 lakh at my PAN level, and what happens then?","Cost: expense ratio of the Regular plan against the Direct plan.","Disclosure: portfolio and derivative positions are published every alternate month. Where do I see them?","Distributor: does my distributor hold the SIF-specific certification?"];
@@ -3066,7 +3076,7 @@ var bound1=false;
 function bindX(){
   if(bound1)return;bound1=true;
   try{var a=JSON.parse(localStorage.getItem("sifshort")||"[]");S.short=Array.isArray(a)?a.slice(0,CMPMAX):[]}catch(e){S.short=[]}
-  saveShort();
+  saveShort();syncSel();
   document.addEventListener("keydown",function(ev){if((ev.key==="Enter"||ev.key===" ")&&ev.target.classList&&ev.target.classList.contains("radar")){ev.preventDefault();setTab("news")}});
   document.addEventListener("click",function(ev){var b=ev.target.closest&&ev.target.closest("[data-shpic]");if(!b||b.disabled)return;var rs=b.dataset.shpic.split(",").map(function(id){return S.rows.find(function(x){return x.id===id})}).filter(Boolean);if(rs.length)shareCard(rs,b)});
   $("v-news").addEventListener("change",function(ev){var t=ev.target;if(t.id==="nfY"){S.nf={y:t.value,m:null,q:(S.nf||{}).q};renderNews()}else if(t.id==="nfM"){S.nf.m=t.value;S.nf.lim=50;renderNews()}});
@@ -3167,13 +3177,13 @@ var SV_KEY="sifSaved",SEEN_KEY="sifSeen";
 function svGet(){try{var a=JSON.parse(localStorage.getItem(SV_KEY)||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"}).slice(0,10):[]}catch(e){return []}}
 var SVC=null;
 function svSet(a){SVC=null;try{localStorage.setItem(SV_KEY,JSON.stringify(a.slice(0,10)))}catch(e){}}
-function svIs(id){if(!SVC){SVC={};svGet().forEach(function(x){SVC[x]=1})}return !!SVC[id]}
+function svIs(id){if(!SVC){SVC={};svGet().forEach(function(x){SVC[x]=1})}return !!SVC[inPlan(id)]}
 function starH(id){var on=svIs(id);return "<span class=\"fstar\" role=\"button\" tabindex=\"0\" data-sv=\""+esc(id)+"\" aria-pressed=\""+(on?"true":"false")+"\" aria-label=\""+(on?"Remove from saved funds":"Save this fund")+"\" title=\""+(on?"Saved. Tap to remove":"Save this fund")+"\">"+(on?"\u2605":"\u2606")+"</span>"}
 function svSync(){
   [].forEach.call(document.querySelectorAll("[data-sv]"),function(e){var on=svIs(e.dataset.sv);e.setAttribute("aria-pressed",on?"true":"false");e.textContent=on?"\u2605":"\u2606";e.title=on?"Saved. Tap to remove":"Save this fund";e.setAttribute("aria-label",on?"Remove from saved funds":"Save this fund")});
   var n=svGet().length,c=$("svChip"),nn=$("svT");if(nn)nn.textContent=document.documentElement.classList.contains("mm")?"\u2605 "+n:"\u2605 Saved ("+n+")";if(c)c.hidden=n===0;var hb=$("hdrBar");if(hb)hb.classList.toggle("hs",n>0);if(window.metaSoon)metaSoon();
 }
-function svToggle(id){var a=svGet(),i=a.indexOf(id);
+function svToggle(id){id=inPlan(id);var a=svGet(),i=a.indexOf(id);
   if(i>=0)a.splice(i,1);else{if(a.length>=10){cmpToast("You can save up to 10 funds. Remove one first.");return false}a.unshift(id)}
   svSet(a);renderMine();svSync();
   if(i<0){
@@ -3524,7 +3534,7 @@ async function fillRoll(r){var box=$("rl3");if(!box)return;
   var svg="<svg viewBox=\"0 0 "+W+" "+H+"\" width=\"100%\" role=\"img\" aria-label=\"Rolling 3-month return of "+esc(shortName(r.name))+"\"><line x1=\""+L+"\" x2=\""+(W-R)+"\" y1=\""+Y(0).toFixed(1)+"\" y2=\""+Y(0).toFixed(1)+"\" stroke=\"var(--line2,#c9d6d3)\" stroke-width=\"1\"/><path d=\""+d+"\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"1.8\" stroke-linejoin=\"round\"/><circle cx=\""+X(out[n-1][0]).toFixed(1)+"\" cy=\""+Y(last).toFixed(1)+"\" r=\"3\" fill=\"var(--accent)\"/></svg>";
   box.innerHTML="<div class=\"mqh\"><b>Rolling 3-month return</b><small>"+n+" daily windows, "+fmtD(out[0][0])+" to "+fmtD(out[n-1][0])+"</small></div><div class=\"grid\"><div class=\"cell\"><small>Latest</small><span class=\"val "+cls(last)+"\">"+fmtPct(last)+"</span></div><div class=\"cell\"><small>Median</small><span class=\"val "+cls(med)+"\">"+fmtPct(med)+"</span></div><div class=\"cell\"><small>Best</small><span class=\"val pos\">"+fmtPct(sv[n-1])+"</span></div><div class=\"cell\"><small>Worst</small><span class=\"val "+cls(sv[0])+"\">"+fmtPct(sv[0])+"</span></div><div class=\"cell\"><small>Positive in</small><span class=\"val\">"+Math.round(pos/n*100)+"% of windows</span></div></div>"+svg+"<div class=\"note\">Each point is the return over the 3 months ending that day. Windows overlap, so they are not independent. This is past data, not a forecast.</div>"}
 async function openDetail(id){
-  var r=S.rows.find(function(x){return x.id===id});if(!r)return;track("open",id);
+  var r=S.rows.find(function(x){return x.id===id});if(!r)return;S.detId=id;track("open",id);
   await loadFs();
   var rk=S.risk[id]||{};
   var h="<div class=\"top\"><div><h2>"+lg(r)+esc(shortName(r.name))+staleChip(r)+"</h2><div class=\"nmrow"+medalCls(r)+"\" style=\"margin-top:4px\">"+tagsHtml(r)+"</div><div class=\"note\">"+esc(r.sif)+(houseOf(r)?" ("+esc(houseOf(r).full)+")":"")+" · "+esc(r.cat||"")+" · "+esc(r.plan)+" Growth · "+esc(r.id)+"</div></div><div class=\"tb\"><button class=\"btn ib\" id=\"pdfBtn\" type=\"button\" title=\"Download PDF\" aria-label=\"Download PDF\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z\"/><path d=\"M14 3v5h5\"/><path d=\"M12 11v6M9.5 14.5 12 17l2.5-2.5\"/></svg></button><a class=\"btn ib\" id=\"shWa\" target=\"_blank\" rel=\"noopener noreferrer\" title=\"Share on WhatsApp\" aria-label=\"Share on WhatsApp\" href=\""+esc(shareLink(r,"wa"))+"\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6z\"/><path d=\"M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1.3-1.2-1.8-1-.8.7c-.8-.4-1.5-1.1-1.9-1.9l.7-.8-1-1.8z\"/></svg></a><a class=\"btn ib\" id=\"shMl\" title=\"Share by email\" aria-label=\"Share by email\" href=\""+esc(shareLink(r,"mail"))+"\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"5\" width=\"18\" height=\"14\" rx=\"2\"/><path d=\"m3 7 9 6 9-6\"/></svg></a><button class=\"btn ib\" id=\"close\" type=\"button\" title=\"Close\" aria-label=\"Close\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg><span class=\"cl-t\">Close</span></button></div></div>";
@@ -4197,7 +4207,7 @@ function gpShare(btn){var k=btn.dataset.gk;if(!k)return;var l=gpSorted(k),nd=shN
   else{l=l.slice().sort(function(a,b){return b.cnt-a.cnt||a.k.localeCompare(b.k)});title=l.length+" fund houses with a live SIF";file="SIF-Radar-SIF-fund-houses.jpg";draw=function(c,W,H){shDrawHouses(c,W,H,{title:title,sub:"Fund houses ranked by number of live strategies, with any open or announced NFO. NAV date "+nd,list:l})}}
   cap=title+". As on "+nd+". See every SIF at "+SH.URL+"\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.";
   shareCard([],btn,{file:file,cap:cap,draw:draw})}
-function closeSheet(){$("sheet").classList.remove("open")}
+function closeSheet(){S.detId=null;$("sheet").classList.remove("open")}
 
 /* ---------- load ---------- */
 /* mode: 0 = normal (shows "Reading SIF Returns…"); 1 = silent (no status line, button stays on); 2 = silent and changes nothing on screen unless the fund data really changed (used for the automatic refresh, so the page never blinks) */
@@ -4218,7 +4228,7 @@ async function load(force,mode){
     S.lastLoad=Date.now();
     if(mode===2&&S.sig===nsig&&S.rows.length)return;
     if(mode===2){S.news=null;S.evid=null;benchData=null;S.monthly=null;S.fom=null;S.ind=null}
-    S.rows=nr;S.sig=nsig;
+    S.rows=nr;S.sig=nsig;syncSel();
     S.loadedAt=new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});
     await Promise.race([slowP,new Promise(function(r){setTimeout(r,1500)})]);var pre=slowOK;
     renderAll();if(!mode)setStatus("");loadIndustry();
@@ -4246,8 +4256,11 @@ function bind(){
   hdrPlace();window.addEventListener("resize",hdrPlace);window.addEventListener("orientationchange",hdrPlace);
   function pr(a,b,on){a.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-pressed",on?"false":"true")}
   $("bPeriods").onclick=function(ev){var b=ev.target.closest("[data-bp]");if(!b)return;S.bp=+b.dataset.bp;renderBoards()};
-  $("pReg").onclick=function(){S.plan="Regular";S.fom=null;pr($("pReg"),$("pDir"),true);renderAll()};
-  $("pDir").onclick=function(){S.plan="Direct";S.fom=null;pr($("pReg"),$("pDir"),false);renderAll()};
+  pr($("pReg"),$("pDir"),S.plan!=="Direct");
+  function setPlan(p){if(S.plan===p)return;S.plan=p;S.fom=null;try{localStorage.setItem("sifPlan",p)}catch(e){}pr($("pReg"),$("pDir"),p==="Regular");syncSel();renderAll();try{svSync();cmpSync()}catch(e){}
+    if(S.detId&&$("sheet").classList.contains("open")){var n=inPlan(S.detId);if(n!==S.detId)openDetail(n)}}
+  $("pReg").onclick=function(){setPlan("Regular")};
+  $("pDir").onclick=function(){setPlan("Direct")};
   $("refresh").onclick=function(){load(true)};
   $("sfOpen").onclick=function(){sfSheet(true)};$("sfDone").onclick=$("sfShow").onclick=$("sfBack").onclick=function(){sfSheet(false)};$("sfClr2").onclick=function(){$("sfClear").click()};
   $("menuBtn").onclick=function(ev){ev.stopPropagation();menuOpen(!$("tabs").classList.contains("open"))};
@@ -4472,7 +4485,7 @@ bind();bindX();
   });
   window.addEventListener("scroll",closeG,true);
 })();
-try{var c=JSON.parse(localStorage.getItem("sifdesk2")||"null");if(c&&c.rows){S.rows=c.rows;S.sig=JSON.stringify(c.rows);S.loadedAt=c.at+" (saved)";renderAll()}}catch(e){}
+try{var c=JSON.parse(localStorage.getItem("sifdesk2")||"null");if(c&&c.rows){S.rows=c.rows;S.sig=JSON.stringify(c.rows);S.loadedAt=c.at+" (saved)";syncSel();renderAll()}}catch(e){}
 (async function(){
   try{S.mcp=window.claude?await window.claude.use("mcp"):null}catch(e){S.mcp=null}
   if(!S.mcp)S.mcp=makeShim();
