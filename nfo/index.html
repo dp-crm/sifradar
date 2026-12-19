@@ -3540,14 +3540,14 @@ function planCmp(r){var tw=twinOf(r);if(!tw)return "";
   var f2=function(v,u){return v==null||isNaN(v)?"–":v.toFixed(2)+(u||"")};
   var pp=function(a,b){return a==null||b==null?"–":(b-a>0?"+":"")+(b-a).toFixed(2)};
   var rows=[["NAV",R.nav!=null?R.nav.toFixed(4):"–",D.nav!=null?D.nav.toFixed(4):"–",""],];if(R.navDate!==D.navDate)rows.push(["NAV date",esc(R.navDate||"–"),esc(D.navDate||"–"),"differs"]);
-  PERIODS.forEach(function(p,i){rows.push([esc(p[0]),fmtPct(R.ret[i]),fmtPct(D.ret[i]),pp(R.ret[i],D.ret[i])])});
+  var hid=0;PERIODS.forEach(function(p,i){if(R.ret[i]==null&&D.ret[i]==null){hid++;return}rows.push([esc(p[0]),fmtPct(R.ret[i]),fmtPct(D.ret[i]),pp(R.ret[i],D.ret[i])])});
   rows.push(["Since first NAV",fmtPct(R.since),fmtPct(D.since),pp(R.since,D.since)]);
   var fr=fsOf(R),fd=fsOf(D);
   rows.push(["Expense ratio",fr&&fr.er?esc(fr.er):"–",fd&&fd.er?esc(fd.er):"–",""]);
   rows.push([gl("psd"),pf(R,"sd",1),pf(D,"sd",1),""],[gl("pdd"),pf(R,"dd",1),pf(D,"dd",1),""],[gl("pso"),pf(R,"sortino"),pf(D,"sortino"),""],[gl("psh"),pf(R,"sharpe"),pf(D,"sharpe"),""]);
   rows.push(["Quartile, last month","<span id=\"pcqR\">…</span>","<span id=\"pcqD\">…</span>",""]);
   return "<details class=\"more\" id=\"pcmp\"><summary>Regular and Direct plan side by side</summary><div class=\"rdscroll\"><table class=\"rdt\" style=\"width:100%;table-layout:fixed\"><colgroup><col style=\"width:31%\"><col style=\"width:23%\"><col style=\"width:23%\"><col style=\"width:23%\"></colgroup><thead><tr><th></th><th>Regular</th><th>Direct</th><th>Gap</th></tr></thead><tbody>"
-   +rows.map(function(x){return "<tr><td>"+x[0]+"</td><td>"+x[1]+"</td><td>"+x[2]+"</td><td>"+x[3]+"</td></tr>"}).join("")+"</tbody></table></div><div class=\"note\">Both plans hold the same portfolio. The gap in returns is mostly the lower expense ratio of the Direct plan. Direct plans are ranked among Direct plans only. Gap = Direct minus Regular, in % points for returns. NAV date: "+esc(R.navDate||"–")+". This is the one place both plans show together. "+(fr&&fd?"":"A factsheet row is not loaded yet for one of the plans, so its expense ratio shows a dash. ")+"</div></details>"}
+   +rows.map(function(x){return "<tr><td>"+x[0]+"</td><td>"+x[1]+"</td><td>"+x[2]+"</td><td>"+x[3]+"</td></tr>"}).join("")+"</tbody></table></div><div class=\"note\">Both plans hold the same portfolio. The gap in returns is mostly the lower expense ratio of the Direct plan. Direct plans are ranked among Direct plans only. Gap = Direct minus Regular, in % points for returns. "+(hid?"Periods with no data yet are left out. ":"")+"NAV date: "+esc(R.navDate||"–")+". This is the one place both plans show together. "+(fr&&fd?"":"A factsheet row is not loaded yet for one of the plans, so its expense ratio shows a dash. ")+"</div></details>"}
 async function fillPlanQ(r){var tw=twinOf(r);if(!tw)return;
   if(!S.monthly){loadMonthly();for(var i=0;i<30&&!S.monthly;i++)await new Promise(function(f){setTimeout(f,300)})}
   var M=S.monthly,cur=lastCompleteKey(),R=r.plan==="Direct"?tw:r,D=r.plan==="Direct"?r:tw;
