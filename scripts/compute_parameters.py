@@ -33,8 +33,9 @@ def load_bm(data):
         for k,v in b.items(): ser[k.upper()]={pdate2(d):x for d,x in v.items()}
     except Exception: pass
     try:
-        dv=json.load(open(os.path.join(root,'data/derived.json')))
-        for i,c in enumerate(dv['columns'][1:],1): ser[c.upper()]={pdate2(r[0]):r[i] for r in dv['rows'] if r[i] is not None}
+        sys.path.insert(0,here); import derived_rows
+        cols,rows=derived_rows.load(root,data)
+        for i,c in enumerate(cols[1:],1): ser[c.upper()]={pdate2(r[0]):r[i] for r in rows if r[i] is not None}
     except Exception: pass
     try: sheet=json.load(open(os.path.join(root,'data/scheme_benchmarks.json')))
     except Exception: sheet={}

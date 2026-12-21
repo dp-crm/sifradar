@@ -50,7 +50,8 @@ bm={}
 rows={r[0]:r for r in bt[1:]}
 for j,name in enumerate(bh[1:],1):
     bm[name]=[ (float(rows[d][j]) if d in rows and rows[d][j] not in ('',None) else None) for d in dates]
-dv=json.load(open(R+'derived.json'));dc=dv['columns'];drows={r[0]:r for r in dv['rows']}
+import sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));import derived_rows
+dc,_dr=derived_rows.load(ROOT);drows={r[0]:r for r in _dr}
 for j,name in enumerate(dc[1:],1):
     bm[name]=[ (float(drows[d][j]) if d in drows and drows[d][j] not in ('',None) else None) for d in dates]
 fx={}
