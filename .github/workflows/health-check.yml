@@ -30,10 +30,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for wf in benchmark-daily.yml parameters-daily.yml; do
+          # benchmark-daily runs Monday to Friday only (no index values at weekends), so it gets
+          # 4 days before it counts as stuck: Friday's last run to Monday's first is about 3 days.
+          for spec in benchmark-daily.yml:345600 parameters-daily.yml:172800; do
+            wf=${spec%%:*}; limit=${spec##*:}
             last=$(gh api "repos/${{ github.repository }}/actions/workflows/$wf/runs?status=success&per_page=1" --jq '.workflow_runs[0].created_at // ""')
-            if [ -z "$last" ] || [ $(( $(date +%s) - $(date -d "$last" +%s) )) -gt 172800 ]; then
-              echo "- Job $wf has not succeeded for over 2 days (last success: ${last:-never})." >> extra.md
+            if [ -z "$last" ] || [ $(( $(date +%s) - $(date -d "$last" +%s) )) -gt "$limit" ]; then
+              echo "- Job $wf has not succeeded for over $(( limit / 86400 )) days (last success: ${last:-never})." >> extra.md
             fi
           done
           if [ -s extra.md ]; then printf '\n## Jobs\n\n' >> health_report.md; cat extra.md >> health_report.md; echo "JOBS_BAD=1" >> "$GITHUB_ENV"; fi
