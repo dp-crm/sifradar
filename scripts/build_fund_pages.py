@@ -19,7 +19,7 @@ PERIODS = [(7, "1 Day"), (8, "1 Week"), (9, "1 Month"), (10, "3 Months"), (11, "
            (13, "2 Years (CAGR)"), (14, "3 Years (CAGR)"), (15, "4 Years (CAGR)"), (16, "5 Years (CAGR)"),
            (17, "7 Years (CAGR)"), (18, "10 Years (CAGR)")]
 # Existing app routes, kept exactly as sync_routes.py lists them (sitemap order of the live file).
-APP_ROUTES = ["home", "ranking", "screener", "find-my-sif", "is-sif-for-me", "sif-news", "nfo", "live-strategies",
+APP_ROUTES = ["home", "performance", "screener", "find-my-sif", "is-sif-for-me", "sif-news", "nfo", "live-strategies",
               "fund-houses", "what-if", "compare", "feedback", "sif-labs", "fall-cushion", "pain-meter",
               "fund-personality", "mixlab"]
 
@@ -204,9 +204,8 @@ def fund_inner(f, funds, asof):
           % (cls(sa), fmt_pct(sa), cls(sb), fmt_pct(sb)))
     h += ('<p class="note">Returns up to 12 months are absolute; 2 years and longer are annualised (CAGR). A period appears only once '
           'the fund has NAV from the start of that period. Past returns do not indicate future returns.</p>')
-    h += ('<div class="btns"><a class="btn btn-p" href="/home/?f=%s&amp;plan=Regular">Open interactive view</a>'
-          '<a class="btn btn-g" href="/compare/">Compare funds</a><a class="btn btn-g" href="/ranking/">Monthly ranking</a></div>'
-          % esc(reg[0]))
+    h += ('<div class="btns"><a class="btn btn-g" href="/compare/">Compare funds</a>'
+          '<a class="btn btn-g" href="/performance/">Monthly ranking</a></div>')
     h += '<p class="note">New to SIFs? Read <a href="/learn/what-is-sif/">what a SIF is</a> and <a href="/learn/how-to-read-sif-nav/">how to read a SIF NAV</a>.</p>'
     h += '<h2>About this page</h2>'
     h += ('<p>%s is offered by %s under SEBI\'s Specialised Investment Fund framework. Category: %s. SIF Radar lists the Regular and '

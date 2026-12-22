@@ -95,7 +95,7 @@ page(
 <li>Most SIFs started in 2025 or later, so the record is short. Past returns say little about the future.</li>
 <li>Selling may need advance notice (up to 15 working days) in some strategies, so liquidity is not always daily.</li></ul>"""),
         ("How SIF Radar fits in", """
-<p>SIF Radar collects the published daily NAV of every SIF, works out returns, and ranks funds against others in their own category each month. It informs; it does not recommend any fund. See <a href="/funds/">all SIFs with latest NAV</a> or the <a href="/ranking/">monthly ranking</a>.</p>"""),
+<p>SIF Radar collects the published daily NAV of every SIF, works out returns, and ranks funds against others in their own category each month. It informs; it does not recommend any fund. See <a href="/funds/">all SIFs with latest NAV</a> or the <a href="/performance/">monthly ranking</a>.</p>"""),
     ],
     faqs=[
         ("Is a SIF a mutual fund?", "Yes. SEBI treats a SIF as a mutual fund product under its Mutual Funds Regulations, with extra conditions for the more flexible strategies."),
@@ -284,7 +284,7 @@ page(
 <ul class="l"><li>Fund houses disclose the portfolio, including derivatives, every alternate month (May, July, September, November, January and March), within 10 days.</li>
 <li>Each strategy must name a benchmark. Equity strategies use a broad index such as the Nifty or Sensex.</li></ul>"""),
         ("How SIF Radar shows it", """
-<p>On each fund page you see the Regular and Direct NAV, the NAV date and returns by period. Each month funds in the same category are ordered by return into four quartiles, Q1 (top 25%) to Q4 (bottom 25%). A quartile is relative to other funds, so a Q1 fund can still have fallen. The <a href="/ranking/">ranking page</a> explains this in detail, and <a href="/funds/">all funds</a> lists every fund tracked.</p>"""),
+<p>On each fund page you see the Regular and Direct NAV, the NAV date and returns by period. Each month funds in the same category are ordered by return into four quartiles, Q1 (top 25%) to Q4 (bottom 25%). A quartile is relative to other funds, so a Q1 fund can still have fallen. The <a href="/performance/">ranking page</a> explains this in detail, and <a href="/funds/">all funds</a> lists every fund tracked.</p>"""),
     ],
     faqs=[
         ("How often is a SIF NAV published?", "SEBI's FAQ says NAV is calculated daily. The date shown on SIF Radar is the date of the latest NAV the fund house has published."),
@@ -358,7 +358,7 @@ def hub_learn_inner():
     h += '<p class="by">By <a href="/about/">%s</a> · Last reviewed %s</p><ul class="hubl">' % (AUTHOR, REVIEWED)
     for p in PAGES:
         h += '<li><a href="/learn/%s/">%s</a><p>%s</p></li>' % (p["slug"], esc(p["h1"]), esc(p["sub"]))
-    h += '</ul><div class="btns"><a class="btn btn-p" href="/funds/">All SIFs with latest NAV</a><a class="btn btn-g" href="/ranking/">Monthly ranking</a></div>'
+    h += '</ul><div class="btns"><a class="btn btn-p" href="/funds/">All SIFs with latest NAV</a><a class="btn btn-g" href="/performance/">Monthly ranking</a></div>'
     h += '<p class="disc">%s Owner: %s | ARN-281808.</p>' % (DISC_LEARN, OWNER_NAME)
     return h
 

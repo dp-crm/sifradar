@@ -251,7 +251,7 @@ async function pool(items,n,fn){var i=0,res=[];async function w(){while(i<items.
 async function runWeb(){
   var paths=[];
   try{var x=await (await fetch("../sitemap.xml",{cache:"no-cache"})).text();(x.match(/<loc>[^<]+/g)||[]).forEach(function(l){try{paths.push(new URL(l.slice(5)).pathname)}catch(e){}})}catch(e){}
-  if(!paths.length)paths=["/home/","/ranking/","/screener/","/compare/","/mixlab/"];
+  if(!paths.length)paths=["/home/","/performance/","/screener/","/compare/","/mixlab/"];
   var pages=await pool(paths,4,function(p){return chk(new URL("../"+p.replace(/^\//,""),location.href).href).then(function(r){r.p=p;return r})});
   var files=await pool(FILES,3,function(f){return chk("../"+f).then(function(r){r.p=f;return r})});
   WEB={pages:pages,files:files,at:new Date()};
