@@ -59,6 +59,12 @@ def slugify(s):
     return s
 
 
+def brand_name(s):
+    """Same rule as brNm() in index.src.html: "iSIF SIF" reads as iSIF, "SUMMIT SIF" as Summit SIF."""
+    s = re.sub(r"(?i)(sif) SIF$", r"\1", s)
+    return re.sub(r"^[A-Z]{4,}(?= )", lambda m: m.group(0).capitalize(), s)
+
+
 def num(x):
     try:
         return float(x)
@@ -260,9 +266,10 @@ def fund_inner(f, funds, asof):
           % (esc(f["name"]), esc(f["house"]), esc(f["cat"]), esc(reg[0]), esc(dire[0]), esc(asof)))
     same_house = [g for g in funds if g["house"] == f["house"] and g["slug"] != f["slug"]]
     same_cat = [g for g in funds if g["cat"] == f["cat"] and g["slug"] != f["slug"]]
-    if same_house:
-        h += '<h2>More from %s</h2><ul class="l">' % esc(f["house"])
-        h += "".join('<li><a href="/fund/%s/">%s</a></li>' % (g["slug"], esc(g["name"])) for g in same_house) + '</ul>'
+    bn = brand_name(f["house"])
+    h += '<h2>More from %s</h2><ul class="l">' % esc(bn)
+    h += "".join('<li><a href="/fund/%s/">%s</a></li>' % (g["slug"], esc(g["name"])) for g in same_house)
+    h += '<li><a href="/fund-houses/#%s">All about %s: AUM, strategies and official website</a></li></ul>' % (slugify(bn), esc(bn))
     if same_cat:
         h += '<h2>Other funds in %s</h2><ul class="l">' % esc(short_cat(f["cat"]))
         h += "".join('<li><a href="/fund/%s/">%s</a></li>' % (g["slug"], esc(g["name"])) for g in same_cat) + '</ul>'
