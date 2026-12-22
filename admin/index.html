@@ -44,6 +44,7 @@ h2{font-size:15px;margin:22px 0 8px;font-weight:800}
 .muted{color:var(--muted);font-size:12px}
 p.muted{margin:6px 0}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:639px){.grid>.card:last-child:nth-child(odd){grid-column:1/-1}}
 @media (min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
 .card small{display:block;color:var(--muted);font-size:12px}
@@ -72,6 +73,15 @@ svg text{fill:var(--muted);font:10px Manrope,system-ui,sans-serif}
 .tabs button:focus-visible,.ib:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .red{color:var(--bad)}
 .sw{display:flex;gap:10px;flex-wrap:wrap}
+details.fold{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:10px}
+details.fold>summary{min-height:44px;padding:10px 12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 0}
+details.fold>summary>span:last-of-type{margin-left:auto}
+details.fold[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+details.fold .list{border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+.li .num{white-space:nowrap}
+.msg>summary{min-height:40px;display:flex;align-items:center;cursor:pointer}.msg>summary::after{content:"Show";margin-left:auto;color:var(--accent);font-size:12px;font-weight:700}.msg[open]>summary::after{content:"Hide"}
 </style></head><body>
 
 <div id="lock" hidden><div class="lk">
@@ -167,29 +177,71 @@ async function api(a,extra){
 var NAMES={};
 async function getJson(u){var r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
 async function loadPublic(){
-  var d={cards:[],issues:[],jobs:null,alerts:null,nav:null};
+  var d={cards:[],cover:[],todo:[],issues:[],jobs:null,alerts:null,nav:null},RET=[],FSJ=null;
   function bad(t){d.issues.push({k:"bad",t:t})}function warn(t){d.issues.push({k:"warn",t:t})}
   try{
-    var j=await getJson("../data/data.json"),m=j.meta||{},ret=(j.sheets||{}).Returns||[],latest=0;
+    var j=await getJson("../data/data.json"),m=j.meta||{},ret=(j.sheets||{}).Returns||[],latest=0;RET=ret;
     for(var i=1;i<ret.length;i++){NAMES[ret[i][0]]=String(ret[i][1]||"").replace(/\s*-?\s*(Regular|Direct)?\s*(Plan)?\s*-?\s*Growth.*$/i,"");var t=pd(ret[i][4]);if(t&&+t>latest)latest=+t}
     var old=[];for(var k=1;k<ret.length;k++){var t2=pd(ret[k][4]);if(t2&&+t2<latest)old.push(NAMES[ret[k][0]]+" ("+ret[k][4]+")")}
     var built=m.builtAt?new Date(m.builtAt):null,bh=hrs(built),nd=pd(m.navDate),ndays=nd?(Date.now()-nd)/864e5:99;
     d.nav=nd;
-    d.cards.push(card("Website data built",built?built.toLocaleString("en-IN",{dateStyle:"medium",timeStyle:"short"}):"unknown",built?ago(built):"",bh<30?["ok","fresh"]:["bad","old"]));
+    d.cards.push(card("Website data built",built?built.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"unknown",built?ago(built):"",bh<30?["ok","fresh"]:["bad","old"]));
     if(bh>=30)bad("Website data was built "+ago(built)+". The nightly build may have stopped.");
     d.cards.push(card("Latest NAV date",m.navDate||"?",(m.schemes||"?")+" schemes",ndays<4?["ok","current"]:["warn","check"]));
     if(ndays>=4)warn("Latest NAV is "+m.navDate+", more than 4 days old (check holidays).");
     d.cards.push(card("Funds behind latest NAV",String(old.length),old.length?"newer NAV not published":"all up to date",old.length?["warn","behind"]:["ok","none"]));
     if(old.length)d.behind=old;
+    d.aaa=old.length&&old.every(function(x){return /active asset allocator/i.test(x)});
     var tw={};for(var q=1;q<ret.length;q++){var nm=String(ret[q][1]||"");if(!/growth/i.test(nm))continue;var kk=nm.toLowerCase().replace(/direct|regular|plan|growth|option/g,"").replace(/[^a-z0-9]+/g,"");(tw[kk]=tw[kk]||{})[/direct/i.test(nm)?"D":"R"]=ret[q]}
     var tb=[];Object.keys(tw).forEach(function(kk){var v=tw[kk],nmx=String((v.R||v.D)[1]).replace(/\s*-?\s*(Regular|Direct)?\s*(Plan)?\s*-?\s*Growth.*$/i,"");if(!v.R||!v.D)tb.push(nmx+": "+(v.R?"Direct":"Regular")+" plan missing");else if(!!v.R[5]!==!!v.D[5])tb.push(nmx+": NAV on one plan only");else if(v.R[4]!==v.D[4])tb.push(nmx+": Regular "+(v.R[4]||"blank")+", Direct "+(v.D[4]||"blank"))});
     d.cards.push(card("Regular and Direct pairs",String(Object.keys(tw).length-tb.length)+" of "+Object.keys(tw).length,tb.length?"NAV missing or on different dates":"both plans match",tb.length?["bad","mismatch"]:["ok","matched"]));
     if(tb.length){bad("Regular/Direct NAV mismatch for "+tb.length+" strateg"+(tb.length>1?"ies":"y")+": "+tb.slice(0,4).join("; ")+(tb.length>4?"; ...":""));d.behind=(d.behind||[]).concat(tb)}
   }catch(e){d.cards.push(card("Website data","could not load",String(e.message||e),["bad","error"]));bad("Website data file could not be loaded.")}
-  try{var n=await getJson("../data/news.json"),nb=new Date(n.builtAt),ok=hrs(nb)<48;d.cards.push(card("News file",nb.toLocaleDateString("en-IN",{dateStyle:"medium"}),ago(nb),ok?["ok","fresh"]:["warn","old"]));if(!ok)warn("News was last rebuilt "+ago(nb)+".")}catch(e){}
+  try{
+    var n=await getJson("../data/news.json"),nb=new Date(n.builtAt),nh=hrs(nb),vals=(n.values||[]).slice(1),newest="";
+    vals.forEach(function(r){var x=String(r[0]||"").slice(0,10);if(x>newest)newest=x});
+    var nd2=newest?Math.round((new Date(ist()+"T00:00:00")-new Date(newest+"T00:00:00"))/864e5):99;
+    d.cards.push(card("Newest news item",newest||"none","file rebuilt "+ago(nb),nh>=48||nd2>4?["bad","old"]:nd2>1?["warn",nd2+" days old"]:["ok","fresh"]));
+    if(nh>=48)warn("The news file was last rebuilt "+ago(nb)+".");
+    if(nd2>1)warn("No new SIF news for "+nd2+" days. Check the 6:23 AM news task (a usage limit stops it).");
+  }catch(e){warn("The news file could not be loaded.")}
   try{var p=await getJson("../data/parameters.json"),pa=String(p.asof||""),gap=d.nav&&pa?Math.round((d.nav-new Date(pa+"T00:00:00"))/864e5):0;d.cards.push(card("Risk parameters",pa||"loaded","as of date",gap<=1?["ok","current"]:["warn","behind"]));if(gap>1)warn("Risk parameters are "+gap+" days behind the latest NAV.")}catch(e){}
   try{var x=await getJson("../data/mixlab.json"),xa=String(x.asof||""),gx=d.nav&&xa?Math.round((d.nav-new Date(xa+"T00:00:00"))/864e5):0;d.cards.push(card("MIXLAB data",xa||"loaded","as of date",gx<=1?["ok","current"]:["warn","behind"]));if(gx>1)warn("MIXLAB data is "+gx+" days behind the latest NAV.")}catch(e){}
   try{var b=await getJson("../data/benchmarks.json"),ls="";Object.keys(b.series||{}).forEach(function(k){Object.keys(b.series[k]).forEach(function(dd){if(dd>ls)ls=dd})});var okb=ls&&(Date.now()-new Date(ls))/864e5<5;d.cards.push(card("Index values up to",ls||"?","",okb?["ok","current"]:["warn","check"]));if(!okb)warn("Benchmark index values stop at "+(ls||"?")+".")}catch(e){}
+  /* coverage: what the site can show for each strategy, and what a new fund still needs */
+  function key(x){return String(x).toLowerCase().replace(/direct|regular|plan|growth|option/g,"").replace(/[^a-z0-9]+/g,"")}
+  var SH={},live={};RET.slice(1).forEach(function(r){var k=key(r[1]);(live[k]=live[k]||{n:NAMES[r[0]],ids:[]}).ids.push(r[0])});
+  var LK=Object.keys(live);
+  try{
+    var sl=await getJson("../data/slow.json"),T=sl.sheets||{},ind=(T.Industry||[]).slice(1).filter(function(r){return r[1]}),li2=ind[ind.length-1],nowM=ist().slice(0,7);
+    SH=T;
+    function mdiff(m){return (+nowM.slice(0,4)-+m.slice(0,4))*12+(+nowM.slice(5)-+m.slice(5))}
+    if(li2){var im=li2[0],late=mdiff(im)>(+ist().slice(8)>=15?1:2);d.cover.push(card("Industry AUM (AMFI)","\u20b9"+Math.round(+li2[1]).toLocaleString("en-IN")+" Cr","month "+im,late?["warn","old month"]:["ok","current"]));if(late)warn("Industry AUM stops at "+im+". AMFI usually publishes the next month by the 15th.")}
+    var rm="";(T.Ranking||[]).slice(1).forEach(function(r){if(r[3]>rm)rm=r[3]});
+    if(rm){var rl=mdiff(rm)>1;d.cover.push(card("Monthly ranking",rm,"last completed month",rl?["warn","behind"]:["ok","current"]));if(rl)warn("Monthly ranking stops at "+rm+".")}
+    var ph=(T["SIF Houses"]||[]).slice(1).filter(function(r){return /pending/i.test(r[3]||"")});
+    ph.forEach(function(r){d.todo.push([r[0]+": fund house not confirmed","SIF Returns sheet, SIF Houses tab: fill columns B and C, set Status to Confirmed."])});
+    (T["Fund Tags"]||[]).slice(1).forEach(function(r){if(/needs input/i.test((r[6]||"")+(r[3]||"")))d.todo.push([r[1]+": peer type missing","SIF Returns sheet, Fund Tags tab: type it in column H (Override)."])});
+    var bk={};(T["Scheme Benchmarks"]||[]).slice(1).forEach(function(r){bk[key(r[0])]=1});
+    LK.forEach(function(k){if(!bk[k])d.todo.push([live[k].n+": no benchmark row","SIF Returns sheet, Scheme Benchmarks tab: add one row."])});
+  }catch(e){warn("The monthly data file could not be loaded.")}
+  try{
+    FSJ=await getJson("../data/factsheet.json");
+    var F=FSJ.funds||{},hasA=0,noF=[],noA=[],ms={};
+    LK.forEach(function(k){var f=null;live[k].ids.forEach(function(id){if(F[id]&&(!f||F[id].aumCr!=null))f=F[id]});if(!f)noF.push(live[k].n);else if(f.aumCr==null)noA.push(live[k].n);else{hasA++;ms[f.month||"?"]=(ms[f.month||"?"]||0)+1}});
+    var fb=new Date(FSJ.builtAt);
+    d.cover.push(card("Strategies with AUM",hasA+" of "+LK.length,Object.keys(ms).map(function(m){return ms[m]+" for "+m}).join(", "),noF.length+noA.length>LK.length*.2?["warn","gaps"]:["ok","good"]));
+    d.cover.push(card("Factsheet file built",isNaN(fb)?"?":fb.toLocaleDateString("en-IN",{dateStyle:"medium"}),ago(fb),hrs(fb)<35*24?["ok","current"]:["warn","rebuild"]));
+    if(hrs(fb)>=35*24)warn("The factsheet file is over a month old. Ask Claude to rebuild it from the Factsheet Master sheet.");
+    noF.forEach(function(x){d.todo.push([x+": no factsheet row on the site","Fill its rows in the Factsheet Master sheet, then ask Claude to rebuild the factsheet file."])});
+    if(noA.length)d.noAum=noA;
+  }catch(e){warn("The factsheet file could not be loaded.")}
+  try{
+    var nf=await getJson("../data/nfo.json"),op=0,wait=[];
+    (nf.nfos||[]).forEach(function(x){if(live[key(x.name)])return;if(!x.closes||x.closes>=ist()){op++;return}var g=Math.round((new Date(ist())-new Date(x.closes))/864e5);wait.push([x.name,g])});
+    d.cover.push(card("New fund offers",op+" open",wait.length+" closed, NAV awaited"));
+    wait.forEach(function(w){if(w[1]>21)d.todo.push([w[0]+": closed "+w[1]+" days ago, still no NAV","Check the fund house site and the name used by AMFI."])});
+  }catch(e){}
   try{
     var r=await fetch("https://api.github.com/repos/"+GH+"/actions/runs?per_page=50",{headers:{Accept:"application/vnd.github+json"}});
     if(r.status===403||r.status===429)d.jobsErr="GitHub is limiting requests from this network. Try again in a few minutes.";
@@ -206,7 +258,7 @@ async function loadPublic(){
 function banner(issues){
   var bads=issues.filter(function(i){return i.k==="bad"}),w=issues.filter(function(i){return i.k==="warn"}),k=bads.length?"bad":w.length?"warn":"ok";
   var head=k==="ok"?"All systems normal":bads.length?bads.length+" problem"+(bads.length>1?"s":"")+" to fix":w.length+" thing"+(w.length>1?"s":"")+" to look at";
-  return '<div class="banner '+k+'"><b>'+esc(head)+'</b>'+(issues.length?'<ul>'+issues.map(function(i){return '<li>'+esc(i.t)+'</li>'}).join("")+'</ul>':'<div style="color:var(--ink)">Data is fresh, daily jobs passed and no errors were reported in 7 days.</div>')+'</div>';
+  return '<div class="banner '+k+'"><b>'+esc(head)+'</b>'+(issues.length?'<ul>'+issues.map(function(i){return '<li>'+esc(i.t)+'</li>'}).join("")+'</ul>':'<div style="color:var(--ink)">Data is fresh, all jobs ran and no visitor hit an error in 7 days.</div>')+'</div>';
 }
 function jobChip(w){return w.status!=="completed"?chip("neu","running"):w.conclusion==="success"?chip("ok","passed"):w.conclusion==="failure"?chip("bad","failed"):chip("warn",w.conclusion||"done")}
 function backendHtml(issues){
@@ -221,40 +273,72 @@ function backendHtml(issues){
     if(ru&&hrs(ru)>=3)issues.push({k:"warn",t:"The hourly visitor summary last ran "+ago(ru)+"."});
     var pct=Math.round(100*h.rawRows/400000);out.push(li("Visit log size",'<span class="num">'+num(h.rawRows)+'</span>',"of 400,000 rows kept ("+pct+"%). Rows older than 120 days are cleared."));
     if(h.triggers){var n=0,names=[];Object.keys(h.triggers).forEach(function(k){n+=h.triggers[k];names.push(esc(k)+(h.triggers[k]>1?" ×"+h.triggers[k]:""))});out.push(li("Timers in the project",'<span class="num">'+n+' of 20</span>',names.join(", ")));if(n>=19)issues.push({k:"warn",t:"Apps Script timers are almost at the limit of 20."})}
-    var bk=Object.keys(h.beats||{});
-    if(bk.length)bk.sort().forEach(function(k){var t=new Date(h.beats[k]);out.push(li("Job "+esc(k)+" last ran",esc(ago(t))))});
-    else out.push(li("Job heartbeats",'<span class="muted">waiting for first run</span>',"Appears after the nightly jobs run once with the updated 07_Nightly.gs."));
   }
   return '<div class="list">'+out.join("")+'</div>';
 }
+/* every Apps Script job with its India time. A job counts as late 45 minutes after its time (the timer wakes every 15 minutes and allows one retry). */
+var TT=[["pullSifNav","Pull NAVs from AMFI",120],["runRankingDaily","Returns, ranking and index values",180],["nightStage1","Copy result tabs",210],["nightStage2","Copy NAV history",225],["anPrune","Clean old visit rows",240],["nightStage3","Publish data to the website",255],["nightWatchdog","Watchdog checks",285],["runDailyOperations","Factsheet and new-fund check",360],["nightNews","Publish news, send morning report",450],["nightReportBackup","Report safety net",470],["nightNewsLate","Publish news again",545],["hrLastTry11","Late NAV retry",660],["indMonthlyTick","AMFI industry figures",1080]];
+function hm(m){var h=Math.floor(m/60),x=m%60;return (h%12||12)+":"+("0"+x).slice(-2)+(h<12?" AM":" PM")}
+function istOf(t){return new Date(t.getTime()+19800000).toISOString()}
+function jobsHtml(issues){
+  var h=V&&V.health;if(!h||!h.beats)return "";
+  var B=h.beats,E=h.jobErrors||{},now=istOf(new Date()),day=now.slice(0,10),mins=+now.slice(11,13)*60+ +now.slice(14,16),yd=istOf(new Date(Date.now()-864e5)).slice(0,10),ok=0,due=0,late=[],rows=[];
+  if(!Object.keys(B).length)return '<div class="msg">Job times appear after the nightly jobs run once.</div>';
+  TT.forEach(function(j){
+    var t=B[j[0]]?new Date(B[j[0]]):null,is=t?istOf(t):"",ran=is.slice(0,10),c,er=E[j[0]];
+    if(!t)c=["neu","no record yet"];
+    else if(ran===day){c=["ok","done "+hm(+is.slice(11,13)*60+ +is.slice(14,16))];ok++}
+    else if(mins<j[2]+45){due++;c=ran>=yd?["neu","due "+hm(j[2])]:["warn","missed yesterday"];if(c[0]==="warn")late.push(j[1])}
+    else{c=["bad","not run today"];late.push(j[1])}
+    rows.push(li(esc(j[1]),chip(c[0],c[1]),esc(hm(j[2]))+" daily"+(er?'<br><span class="red">'+esc(er)+'</span>':"")));
+  });
+  late.forEach(function(x){issues.push({k:"bad",t:"Apps Script job did not run: "+x+"."})});
+  Object.keys(E).forEach(function(k){issues.push({k:"warn",t:"Apps Script job "+k+" reported an error: "+E[k]})});
+  return '<details class="fold"'+(late.length?" open":"")+'><summary><span>Apps Script jobs today</span><span>'+chip(late.length?"bad":"ok",late.length?late.length+" late":ok+" done"+(due?", "+due+" to come":""))+'</span></summary><div class="list">'+rows.join("")+'</div></details>';
+}
+function realErrs(){return ((V&&V.errors&&V.errors.top)||[]).filter(function(e){return !/Object Not F/i.test(e[0])})}   /* that one is Outlook's link scanner, not a visitor */
 function renderDash(){
   if(!D){$("p-dash").innerHTML='<div class="grid"><div class="card"><small>Loading</small><b>…</b></div></div>';return}
   var issues=D.issues.slice();
-  if(V&&V.errors&&V.errors.total>0)issues.push({k:"warn",t:V.errors.total+" front-end error"+(V.errors.total>1?"s":"")+" reported by visitors in 7 days (see Web)."});
+  var ne=realErrs().reduce(function(a,e){return a+e[1]},0);if(ne)issues.push({k:"warn",t:ne+" front-end error"+(ne>1?"s":"")+" reported by visitors in 7 days (see Web)."});
   if(V&&V.perf)V.perf.forEach(function(p){if(p[1]>=5&&(p[2]>4||p[3]>0.25))issues.push({k:"warn",t:p[0]+" page is slow for visitors (load "+p[2].toFixed(1)+" s, layout shift "+p[3].toFixed(2)+")."})});
-  var be=backendHtml(issues),h="";
+  var be=backendHtml(issues),jb=jobsHtml(issues),h="";
   h+=banner(issues);
+  if(D.todo.length)h+='<h2>Waiting for you ('+D.todo.length+')</h2><div class="list">'+D.todo.map(function(t){return li("<b>"+esc(t[0])+"</b>","",esc(t[1]))}).join("")+'</div>';
   if(V){var td=V.today;h+='<h2>Visitors</h2><div class="grid" style="margin-top:0">'+card("Unique today",td.v,V.v>=2?td.n+" new, "+(td.v-td.n)+" returning":td.p+" page views")+card("Unique, 7 days",V.d7.v,V.d7.p+" page views")+card("Unique, 30 days",V.d30.v,V.d30.p+" page views")+'</div>';if(V.countFrom)h+='<p class="muted">Counting visits from '+esc(V.countFrom)+' onwards.</p>'}
   h+='<h2>Data freshness</h2><div class="grid" style="margin-top:0">'+D.cards.join("")+'</div>';
-  if(D.behind)h+='<details class="msg"><summary><b>Which funds are behind?</b></summary><div style="margin-top:6px">'+D.behind.map(esc).join("<br>")+'</div></details>';
-  h+='<h2>Daily jobs (GitHub)</h2>';
-  if(D.jobs)h+='<div class="list">'+D.jobs.map(function(w){return li('<a href="'+esc(w.html_url)+'" target="_blank" rel="noopener noreferrer">'+esc(w.name)+'</a>',jobChip(w),esc(ago(new Date(w.updated_at))))}).join("")+'</div>';
+  if(D.behind)h+='<details class="msg"><summary><b>Which funds are behind?</b></summary>'+(D.aaa?'<p class="muted">All are Active Asset Allocator funds, which publish their NAV later. The 11 AM retry picks them up.</p>':"")+'<div style="margin-top:6px">'+D.behind.map(esc).join("<br>")+'</div></details>';
+  h+='<h2>What the site can show</h2><div class="grid" style="margin-top:0">'+D.cover.join("")+'</div>';
+  if(D.noAum)h+='<details class="msg"><summary><b>No factsheet AUM yet ('+D.noAum.length+')</b></summary><div style="margin-top:6px">'+D.noAum.map(esc).join("<br>")+'</div></details>';
+  h+='<h2>Daily jobs</h2>'+jb;
+  if(D.jobs)h+='<details class="fold"'+(D.jobs.some(function(w){return w.conclusion==="failure"})?" open":"")+'><summary><span>GitHub jobs</span><span>'+(function(){var f=D.jobs.filter(function(w){return w.conclusion==="failure"}).length;return chip(f?"bad":"ok",f?f+" failed":"all passed")})()+'</span></summary><div class="list">'+D.jobs.map(function(w){return li('<a href="'+esc(w.html_url)+'" target="_blank" rel="noopener noreferrer">'+esc(w.name)+'</a>',jobChip(w),esc(ago(new Date(w.updated_at))))}).join("")+'</div></details>';
   else h+='<div class="msg">'+esc(D.jobsErr||"No job data.")+'</div>';
   h+='<h2>Backend (Apps Script)</h2>'+be;
   $("p-dash").innerHTML=h;
 }
 
 /* ---------- Web ---------- */
-var FILES=["data/data.json","data/news.json","data/parameters.json","data/benchmarks.json","data/mixlab.json","data/legal.json"];
-async function chk(u){var t=performance.now();try{var r=await fetch(u,{cache:"no-store"}),b=await r.text();return {ok:r.ok,s:r.status,ms:Math.round(performance.now()-t),kb:Math.round(b.length/1024),lm:r.headers.get("last-modified")}}catch(e){return {ok:false,s:0,ms:Math.round(performance.now()-t),kb:0}}}
+var FILES=["data/data.json","data/news.json","data/parameters.json","data/benchmarks.json","data/mixlab.json","data/slow.json","data/factsheet.json","data/nfo.json","data/derived.json","data/scheme_benchmarks.json","data/legal.json"];
+/* what Google sees in a page: title, description, canonical, noindex, sharing picture, words that must never appear */
+function seoOf(b,p){
+  var g=function(x){var m=x.exec(b);return m?m[1].replace(/&amp;/g,"&").trim():""},o={t:g(/<title[^>]*>([^<]*)/i),d:g(/<meta name="description" content="([^"]*)"/i),c:g(/<link rel="canonical" href="([^"]*)"/i),og:g(/<meta property="og:image" content="([^"]*)"/i),bad:[]};
+  if(!o.t)o.bad.push("no title");if(!o.d)o.bad.push("no description");
+  if(!o.c)o.bad.push("no canonical");else{try{if(new URL(o.c).pathname!==p)o.bad.push("canonical points to "+new URL(o.c).pathname)}catch(e){o.bad.push("canonical is broken")}}
+  if(/<meta name="robots" content="[^"]*noindex/i.test(b))o.bad.push("hidden from Google (noindex)");
+  if(/wealth ?matrix/i.test(b))o.bad.push("contains a name that must not appear");
+  if(/\badvi[sc]e(r|rs)?\b|\badvisors?\b/i.test(b.replace(/<script[\s\S]*?<\/script>/gi,"")))o.bad.push("contains a word that must not appear");
+  return o}
+async function chk(u,p){var t=performance.now();try{var r=await fetch(u,{cache:"no-store"}),b=await r.text();return {seo:p?seoOf(b,p):null,ok:r.ok,s:r.status,ms:Math.round(performance.now()-t),kb:Math.round(b.length/1024),lm:r.headers.get("last-modified")}}catch(e){return {ok:false,s:0,ms:Math.round(performance.now()-t),kb:0}}}
 async function pool(items,n,fn){var i=0,res=[];async function w(){while(i<items.length){var k=i++;res[k]=await fn(items[k])}}await Promise.all(Array.from({length:n},w));return res}
 async function runWeb(){
   var paths=[];
   try{var x=await (await fetch("../sitemap.xml",{cache:"no-cache"})).text();(x.match(/<loc>[^<]+/g)||[]).forEach(function(l){try{paths.push(new URL(l.slice(5)).pathname)}catch(e){}})}catch(e){}
   if(!paths.length)paths=["/","/performance/","/screener/","/compare/","/mixlab/"];
-  var pages=await pool(paths,4,function(p){return chk(new URL("../"+p.replace(/^\//,""),location.href).href).then(function(r){r.p=p;return r})});
+  var pages=await pool(paths,4,function(p){return chk(new URL("../"+p.replace(/^\//,""),location.href).href,p).then(function(r){r.p=p;return r})});
   var files=await pool(FILES,3,function(f){return chk("../"+f).then(function(r){r.p=f;return r})});
-  WEB={pages:pages,files:files,at:new Date()};
+  var seen={},pics=[];pages.forEach(function(r){if(!r.ok||!r.seo)return;var t=r.seo.t;if(t){if(seen[t])r.seo.bad.push("same title as "+seen[t]);else seen[t]=r.p}if(r.seo.og){try{var u=new URL(r.seo.og).pathname;if(pics.indexOf(u)<0)pics.push(u)}catch(e){}}});
+  var pr=await pool(pics,3,function(u){return fetch(new URL("../"+u.replace(/^\//,""),location.href).href,{method:"HEAD",cache:"no-store"}).then(function(r){return r.ok},function(){return false})});
+  WEB={pages:pages,files:files,pics:pics.map(function(u,i){return [u,pr[i]]}),at:new Date()};
 }
 function pc(v,g,p){return v<=g?"ok":v<=p?"warn":"bad"}
 function renderWeb(){
@@ -262,14 +346,18 @@ function renderWeb(){
   if(!WEB){$("p-web").innerHTML='<div class="grid"><div class="card"><small>Checking pages…</small><b>…</b></div></div>';return}
   var bad=WEB.pages.filter(function(r){return !r.ok}).length,slow=WEB.pages.filter(function(r){return r.ok&&r.ms>=1500}).length;
   h+='<div class="banner '+(bad?"bad":slow?"warn":"ok")+'"><b>'+(bad?bad+" page"+(bad>1?"s":"")+" not loading":slow?slow+" page"+(slow>1?"s":"")+" slow":"All "+WEB.pages.length+" pages load")+'</b><div style="color:var(--ink)">Checked '+esc(ago(WEB.at))+' from this device and network. A normal load is under 1.5 seconds.</div></div>';
-  h+='<h2>Page checks</h2><div class="list">'+WEB.pages.map(function(r){var nm=r.p.replace(/^\/|\/$/g,"")||"home",c=!r.ok?["bad","error "+(r.s||"")]:r.ms>=1500?["warn","slow"]:["ok","ok"];return li('<a href="'+esc(".."+r.p)+'" target="_blank" rel="noopener noreferrer">'+esc(nm)+'</a>',chip(c[0],c[1])+' <span class="num">'+r.ms+' ms</span>',r.kb+" KB before compression")}).join("")+'</div>';
+  var row=function(r){var nm=r.p.replace(/^\/|\/$/g,"")||"home",c=!r.ok?["bad","error "+(r.s||"")]:r.ms>=1500?["warn","slow"]:["ok","ok"];return li('<a href="'+esc(".."+r.p)+'" target="_blank" rel="noopener noreferrer">'+esc(nm)+'</a>',chip(c[0],c[1])+' <span class="num">'+r.ms+' ms</span>',r.kb+" KB before compression")};
+  var isF=function(r){return /^\/fund\//.test(r.p)},isL=function(r){return /^\/learn\/./.test(r.p)},grp=function(t,a){if(!a.length)return "";var x=a.filter(function(r){return !r.ok}).length,y=a.filter(function(r){return r.ok&&r.ms>=1500}).length;return '<details class="fold"'+(x?" open":"")+'><summary><span>'+t+" ("+a.length+')</span><span>'+chip(x?"bad":y?"warn":"ok",x?x+" failing":y?y+" slow":"all load")+'</span></summary><div class="list">'+a.map(row).join("")+'</div></details>'};
+  h+='<h2>Page checks</h2>'+grp("Main pages",WEB.pages.filter(function(r){return !isF(r)&&!isL(r)}))+grp("Fund pages",WEB.pages.filter(isF))+grp("Learn pages",WEB.pages.filter(isL));
+  var sb=WEB.pages.filter(function(r){return r.ok&&r.seo&&r.seo.bad.length}),pb=WEB.pics.filter(function(x){return !x[1]});
+  h+='<h2>Google and sharing</h2><div class="list">'+li("Pages in the sitemap",'<span class="num">'+WEB.pages.length+'</span>')+li("Titles, descriptions, canonicals",chip(sb.length?"bad":"ok",sb.length?sb.length+" to fix":"all good"),"Checked on every page, with the wording rules.")+li("Sharing pictures",chip(pb.length?"bad":"ok",pb.length?pb.length+" missing":WEB.pics.length+" load"),"The picture shown when a link is sent on WhatsApp or LinkedIn.")+sb.map(function(r){return li('<a href="'+esc(".."+r.p)+'" target="_blank" rel="noopener noreferrer">'+esc(r.p)+'</a>',"",'<span class="red">'+esc(r.seo.bad.join("; "))+'</span>')}).join("")+pb.map(function(x){return li('<span class="red">'+esc(x[0])+'</span>',chip("bad","missing"))}).join("")+'</div><p class="muted">Whether Google has listed a page is visible only in Search Console (More tab, Google).</p>';
   h+='<h2>Data files</h2><div class="list">'+WEB.files.map(function(r){var lm=r.lm?new Date(r.lm):null;return li(esc(r.p),r.ok?chip("ok","ok"):chip("bad","error "+r.s),r.ok?(r.kb+" KB"+(lm?", changed "+ago(lm):"")):"not loading")}).join("")+'</div>';
   if(V&&V.v>=2){
     h+='<h2>Real visitors: page speed (7 days)</h2>';
     if(V.perf&&V.perf.length)h+='<div class="list" style="padding:2px 8px">'+table(["Page","Loads","Load (LCP)","Shift (CLS)"],V.perf.map(function(p){return '<tr><td>'+esc(p[0])+'</td><td class="n">'+p[1]+'</td><td class="n"><span class="'+pc(p[2],2.5,4)+' chip">'+p[2].toFixed(1)+' s</span></td><td class="n"><span class="'+pc(p[3],.1,.25)+' chip">'+p[3].toFixed(2)+'</span></td></tr>'}))+'</div><p class="muted">The slower end of visits (75th percentile) in the first 6 seconds of a page load. Good means load under 2.5 s and shift under 0.1. Trust a row after 5 or more loads.</p>';
     else h+='<div class="msg">No speed readings yet. They arrive as people open the site after this update.</div>';
     h+='<h2>Front-end errors (7 days)</h2>';
-    if(V.errors&&V.errors.total)h+='<div class="list">'+V.errors.top.map(function(e){return li('<span class="red">'+esc(e[0])+'</span>','<span class="num">'+e[1]+'</span>')}).join("")+'</div><p class="muted">Each line is a script error a visitor hit: page, short message and line number. Send this list to Claude to fix.</p>';
+    var re=realErrs();if(re.length)h+='<div class="list">'+re.map(function(e){return li('<span class="red">'+esc(e[0])+'</span>','<span class="num">'+e[1]+'</span>')}).join("")+'</div><p class="muted">Each line is a script error a visitor hit: page, short message and line number. Send this list to Claude to fix.</p>';
     else h+='<div class="msg" style="background:var(--okb);color:var(--good)">No errors reported by visitors in 7 days.</div>';
   }else h+='<h2>Real visitors</h2><div class="msg">Speed and error reports need the new 11_Analytics.gs in Apps Script.</div>';
   $("p-web").innerHTML=h;
@@ -282,7 +370,7 @@ function bars(days){
   [0,.5,1].forEach(function(f){var y=(H-pb)-(H-pb-8)*f;s+='<text x="0" y="'+(y+3)+'">'+Math.round(max*f)+'</text><line x1="'+pl+'" y1="'+y+'" x2="'+W+'" y2="'+y+'" stroke="var(--line)" stroke-dasharray="2 4"/>'});
   days.forEach(function(x,i){var hh=(H-pb-8)*x.v/max,hn=(H-pb-8)*Math.min(x.n||0,x.v)/max,xx=pl+i*bw+bw*.14,w=bw*.72,y0=H-pb-hh;
     s+='<g><title>'+esc(x.day)+': '+x.v+' unique visitors'+(x.n!=null?' ('+x.n+' new)':'')+', '+x.p+' page views</title><rect x="'+xx+'" y="'+y0+'" width="'+w+'" height="'+Math.max(hh,x.v?1:0)+'" rx="2" fill="var(--accent)" fill-opacity=".45"/>'+(hn?'<rect x="'+xx+'" y="'+y0+'" width="'+w+'" height="'+hn+'" rx="2" fill="var(--accent-d)"/>':'')+'</g>';
-    if(i%6===0||i===days.length-1)s+='<text x="'+xx+'" y="'+(H-5)+'">'+esc(x.day.slice(5))+'</text>'});
+    if(i%6===0||i===days.length-1)s+='<text x="'+(i===days.length-1?W:xx)+'"'+(i===days.length-1?' text-anchor="end"':"")+' y="'+(H-5)+'">'+esc(x.day.slice(5))+'</text>'});
   return s+'</svg>';
 }
 function renderAnalytics(){
@@ -295,18 +383,22 @@ function renderAnalytics(){
   var days=j.daily.length-first,wk=Math.min(100,j.d7.v),dp=Math.min(100,Math.round(100*days/28));
   h+='<h2>Is there enough data?</h2><div class="card"><small>Days of data</small><b>'+days+' of 28</b><div class="bar"><i style="width:'+dp+'%"></i></div><small style="margin-top:10px">Unique visitors in the last 7 days</small><b>'+j.d7.v+' of 100</b><div class="bar"><i style="width:'+wk+'%"></i></div><span class="sub">'+(days>=28&&j.d7.v>=100?"Enough to read direction week against week.":"Too early to judge direction. Wait for 28 days and 100+ unique visitors a week, then compare week with week.")+'</span></div>';
   var pl=j.plans;h+='<h2>Regular or Direct plan (7 days)</h2>';
-  if(!pl)h+='<div class="msg">Appears after the new 11_Analytics.gs (version 3) is pasted and redeployed, and visitors have used the site.</div>';
+  if(!pl)h+='<div class="msg">Appears after visitors use the site with analytics version 3.</div>';
   else{var pt=pl.r+pl.d;h+='<div class="grid">'+card("On Regular",pl.r,pt?Math.round(100*pl.r/pt)+"% of browsers":"no data yet")+card("On Direct",pl.d,pt?Math.round(100*pl.d/pt)+"% of browsers":"no data yet")+card("Plan switches",pl.sw7,pl.sw30+" in 30 days")+'</div><p class="muted">A browser counts under the last plan it used. Switches are taps on the Regular or Direct button.</p>'}
   h+='<h2>Pages people open (30 days)</h2>'+plist(j.pages,function(r){return esc(r[0])});
   h+='<h2>Funds opened most (30 days)</h2>'+plist(j.funds,function(r){return esc(NAMES[r[0]]||r[0])});
-  var a=j.actions;h+='<h2>What people do</h2><div class="list" style="padding:2px 8px">'+table(["","7 days","30 days"],[["WhatsApp taps","wa"],["Added to compare","cmp"],["Opened a fund","open"],["Installed as app","install"]].map(function(x){var v=a[x[1]]||[0,0];return '<tr><td>'+x[0]+'</td><td class="n">'+v[0]+'</td><td class="n">'+v[1]+'</td></tr>'}))+'</div>';
+  var a=j.actions;h+='<h2>What people do</h2><div class="list" style="padding:2px 8px">'+table(["","7 days","30 days"],[["Opened a fund","open"],["Added to compare","cmp"],["Shared a picture, PDF or link","share"],["WhatsApp taps","wa"],["Installed as app","install"]].filter(function(x){return a[x[1]]}).map(function(x){var v=a[x[1]];return '<tr><td>'+x[0]+'</td><td class="n">'+v[0]+'</td><td class="n">'+v[1]+'</td></tr>'}))+'</div>';
   h+='<h2>Where they come from (30 days)</h2>'+plist(j.refs,function(r){return esc(r[0])},"Mostly direct visits so far.");
   $("p-analytics").innerHTML=h;
 }
 
 /* ---------- More ---------- */
 function ownerOn(){try{return localStorage.getItem("sifOwner")==="1"}catch(e){return false}}
-var LINKS=[["Live site","../home/"],["Independent audit report","https://claude.ai/artifact/GmZ4ZN1soAobPz5DkkohG5"],["GitHub repository",REPO_URL],["GitHub Actions (daily jobs)",REPO_URL+"/actions"],["Apps Script projects","https://script.google.com/home"],["SIF Returns sheet","https://docs.google.com/spreadsheets/d/193cT1P9bg1rv70ONBxy5xRQXVB4E6WO47K_90iPUpro/edit"],["SIF NAV History sheet","https://docs.google.com/spreadsheets/d/1A-a4U-2jkGkz401GorDFONWiBrrKMS6BGUcRSMqZVYg/edit"],["SIF Tracker sheet (Holidays, Visits)","https://docs.google.com/spreadsheets/d/1sH5jeychgkkym1eaW_uoy9AICGBT8F4WanYWL691Plo/edit"],["SIF News sheet","https://docs.google.com/spreadsheets/d/1zC13fwyVzBaw8Fx-07_TnW8DzC7PHI7QwE7vWpa4Mos/edit"]];
+var DRV="https://drive.google.com/drive/search?q=";
+var LINKS=[["Website",[["Home","../"],["SIF NAV today","../funds/"],["Industry AUM","../industry-aum/"],["Fund houses","../fund-houses/"],["SIF Lab","../sif-labs/"],["How we calculate","../how-we-calculate/"]]],
+["Google",[["Search Console","https://search.google.com/search-console?resource_id=sc-domain%3Asifradar.in"],["Page speed test","https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.sifradar.in%2F"],["Sitemap","../sitemap.xml"]]],
+["Data sheets",[["SIF Returns","https://docs.google.com/spreadsheets/d/193cT1P9bg1rv70ONBxy5xRQXVB4E6WO47K_90iPUpro/edit"],["SIF NAV History","https://docs.google.com/spreadsheets/d/1A-a4U-2jkGkz401GorDFONWiBrrKMS6BGUcRSMqZVYg/edit"],["SIF Tracker (Holidays)","https://docs.google.com/spreadsheets/d/1sH5jeychgkkym1eaW_uoy9AICGBT8F4WanYWL691Plo/edit"],["SIF News","https://docs.google.com/spreadsheets/d/1zC13fwyVzBaw8Fx-07_TnW8DzC7PHI7QwE7vWpa4Mos/edit"],["SIF Factsheet Master",DRV+encodeURIComponent("SIF Factsheet Master")],["Admin SIF Radar (visits)",DRV+encodeURIComponent("Admin SIF Radar")]]],
+["Code and jobs",[["GitHub repository",REPO_URL],["GitHub Actions",REPO_URL+"/actions"],["Apps Script projects","https://script.google.com/home"],["Independent audit report","https://claude.ai/artifact/GmZ4ZN1soAobPz5DkkohG5"]]]];
 function standalone(){return navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)}
 function renderMore(msg){
   var h="",on=ownerOn(),cf=V&&V.countFrom,v2=V&&V.v>=2;
@@ -317,8 +409,8 @@ function renderMore(msg){
   h+='<h2>Ignore older visits</h2><div class="list">'+li("Counting from",'<span class="num">'+(cf?esc(cf):"start")+'</span>',"Visits before this day are left out of every number here.")+'<div class="li"><div class="sw"><button type="button" class="btn" id="cft"'+(v2?"":" disabled")+'>Ignore everything before today</button><button type="button" class="btn" id="cfc"'+(v2&&cf?"":" disabled")+'>Count all records</button></div></div></div>';
   if(!v2)h+='<p class="muted">Needs the new 11_Analytics.gs in Apps Script.</p>';
   if(!standalone())h+='<h2>Install as an app</h2><div class="list"><div class="li"><div>On iPhone: open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>. It opens full screen with its own icon. On Android Chrome: menu, then <b>Install app</b>.</div></div></div>';
-  h+='<h2>Quick links</h2><div class="list">'+LINKS.map(function(x){return li('<a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a>','<span class="muted">open</span>')}).join("")+'</div>';
-  h+='<h2>Account</h2><div class="list"><div class="li"><div class="sw"><button type="button" class="btn" id="lo">Log out</button></div></div></div><p class="muted">The key stays on this device until midnight India time, then it is asked again. Log out clears it now. Admin app version 1, 19 Dec 2026.</p>';
+  LINKS.forEach(function(g){h+='<h2>'+esc(g[0])+'</h2><div class="list">'+g[1].map(function(x){return li('<a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a>','<span class="muted">open</span>')}).join("")+'</div>'});
+  h+='<h2>Account</h2><div class="list"><div class="li"><div class="sw"><button type="button" class="btn" id="lo">Log out</button></div></div></div><p class="muted">The key stays on this device until midnight India time, then it is asked again. Log out clears it now. Admin app version 2, 22 Dec 2026.</p>';
   $("p-more").innerHTML=h;
   $("own").onclick=function(){try{if(ownerOn())localStorage.removeItem("sifOwner");else localStorage.setItem("sifOwner","1")}catch(e){}renderMore()};
   $("lo").onclick=logout;

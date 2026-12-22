@@ -44,7 +44,10 @@ for r in v[1:]:
     t=top10(g(r,"Top 10 holdings"))
     if t:f["top"]=t
     c=g(r,"Changes (previous factsheet to this one)")
-    if c and not re.match(r"^(no change|no factsheet)",c,re.I):f["chg"]=c
+    if c and not re.match(r"^(no change|no factsheet|updated to|new scheme)",c,re.I):f["chg"]=c
+    # Factsheet month must be a real month ("Nov 2026"). Sheet notes such as "No factsheet yet (...)" never reach the site,
+    # and without a factsheet the AUM is left out too: the site shows fund AUM from the AMC factsheet only, never from data sites.
+    if not re.match(r"^[A-Z][a-z]{2} \d{4}$",f["month"]):f["month"]="";f["aum"]="";f["aumCr"]=None
     funds[sid]={k:x for k,x in f.items() if x not in ("",None,[])}
 def pub(o):
     """Working notes in the sheet ("per Arjun", "Attached by Arjun") stay in the sheet; the website file gets only the fact."""
@@ -55,5 +58,5 @@ def pub(o):
     if isinstance(o,dict):return {k:pub(x) for k,x in o.items()}
     return o
 funds=pub(funds)
-json.dump({"builtAt":datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),"source":"SIF factsheet master sheet (Index tab), read from the AMC factsheets","funds":funds},open(out,"w"),ensure_ascii=False,separators=(",",":"))
+json.dump({"builtAt":datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%MZ"),"source":"SIF factsheet master sheet (Index tab), read from the AMC factsheets","funds":funds},open(out,"w"),ensure_ascii=False,separators=(",",":"))
 print(len(funds),"funds ->",out)

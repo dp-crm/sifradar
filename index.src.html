@@ -3489,7 +3489,7 @@ function track(ev,d){
   function err(msg,line,file){
     try{
       if(file&&file.indexOf(location.host)<0)return;
-      var m=String(msg||"error");if(m==="Script error.")return;
+      var m=String(msg||"error");if(m==="Script error."||/Object Not Found Matching Id/i.test(m))return;   /* the second one comes from Outlook's link scanner, not from a visitor */
       m=m.replace(/^Uncaught\s+/,"").replace(/[^\w\-.: ]/g," ").replace(/\s+/g," ").trim().slice(0,20);
       var d=pg()+" "+m+(line?" :"+line:"");
       if(seen[d]||n>=3)return;seen[d]=1;n++;track("err",d);

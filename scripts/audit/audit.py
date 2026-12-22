@@ -1,6 +1,6 @@
 import sys,json,time
 from playwright.sync_api import sync_playwright
-ROUTES=["home","screener","compare","performance","sif-labs","fund-personality","find-my-sif","what-if","fall-cushion","pain-meter","sif-news","nfo","feedback","is-sif-for-me","mixlab","live-strategies","fund-houses","about","learn/what-is-sif","fund/altiva-hybrid-long-short-fund"]
+ROUTES=["home","screener","compare","performance","sif-labs","fund-personality","find-my-sif","what-if","fall-cushion","pain-meter","sif-news","nfo","feedback","is-sif-for-me","mixlab","live-strategies","fund-houses","industry-aum","funds","how-we-calculate","about","learn/what-is-sif","fund/altiva-hybrid-long-short-fund"]
 import os
 BASE=os.environ.get("AUDIT_BASE","http://localhost:8765/")
 OUT=os.environ.get("AUDIT_OUT","/tmp/sifradar_audit")
@@ -24,7 +24,7 @@ for(const e of document.querySelectorAll('body *')){
  if(touch&&['BUTTON','A','INPUT','SELECT','SUMMARY'].includes(e.tagName)&&r.top<vh*3&&(r.height<32||(r.width<32&&r.height<36))&&!e.closest('svg')&&!e.disabled&&e.type!=='hidden')tap.push(sel(e)+' '+Math.round(r.width)+'x'+Math.round(r.height)+' "'+(e.textContent||e.getAttribute('aria-label')||'').trim().slice(0,18)+'"');
 }
 // fixed element overlaps
-const fx=[...document.querySelectorAll('#bnav,#waFab,#chatDock,.totop,#offBar,#chatFab,.wafab')].filter(vis).map(e=>({n:sel(e),r:e.getBoundingClientRect()}));
+const fx=[...document.querySelectorAll('#bnav,#chatDock,.totop,#offBar,#chatFab')].filter(vis).map(e=>({n:sel(e),r:e.getBoundingClientRect()}));
 const ov=[];for(let i=0;i<fx.length;i++)for(let j=i+1;j<fx.length;j++){const a=fx[i].r,b=fx[j].r;if(a.left<b.right&&b.left<a.right&&a.top<b.bottom&&b.top<a.bottom)ov.push(fx[i].n+' x '+fx[j].n)}
 out.fixedOverlap=ov;
 const hb=document.querySelector('.brand,.logo,#logo');if(hb)out.brandClip=hb.scrollWidth-hb.clientWidth;
