@@ -78,6 +78,10 @@ svg text{fill:var(--muted);font:10px Manrope,system-ui,sans-serif}
 #mf .mb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px 8px 16px;border-bottom:1px solid var(--line);font-weight:700}
 #mf .mb button{min-height:44px;border:0;border-radius:12px;background:var(--bad);color:var(--onacc);font-weight:700;padding:0 16px}
 #mf iframe{flex:1;border:0;width:100%}
+#rp{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#rp[hidden]{display:none}
+#rp .mb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px 8px 16px;border-bottom:1px solid var(--line);font-weight:700}
+#rp .mb button{min-height:44px;border:0;border-radius:12px;background:var(--bad);color:var(--onacc);font-weight:700;padding:0 16px}
+#rp pre{flex:1;overflow:auto;margin:0;padding:14px 16px calc(24px + env(safe-area-inset-bottom,0px));white-space:pre-wrap;overflow-wrap:anywhere;font:12px/1.6 "IBM Plex Mono",ui-monospace,Menlo,monospace}
 details.fold{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:10px}
 details.fold>summary{min-height:44px;padding:10px 12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -118,6 +122,7 @@ details.fold .list{border:0;border-top:1px solid var(--line);border-radius:0 0 1
   <button type="button" data-t="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
 </nav>
 <div id="mf" hidden><div class="mb"><span>Manager page</span><button type="button" id="mfx">Close</button></div></div>
+<div id="rp" role="dialog" aria-modal="true" aria-label="Health report" hidden><div class="mb"><span id="rpt">Health report</span><button type="button" id="rpx">Close</button></div><pre id="rpb" tabindex="0"></pre></div>
 </div>
 
 <script>
@@ -154,9 +159,9 @@ themeUi();
 /* ---------- login: the key stays on this device for the rest of the day (India time) ---------- */
 function loadKey(){try{var o=JSON.parse(localStorage.getItem("sifAdm")||"null");if(o&&o.k&&o.d===ist())return o.k;localStorage.removeItem("sifAdm")}catch(e){}return ""}
 function saveKey(k){try{localStorage.setItem("sifAdm",JSON.stringify({k:k,d:ist()}))}catch(e){}}
-function logout(){try{localStorage.removeItem("sifAdm");sessionStorage.removeItem("sifAdminK")}catch(e){}KEY="";V=null;MG=null;var mf=$("mf").querySelector("iframe");if(mf)mf.remove();$("mf").hidden=true;document.body.style.overflow="";showLock("")}
+function logout(){try{localStorage.removeItem("sifAdm");sessionStorage.removeItem("sifAdminK")}catch(e){}KEY="";V=null;MG=null;AD=null;RP=null;clearTimeout(ADT);$("rp").hidden=true;$("rpb").textContent="";var mf=$("mf").querySelector("iframe");if(mf)mf.remove();$("mf").hidden=true;document.body.style.overflow="";showLock("")}
 function showLock(m){$("app").hidden=true;$("lock").hidden=false;$("key").value="";var b=$("lmsg");b.hidden=!m;b.className="msg bad";b.textContent=m||""}
-function errText(r){var e=r&&r.error;return e==="mailid"?"Type one correct mail ID, like name@example.com.":e==="mailmany"?"The mail ID was changed too many times today. Try again after 6 hours.":e==="mail"?"The mail could not be sent. Check the mail ID and try again.":e==="locked"?"Too many wrong keys. Try again in 15 minutes.":e==="nokey"?"ADMIN_KEY is not set in the Apps Script project settings.":e==="key"?"The key was not accepted.":e==="net"?"Could not reach Apps Script. Check your connection.":e==="nojson"?"Apps Script did not return visitor data. Check that the analytics file is deployed.":e==="old"?"Update 11_Analytics.gs in Apps Script and redeploy first.":e==="nourl"?"No Apps Script address in feedback-config.json.":"Something went wrong ("+(e||"unknown")+")."}
+function errText(r){var e=r&&r.error;return e==="need07"?"Paste the new 07_Nightly.gs in Apps Script too.":e==="night"?"Not between midnight and 5 AM: the night jobs publish the data then.":e==="busy"?"Another job is running. Try again in a few minutes.":e==="noreport"?"No report is saved yet. The next morning report saves one, or make a new one now.":e==="mailid"?"Type one correct mail ID, like name@example.com.":e==="mailmany"?"The mail ID was changed too many times today. Try again after 6 hours.":e==="mail"?"The mail could not be sent. Check the mail ID and try again.":e==="locked"?"Too many wrong keys. Try again in 15 minutes.":e==="nokey"?"ADMIN_KEY is not set in the Apps Script project settings.":e==="key"?"The key was not accepted.":e==="net"?"Could not reach Apps Script. Check your connection.":e==="nojson"?"Apps Script did not return visitor data. Check that the analytics file is deployed.":e==="old"?"Update 11_Analytics.gs in Apps Script and redeploy first.":e==="nourl"?"No Apps Script address in feedback-config.json.":"Something went wrong ("+(e||"unknown")+")."}
 async function unlock(){
   var k=$("key").value.trim(),b=$("lmsg");if(!k){b.hidden=false;b.className="msg bad";b.textContent="Type the admin key first.";return}
   b.hidden=false;b.className="msg";b.textContent="Checking…";KEY=k;
@@ -312,6 +317,7 @@ function renderDash(){
   if(V&&V.perf)V.perf.forEach(function(p){if(p[1]>=5&&(p[2]>4||p[3]>0.25))issues.push({k:"warn",t:p[0]+" page is slow for visitors (load "+p[2].toFixed(1)+" s, layout shift "+p[3].toFixed(2)+")."})});
   var be=backendHtml(issues),jb=jobsHtml(issues),h="";
   h+=banner(issues);
+  h+=adHtml();
   if(D.todo.length)h+='<h2>Waiting for you ('+D.todo.length+')</h2><div class="list">'+D.todo.map(function(t){return li("<b>"+esc(t[0])+"</b>","",esc(t[1]))}).join("")+'</div>';
   if(V){var td=V.today;h+='<h2>Visitors</h2><div class="grid" style="margin-top:0">'+card("Unique today",td.v,V.v>=2?td.n+" new, "+(td.v-td.n)+" returning":td.p+" page views")+card("Unique, 7 days",V.d7.v,V.d7.p+" page views")+card("Unique, 30 days",V.d30.v,V.d30.p+" page views")+'</div>';if(V.countFrom)h+='<p class="muted">Counting visits from '+esc(V.countFrom)+' onwards.</p>'}
   h+='<h2>Data freshness</h2><div class="grid" style="margin-top:0">'+D.cards.join("")+'</div>';
@@ -324,6 +330,46 @@ function renderDash(){
   h+='<h2>Backend (Apps Script)</h2>'+be;
   $("p-dash").innerHTML=h;
 }
+
+/* ---------- latest health report and jobs you can start ---------- */
+var AD=null,ADE="",RP=null,ADT=0,ADM=null;
+var AJ=[["nav","Get NAVs from AMFI","Late NAVs. Then publish the website data."],["site","Publish website data","NAV, returns and ranking. Takes about 10 minutes."],["news","Publish news","From the SIF News sheet."],["facts","Publish fund facts","From the latest Fact Sheet Master."],["factsok","Accept held-back fund facts","Only after you check the schemes named in the report."]];
+async function loadAd(){var r=await api("adstate");if(r&&r.ok){AD=r;ADE=""}else ADE=r&&r.error==="action"?"Paste 07_Nightly.gs and 11_Analytics.gs version 9 in Apps Script and deploy a new version first.":errText(r);
+  clearTimeout(ADT);if(KEY&&AD&&AD.now)ADT=setTimeout(function(){loadAd().then(function(){if(TAB==="dash")renderDash()})},15000)}
+function adHtml(){
+  var h='<h2>Health report</h2>',m=ADM?'<div class="msg'+(ADM[1]?" bad":"")+'" role="status">'+esc(ADM[0])+'</div>':"";
+  if(!AD)return h+'<div class="msg">'+esc(ADE||"Loading…")+'</div>';
+  var r=AD.report,n=AD.now,L=AD.log||{},b=function(id,t,d,p){return '<button type="button" class="btn'+(p?" p":"")+'" data-ad="'+id+'"'+(d?" disabled":"")+'>'+t+'</button>'};
+  var c=r?/(\d+) issue/.exec(r.subject):null,lr=L.report;
+  h+=m+'<div class="list">'+(r?li("<b>"+esc(r.subject)+"</b>",chip(c?"warn":"ok",c?c[1]+" to check":"clear"),esc(r.at)+" IST, "+(r.kind==="fresh"?"made from this app":"same as the morning mail")):li("No report saved yet","","The next morning report will be saved here."))
+   +'<div class="li"><div class="sw">'+b("view","View",!r,1)+b("dl","Download report",!r)+b("dlp","Download for Claude",!r)+b("cp","Copy for Claude",!r)+b("report",n&&n.job==="report"?"Making it…":"Make a new report",!!n)+'</div></div></div>'
+   +(lr&&!lr.ok?'<div class="msg bad">New report failed, '+esc(lr.at)+' IST. '+esc(lr.note)+'</div>':"")+'<p class="muted">Only the latest report is kept. A new one takes about 2 minutes, sends no mail and replaces this one.</p>';
+  h+='<details class="fold"'+(n&&n.job!=="report"||ADO?" open":"")+' id="ajf"><summary><span>Run a job now</span><span>'+(n?chip("warn",n.state):chip("neu",AJ.length+" jobs"))+'</span></summary><div class="list">'+AJ.map(function(j){var x=L[j[0]],on=n&&n.job===j[0];
+    return li("<b>"+esc(j[1])+"</b>",b(j[0],on?(n.state==="running"?"Running…":"Starting…"):ADC===j[0]?"Yes, run":"Run",!!n),esc(j[2])+(x?'<br>'+(x.ok?(j[0]==="site"?"Last started ":"Last done "):'<span class="red">Failed </span>')+esc(x.at)+" IST"+(x.ok?"":'<br><span class="red">'+esc(x.note)+'</span>'):""))}).join("")+'</div></details>';
+  return h}
+var ADC="",ADO=false;
+async function getRp(){if(RP&&AD&&AD.report&&RP.at===AD.report.at)return RP;var r=await api("adreport");if(r&&r.ok){RP=r.report;return RP}ADM=[errText(r),1];renderDash();return null}
+async function saveFile(name,text){
+  var f=null;try{f=new File([text],name,{type:"text/plain"})}catch(e){}
+  if(standalone()&&f&&navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]});return}catch(e){if(e&&e.name==="AbortError")return}}   /* installed app on iPhone: Save to Files */
+  var u=URL.createObjectURL(new Blob([text],{type:"text/plain;charset=utf-8"})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(function(){URL.revokeObjectURL(u)},60000)}
+async function adClick(id,btn){
+  ADM=null;
+  if(id==="view"||id==="dl"||id==="dlp"||id==="cp"){
+    btn.disabled=true;var r=await getRp();btn.disabled=false;if(!r)return;var d=r.at.slice(0,10),p=r.prompt||r.body;
+    if(id==="view"){$("rpt").textContent=r.at+" IST";$("rpb").textContent=r.body;$("rp").hidden=false;$("rpb").scrollTop=0;document.body.style.overflow="hidden";$("rpx").focus()}
+    else if(id==="dl")saveFile("SIF_Health_Report_"+d+".txt",r.subject+"\n\n"+r.body);
+    else if(id==="dlp")saveFile("SIF_Claude_Prompt_"+d+".txt",p);
+    else{try{await navigator.clipboard.writeText(p);ADM=["Copied. Paste it into Claude."]}catch(e){ADM=["Could not copy. Use Download for Claude.",1]}renderDash()}
+    return}
+  ADO=id!=="report";
+  if(id==="factsok"&&ADC!==id){ADC=id;renderDash();return}
+  ADC="";btn.disabled=true;var x=await api("adrun",{j:id});if(x&&(x.error==="key"||x.error==="locked")){logout();return}
+  if(x&&x.ok){AD=x;ADM=["Started. It runs within about a minute."]}else ADM=[errText(x),1];
+  renderDash();loadAd()}
+$("p-dash").addEventListener("click",function(e){var b=e.target.closest("[data-ad]");if(b&&!b.disabled)adClick(b.dataset.ad,b)});
+$("rpx").onclick=function(){$("rp").hidden=true;document.body.style.overflow="";var v=document.querySelector('[data-ad="view"]');if(v)v.focus()};
+document.addEventListener("keydown",function(e){if(e.key==="Escape"&&!$("rp").hidden)$("rpx").onclick()});
 
 /* ---------- Web ---------- */
 var FILES=["data/data.json","data/news.json","data/parameters.json","data/benchmarks.json","data/mixlab.json","data/slow.json","data/factsheet.json","data/nfo.json","data/derived.json","data/scheme_benchmarks.json","data/legal.json"];
@@ -403,7 +449,7 @@ function renderAnalytics(){
 /* ---------- Manager: every control of www.sifradar.in/manager/ ---------- */
 var MG=null,MGE="";
 async function mgCall(a,x){var r=await api(a,x);if(r&&(r.error==="key"||r.error==="locked")){logout();return null}if(r&&r.ok)MG=r;return r}
-async function loadMgr(){var r=await mgCall("mgstate");MGE=r&&!r.ok?(r.error==="action"?"Paste 07_Nightly.gs and 11_Analytics.gs version 8 in Apps Script and deploy a new version first.":errText(r)):"";if(TAB==="manager")renderMgr()}
+async function loadMgr(){var r=await mgCall("mgstate");MGE=r&&!r.ok?(r.error==="action"?"Paste 07_Nightly.gs and 11_Analytics.gs version 9 in Apps Script and deploy a new version first.":errText(r)):"";if(TAB==="manager")renderMgr()}
 function mgTog(k,l,sub){var on=MG[k];return li("<b>"+l+"</b>",'<button type="button" class="btn" data-mg="'+k+'" aria-pressed="'+on+'">'+(on?"Switch off":"Switch on")+'</button>',(on?chip("ok","on"):chip("bad","off"))+" "+sub)}
 function renderMgr(msg,bad){
   if(document.activeElement&&/^mg(p|m)/.test(document.activeElement.id)&&!msg)return;   /* do not wipe a password while it is being typed */
@@ -458,7 +504,7 @@ function renderMore(msg){
   if(!v2)h+='<p class="muted">Needs the new 11_Analytics.gs in Apps Script.</p>';
   if(!standalone())h+='<h2>Install as an app</h2><div class="list"><div class="li"><div>On iPhone: open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>. It opens full screen with its own icon. On Android Chrome: menu, then <b>Install app</b>.</div></div></div>';
   LINKS.forEach(function(g){h+='<h2>'+esc(g[0])+'</h2><div class="list">'+g[1].map(function(x){return li('<a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a>','<span class="muted">open</span>')}).join("")+'</div>'});
-  h+='<h2>Account</h2><div class="list"><div class="li"><div class="sw"><button type="button" class="btn" id="lo">Log out</button></div></div></div><p class="muted">The key stays on this device until midnight India time, then it is asked again. Log out clears it now. Admin app version 4, 22 Dec 2026.</p>';
+  h+='<h2>Account</h2><div class="list"><div class="li"><div class="sw"><button type="button" class="btn" id="lo">Log out</button></div></div></div><p class="muted">The key stays on this device until midnight India time, then it is asked again. Log out clears it now. Admin app version 5, 22 Dec 2026.</p>';
   $("p-more").innerHTML=h;
   $("own").onclick=function(){try{if(ownerOn())localStorage.removeItem("sifOwner");else localStorage.setItem("sifOwner","1")}catch(e){}renderMore()};
   $("lo").onclick=logout;
@@ -473,7 +519,7 @@ async function loadStats(){var r=await api("stats");if(r&&r.ok){V=r;return true}
 async function refresh(){
   if(BUSY)return;BUSY=true;$("rf").classList.add("spin");
   try{
-    var jobs=[loadPublic().then(function(d){D=d}),loadStats()];
+    var jobs=[loadPublic().then(function(d){D=d}),loadStats(),loadAd()];
     if(TAB==="web"||WEB)jobs.push(runWeb());if(TAB==="manager"||MG)jobs.push(loadMgr());
     await Promise.all(jobs);
     if(!KEY){BUSY=false;$("rf").classList.remove("spin");return}
