@@ -63,8 +63,8 @@ def page(**kw):
 
 page(
     slug="what-is-sif",
-    title="What is a SIF? Specialised Investment Fund explained | SIF Radar",
-    desc="A Specialised Investment Fund (SIF) is a SEBI-regulated mutual fund product with a Rs 10 lakh minimum and more flexible strategies, including limited short positions. Plain-language guide.",
+    title="What is SIF? Full form, meaning and how it works | SIF Radar",
+    desc="SIF full form is Specialised Investment Fund: a SEBI-regulated mutual fund product with a ₹10 lakh minimum and long-short strategies. A plain guide.",
     h1="What is a SIF (Specialised Investment Fund)?",
     sub="A SEBI-regulated fund that sits between a regular mutual fund and a PMS or AIF.",
     sections=[
@@ -94,10 +94,11 @@ page(
 <li>Short positions and derivatives can add to losses, and SEBI's FAQ flags short-position and basis risk.</li>
 <li>Most SIFs started in 2025 or later, so the record is short. Past returns say little about the future.</li>
 <li>Selling may need advance notice (up to 15 working days) in some strategies, so liquidity is not always daily.</li></ul>"""),
-        ("How SIF Radar fits in", """
-<p>SIF Radar collects the published daily NAV of every SIF, works out returns, and ranks funds against others in their own category each month. It informs; it does not recommend any fund. See <a href="/funds/">all SIFs with latest NAV</a> or the <a href="/performance/">monthly ranking</a>.</p>"""),
+        ("Where to see SIF NAV and performance", """
+<p>SIF Radar collects the published daily NAV of every SIF, works out returns, and ranks funds against others in their own category each month. It informs; it does not recommend any fund. See <a href="/funds/">SIF NAV today for every fund</a>, the <a href="/performance/">monthly ranking</a>, the <a href="/industry-aum/">industry AUM by fund house</a> or the <a href="/nfo/">SIF NFO list</a>.</p>"""),
     ],
     faqs=[
+        ("What is the full form of SIF?", "SIF stands for Specialised Investment Fund. SEBI's circular spells it Specialized Investment Fund. Both mean the same product."),
         ("Is a SIF a mutual fund?", "Yes. SEBI treats a SIF as a mutual fund product under its Mutual Funds Regulations, with extra conditions for the more flexible strategies."),
         ("Is a SIF safe?", "No investment is risk-free. A SIF can use derivatives and limited short positions, so SEBI describes it as carrying relatively higher risk than a regular mutual fund."),
         ("Are SIF returns guaranteed?", "No. Returns are not guaranteed and a fund can lose money."),

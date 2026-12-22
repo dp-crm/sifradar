@@ -46,5 +46,14 @@ for r in v[1:]:
     c=g(r,"Changes (previous factsheet to this one)")
     if c and not re.match(r"^(no change|no factsheet)",c,re.I):f["chg"]=c
     funds[sid]={k:x for k,x in f.items() if x not in ("",None,[])}
+def pub(o):
+    """Working notes in the sheet ("per Arjun", "Attached by Arjun") stay in the sheet; the website file gets only the fact."""
+    if isinstance(o,str):
+        o=re.sub(r";?\s*per Arjun(,\s*\d+ \w+ \d{4})?","",o)
+        return re.sub(r"(?i)\s*attached by Arjun:?\s*(\(([^)]*)\))?",lambda m:m.group(2) or "",o).strip()
+    if isinstance(o,list):return [pub(x) for x in o]
+    if isinstance(o,dict):return {k:pub(x) for k,x in o.items()}
+    return o
+funds=pub(funds)
 json.dump({"builtAt":datetime.datetime.utcnow().strftime("%Y-%m-%dT%H:%MZ"),"source":"SIF factsheet master sheet (Index tab), read from the AMC factsheets","funds":funds},open(out,"w"),ensure_ascii=False,separators=(",",":"))
 print(len(funds),"funds ->",out)

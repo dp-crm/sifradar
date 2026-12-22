@@ -108,6 +108,7 @@ CSS = """
 .fp td.n{font-variant-numeric:tabular-nums}
 .fp .pos{color:var(--good)}.fp .neg{color:var(--bad)}
 .fp .btns{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.fp .tw.hub td:first-child{white-space:normal;min-width:150px;max-width:300px;line-height:1.35}.fp h3{margin:16px 0 4px;font-size:var(--fs-h4)}
 .fp ul.l{margin:6px 0 0;padding-left:18px}.fp ul.l li{margin:3px 0}
 .fp .note{font-size:11px;color:var(--muted);margin:8px 0}
 @media(min-width:600px){.fp .cards{grid-template-columns:repeat(4,1fr)}}
@@ -158,6 +159,48 @@ def split_shell():
     return shell.get_shell()
 
 
+def fund_title(name):
+    """Same rule as tabTitle() in index.src.html: what people type is "<fund> NAV". Long names drop the last words."""
+    for tail in (" NAV today, returns and AUM | SIF Radar", " NAV, returns and AUM | SIF Radar", " NAV and returns | SIF Radar"):
+        if len(name + tail) <= 70:
+            return name + tail
+    return name + " NAV | SIF Radar"
+
+
+def extras():
+    """Fund facts from the factsheet file and the fund house behind each SIF brand. Missing files only leave the section out."""
+    try:
+        fs = json.load(open(os.path.join(ROOT, "data", "factsheet.json"), encoding="utf-8"))["funds"]
+        hs = json.load(open(os.path.join(ROOT, "data", "slow.json"), encoding="utf-8"))["sheets"]["SIF Houses"][1:]
+        return fs, {x[0].strip(): x[1].strip() for x in hs if len(x) > 1 and x[1].strip()}
+    except (OSError, KeyError, ValueError):
+        return {}, {}
+
+
+FS, AMC = extras()
+
+
+def inr(v):
+    s = str(int(round(v)))
+    if len(s) <= 3:
+        return s
+    a, b = s[:-3], s[-3:]
+    return re.sub(r"(?<=\d)(?=(\d\d)+$)", ",", a) + "," + b
+
+
+def facts_html(f):
+    a, b = FS.get(f["pl"]["Regular"][0]) or {}, FS.get(f["pl"]["Direct"][0]) or {}
+    v = a or b
+    rows = [("SIF brand", f["house"]), ("Mutual fund house", AMC.get(f["house"], "")), ("Category", short_cat(f["cat"])), ("Benchmark", v.get("bm"))]
+    if v.get("aumCr") is not None:
+        rows.append(("AUM", "₹%s Cr (%s factsheet)" % (inr(v["aumCr"]), v.get("month") or "latest")))
+    if a.get("er") or b.get("er"):
+        rows.append(("Expense ratio", "Regular %s, Direct %s" % (a.get("er") or "not printed", b.get("er") or "not printed")))
+    rows += [("Risk band", v.get("band")), ("Start date", v.get("start")), ("Minimum investment", "₹10 lakh per PAN across the strategies of one SIF (SEBI rule)")]
+    return ('<h2>Key facts</h2><div class="tw tx"><table><tbody>' + "".join('<tr><td>%s</td><td style="white-space:normal;text-align:left">%s</td></tr>' % (k, esc(x)) for k, x in rows if x)
+            + '</tbody></table></div><p class="note">From the AMC factsheet and scheme documents. A line is left out when the document does not give it.</p>')
+
+
 def make_head(head, title, desc, url, ld):
     def sub(pat, rep):
         nonlocal head
@@ -188,7 +231,7 @@ def fund_inner(f, funds, asof):
     reg, dire = f["pl"]["Regular"], f["pl"]["Direct"]
     navr, navd = num(reg[5]), num(dire[5])
     navdate = reg[4]
-    h = '<h1>%s</h1><p class="sub">%s · %s</p>' % (green(f["name"]), esc(f["house"]), esc(short_cat(f["cat"])))
+    h = '<h1>%s</h1><p class="sub">%s · %s</p>' % (green(f["name"]), esc(f["house"] + (" by " + AMC[f["house"]] if f["house"] in AMC else "")), esc(short_cat(f["cat"])))
     h += '<nav class="crumb"><a href="/">SIF Radar</a> › <a href="/funds/">All funds</a> › %s</nav>' % esc(f["name"])
     h += ('<div class="cards"><div class="cd"><small>Regular Growth NAV</small><div class="v">%s</div></div>'
           '<div class="cd"><small>Direct Growth NAV</small><div class="v">%s</div></div>'
@@ -206,10 +249,11 @@ def fund_inner(f, funds, asof):
           % (cls(sa), fmt_pct(sa), cls(sb), fmt_pct(sb)))
     h += ('<p class="note">Returns up to 12 months are absolute; 2 years and longer are annualised (CAGR). A period appears only once '
           'the fund has NAV from the start of that period. Past returns do not indicate future returns.</p>')
+    h += facts_html(f)
     h += ('<div class="btns"><a class="btn btn-g" href="/compare/">Compare funds</a>'
           '<a class="btn btn-g" href="/performance/">Monthly ranking</a></div>')
     h += '<p class="note">New to SIFs? Read <a href="/learn/what-is-sif/">what a SIF is</a> and <a href="/learn/how-to-read-sif-nav/">how to read a SIF NAV</a>.</p>'
-    h += '<h2>About this page</h2>'
+    h += '<div id="fpMore" data-p="/fund/%s/"><h2>About this page</h2>' % f["slug"]
     h += ('<p>%s is offered by %s under SEBI\'s Specialised Investment Fund framework. Category: %s. SIF Radar lists the Regular and '
           'Direct plans (Growth option) and updates the NAV when the fund house publishes it. Scheme IDs on SIF Radar: %s (Regular) and %s (Direct). '
           'NAV is as published by the fund house; returns are calculated by SIF Radar from published NAVs. Latest NAV on this page: %s.</p>'
@@ -222,25 +266,33 @@ def fund_inner(f, funds, asof):
     if same_cat:
         h += '<h2>Other funds in %s</h2><ul class="l">' % esc(short_cat(f["cat"]))
         h += "".join('<li><a href="/fund/%s/">%s</a></li>' % (g["slug"], esc(g["name"])) for g in same_cat) + '</ul>'
+    h += '<p class="note"><a href="/funds/">SIF NAV today: all SIF funds in one list</a></p></div>'
     return h
 
 
+HUBQ = [("How often is the SIF NAV updated?", "Every business day. Fund houses publish the NAV after the market closes, and SIF Radar shows it the next morning. The NAV date is given at the top. If a fund has published late, its own NAV date is shown under its name."),
+        ("Where does this NAV come from?", "It is the NAV published by each fund house through AMFI. SIF Radar calculates the returns from those NAVs."),
+        ("Why does a return show a dash?", "The fund has not completed that period yet. Most SIFs started in 2025 or 2026."),
+        ("Is this list a ranking or a recommendation?", "No. Funds are listed by category and name. Past returns do not indicate future returns.")]
+
+
 def hub_inner(funds, asof):
-    h = '<h1>All <span class="hgr">SIFs</span> in India</h1><nav class="crumb"><a href="/">SIF Radar</a> › All funds</nav>'
-    h += ('<p class="sub">%d Specialised Investment Funds tracked daily. NAV shown is the Regular Growth plan, as on the date given. '
-          'Tap a fund for Regular and Direct NAV and returns.</p>' % len(funds))
-    h += '<p class="note">New to SIFs? Start with <a href="/learn/">our guides</a>.</p>'
+    h = '<h1><span class="hgr">SIF</span> NAV today: all SIF funds in India</h1><nav class="crumb"><a href="/">SIF Radar</a> › All funds</nav>'
+    h += ('<p class="sub">Latest NAV and returns of all %d live Specialised Investment Funds (SIFs), grouped by category. NAV date: %s. '
+          'Returns are for the Regular plan, Growth option. Tap a fund for its AUM, holdings, risk and full record.</p>' % (len(funds), esc(asof)))
+    h += '<p class="note">New to SIFs? Start with <a href="/learn/what-is-sif/">what a SIF is</a>, or see the <a href="/performance/">monthly ranking</a> and <a href="/compare/">compare up to 3 SIFs</a>.</p>'
     cats = []
     for f in funds:
         if f["cat"] not in cats:
             cats.append(f["cat"])
     for c in cats:
-        h += '<h2>%s</h2><div class="tw"><table><thead><tr><th>Fund</th><th>NAV (Regular)</th><th>NAV date</th></tr></thead><tbody>' % esc(c)
+        h += '<h2>%s</h2><div class="tw hub" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table><thead><tr><th>Fund</th><th>NAV Regular</th><th>NAV Direct</th><th>1 month</th><th>3 months</th><th>6 months</th><th>1 year</th></tr></thead><tbody>' % esc(short_cat(c))
         for f in [x for x in funds if x["cat"] == c]:
-            r = f["pl"]["Regular"]
-            h += ('<tr><td><a href="/fund/%s/">%s</a></td><td class="n">%s</td><td>%s</td></tr>'
-                  % (f["slug"], esc(f["name"]), fmt_nav(num(r[5])), esc(r[4])))
+            r, d = f["pl"]["Regular"], f["pl"]["Direct"]
+            h += '<tr><td><a href="/fund/%s/">%s</a></td><td class="n">%s</td><td class="n">%s</td>' % (f["slug"], esc(f["name"]) + ("" if r[4] == asof else "<br><small>NAV of %s</small>" % esc(r[4])), fmt_nav(num(r[5])), fmt_nav(num(d[5])))
+            h += "".join('<td class="n %s">%s</td>' % (cls(num(r[i])), fmt_pct(num(r[i]))) for i in (9, 10, 11, 12)) + '</tr>'
         h += '</tbody></table></div>'
+    h += '<p class="note">Returns up to 1 year are absolute, not annualised.</p><h2>Questions about SIF NAV</h2>' + "".join('<h3>%s</h3><p>%s</p>' % (esc(q), esc(a)) for q, a in HUBQ)
     return h
 
 
@@ -261,17 +313,18 @@ def main():
     for f in funds:
         reg, dire = f["pl"]["Regular"], f["pl"]["Direct"]
         url = "%s/fund/%s/" % (SITE, f["slug"])
-        title = "%s: NAV and returns | SIF Radar" % f["name"]
-        desc = ("%s by %s. Latest NAV %s (Regular) and %s (Direct) on %s, with returns and plan details. Tracked daily on SIF Radar."
-                % (f["name"], f["house"], fmt_nav(num(reg[5])), fmt_nav(num(dire[5])), reg[4]))
+        title = fund_title(f["name"])
+        desc = ("%s NAV on %s: %s (Regular), %s (Direct). See returns, AUM, risk band, expense ratio and top holdings."
+                % (f["name"], reg[4], fmt_nav(num(reg[5])), fmt_nav(num(dire[5]))))
         ld = breadcrumb_ld([("SIF Radar", SITE + "/"), ("All funds", SITE + "/funds/"), (f["name"], url)])
         write(os.path.join(ROOT, "fund", f["slug"], "index.html"),
               put_in_shell(shell, title, desc, url, ld, fund_inner(f, funds, asof)))
     url = SITE + "/funds/"
-    title = "All SIFs in India: NAV and returns, %d funds | SIF Radar" % len(funds)
-    desc = ("Every Specialised Investment Fund (SIF) tracked on SIF Radar, grouped by category, with latest NAV and NAV date. "
-            "Open any fund for returns in Regular and Direct plans.")
+    title = "SIF NAV today: list of all SIF funds in India with returns | SIF Radar"
+    desc = ("SIF NAV today for all %d Specialised Investment Funds in India, Regular and Direct, with 1 month, 3 month, 6 month and 1 year returns by category." % len(funds))
     ld = breadcrumb_ld([("SIF Radar", SITE + "/"), ("All funds", url)])
+    ld += '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": "SIF funds in India", "numberOfItems": len(funds),
+        "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f["name"], "url": "%s/fund/%s/" % (SITE, f["slug"])} for i, f in enumerate(funds)]}, ensure_ascii=False) + '</script>'
     write(os.path.join(ROOT, "funds", "index.html"), put_in_shell(shell, title, desc, url, ld, hub_inner(funds, asof)))
     lm = "<lastmod>%s</lastmod>" % lastmod if lastmod else ""
     urls = [SITE + "/"] + ["%s/%s/" % (SITE, r) for r in APP_ROUTES if r != "home"]   # the home page is /, not /home/

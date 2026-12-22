@@ -1204,7 +1204,7 @@ function chatInit(){
   $("chatReset").onclick=chatRender;
   /* only the red X closes the window; going on to Find My SIF from the result also puts it away */
   $("chatLog").addEventListener("click",function(ev){if(ev.target.closest("[data-go]"))chatOpen(false)});
-  if(S.openChat){S.openChat=0;try{history.replaceState({},"",BASE+"/home/")}catch(e){}chatOpen(true)}
+  if(S.openChat){S.openChat=0;try{history.replaceState({},"",BASE+"/")}catch(e){}chatOpen(true)}
 }
 /* track record meter, diversifier */
 function ageInfo(r){
@@ -1761,7 +1761,7 @@ function hdrPlace(){
   svSync();metaSoon();
 }
 /* headings with a long intro: heading only, arrow opens the explanation */
-function foldLeads(ids){ids.forEach(function(id){var v=$(id);if(!v)return;[].slice.call(v.querySelectorAll("h2.t")).forEach(function(h){
+function foldLeads(ids){ids.forEach(function(id){var v=$(id);if(!v)return;[].slice.call(v.querySelectorAll(":is(h1,h2).t")).forEach(function(h){
   var n=h.nextElementSibling;if(!n||!n.classList.contains("lead"))return;
   var d=document.createElement("details");d.className="hd";var sm=document.createElement("summary");h.parentNode.insertBefore(d,h);sm.appendChild(h);d.appendChild(sm);d.appendChild(n);
   sm.addEventListener("click",function(){d.dataset.u="1"})})})}
@@ -1778,14 +1778,16 @@ function ngToggle(g){if(g.classList.contains("open")&&g.dataset.click==="1"){ngC
 function goTo(t,id){ngClose();menuOpen(false);
   var go=function(){var e=$(id);if(e){e.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}};
   if(S.tab!==t){setTab(t);setTimeout(go,120)}else go()}
+/* page titles for the browser tab and Google; scripts/sync_routes.py copies the same titles into each page file */
+var PTT={"boards": "SIF Radar | Specialised Investment Funds: NAV, returns, ranking", "quart": "SIF funds performance: returns and monthly ranking | SIF Radar", "screen": "SIF screener: filter every SIF by category, return and risk | SIF Radar", "labs": "SIF Lab: simple tools to understand SIFs | SIF Radar", "cush": "Fall Cushion: how much SIFs fall when markets fall | SIF Radar", "pain": "₹10 lakh Pain Meter: the worst dip of every SIF | SIF Radar", "persona": "Fund Personality: return and risk of every SIF | SIF Radar", "find": "Find My SIF: see which SIF strategies fit your style | SIF Radar", "news": "SIF news today: SEBI, AMFI and fund house updates | SIF Radar", "nfo": "SIF NFO list: new SIF funds open now, with dates | SIF Radar", "whatif": "What if I had invested in a SIF? Past value calculator | SIF Radar", "short": "SIF funds comparison: returns, risk and rank | SIF Radar", "feedback": "Feedback and suggestions | SIF Radar", "strats": "Live SIF strategies in India: full list | SIF Radar", "houses": "SIF fund houses in India: AMCs with a live SIF | SIF Radar", "aum": "SIF industry AUM: monthly size, inflow and fund houses | SIF Radar"};
 var PGT={quart:"SIF Performance: monthly ranking",screen:"SIF Screener",labs:"SIF Lab",cush:"Fall Cushion",pain:"\u20b910 lakh Pain Meter",persona:"Fund Personality",find:"Find My SIF",news:"SIF News",nfo:"SIF NFOs",whatif:"What if I had invested?",short:"Compare SIFs",feedback:"Feedback",strats:"Live SIF strategies",houses:"SIF fund houses",aum:"SIF industry AUM"};
 function setTab(t,noPush){
   document.documentElement.removeAttribute("data-rt");
   if(t==="mixlab"){track("view","mixlab");location.href=BASE+"/mixlab/";return}
   menuOpen(false);ngClose();;sfSheet(false);S.prevTab=S.tab;S.tab=t;track("view",t);
-  if(!noPush){try{var u=BASE+"/"+ROUTES[t]+"/";if(location.pathname!==u){keepY();history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
+  if(!noPush){try{var u=BASE+(t==="boards"?"/":"/"+ROUTES[t]+"/");if(location.pathname!==u){keepY();history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
   if(t!=="boards")chatOpen(false);
-  if(ROUTES[t])setMeta(PGT[t]?PGT[t]+" | SIF Radar":"SIF Radar | Learn. Analyse. Invest.","/"+ROUTES[t]+"/");
+  if(ROUTES[t])setMeta(PTT[t],t==="boards"?"/":"/"+ROUTES[t]+"/");
   [].forEach.call($("tabs").querySelectorAll("[data-t]"),function(b){b.setAttribute("aria-pressed",(b.dataset.t===t&&!b.dataset.jump)?"true":"false")});[].forEach.call(document.querySelectorAll("#bnav [data-t]"),function(b){b.setAttribute("aria-pressed",(b.dataset.t===t||(b.dataset.t==="labs"&&/^(find|whatif|cush|pain|persona)$/.test(t)))?"true":"false")});[].forEach.call($("tabs").querySelectorAll(".ng"),function(g){g.classList.toggle("on",!!g.querySelector("[aria-pressed=true]"))});
   ["boards","fund","quart","screen","labs","find","whatif","cush","pain","persona","news","nfo","short","feedback","strats","houses","aum"].forEach(function(v){$("v-"+v).hidden=(v!==t)});if(t==="nfo")loadNfo().then(renderNfo);if(t==="houses")loadNfo().then(function(){if(S.tab==="houses")gpRender()});
   [].forEach.call(document.querySelectorAll("#tabs [data-href]"),function(b){b.setAttribute("aria-pressed",t==="fund"&&location.pathname.replace(/\/*$/,"/")===BASE+b.dataset.href?"true":"false")});
@@ -1933,6 +1935,7 @@ function fundPath(r){return BASE+"/fund/"+fundNm(r).toLowerCase().replace(/&/g,"
 function fundUrl(r){return location.origin+fundPath(r)+(r.plan==="Direct"?"?plan=direct":"")}
 function fundByPath(p){p=p.replace(/\/*$/,"/");var l=S.rows.filter(function(x){return x.growth&&x.plan===S.plan});for(var i=0;i<l.length;i++)if(fundPath(l[i])===p)return l[i];return null}
 function isFundPath(p){return /\/fund\/[^\/]+\/?$/.test(p||location.pathname)}
+function fundTitle(n){var T=[" NAV today, returns and AUM | SIF Radar"," NAV, returns and AUM | SIF Radar"," NAV and returns | SIF Radar"];for(var i=0;i<3;i++)if((n+T[i]).length<=70)return n+T[i];return n+" NAV | SIF Radar"}   /* same rule as fund_title() in scripts/build_fund_pages.py */
 function setMeta(title,path){document.title=title;var c=document.querySelector('link[rel="canonical"]');if(c)c.href="https://www.sifradar.in"+path}
 function greenNm(n){var m=/\b(Hybrid|Equity|Sector|Asset|Debt)\b/i.exec(n);return m?esc(n.slice(0,m.index))+"<span class=\"hgr\">"+esc(m[0])+"</span>"+esc(n.slice(m.index+m[0].length)):esc(n)}
 function keepY(){try{history.replaceState(Object.assign({},history.state||{},{y:window.scrollY||0}),"")}catch(e){}}
@@ -1941,7 +1944,7 @@ function openDetail(id,noPush,replace){
   var r=S.rows.find(function(x){return x.id===id});if(!r)return;var u=fundPath(r);
   if(!noPush){try{if(replace)history.replaceState({t:"fund"},"",u);else if(location.pathname!==u){keepY();history.pushState({t:"fund"},"",u)}}catch(e){}}
   setTab("fund",true);if(!noPush)window.scrollTo(0,0);
-  setMeta(fundNm(r)+": NAV and returns | SIF Radar",u);S.vf=u;renderFund(id)}
+  setMeta(fundTitle(fundNm(r)),u);S.vf=u;renderFund(id)}
 /* first load on a fund address, and again when risk or factsheet data arrives */
 function fundBoot(){if(S.tab!=="fund"||!isFundPath())return;var r=fundByPath(location.pathname);if(r){S.vf=fundPath(r);renderFund(r.id)}}
 var FBT=0;function fundSoon(){clearTimeout(FBT);FBT=setTimeout(function(){if(S.tab==="fund"&&S.detId)renderFund(S.detId)},120)}
@@ -1996,7 +1999,8 @@ async function renderFund(id){
   h+=fsecH("cons","Consistency",cc&&cc.score!=null?"C"+cc.mode+" · score "+cc.score:"Needs "+CMIN+" ranked months",cbx||"<div class=\"note\">Needs "+CMIN+" ranked months. This fund does not have them yet.</div>");
   h+=fsecH("track","Track record",ag?"About "+ag.months+" months of NAV":"","<div class=\"cbox\" id=\"evid\"><small class=\"note\">Track record</small><div class=\"note\">Working it out…</div></div>");
   h+="<p class=\"note\">Past data only. Not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.</p></div>";shPrep();
-  $("v-fund").innerHTML=h;$("pdfBtn").onclick=function(){fundPdf(r,this)};
+  var fm=$("fpMore");if(fm)S.fpMore=fm;$("v-fund").innerHTML=h;if(S.fpMore&&S.fpMore.dataset.p===location.pathname){var fw=document.createElement("div");fw.className="fp";fw.appendChild(S.fpMore);$("v-fund").appendChild(fw)}   /* keep the page's own links to related funds */
+  $("pdfBtn").onclick=function(){fundPdf(r,this)};
   $("v-fund").onclick=function(ev){
     var b=ev.target.closest(".fsec-b");if(b){fOpen(b.closest(".fsec").dataset.k);return}
     if(ev.target.closest("#fAll")){var all=FSEC.every(function(k){return S.fopen[k]});FSEC.forEach(function(k){fOpen(k,!all)})}};
@@ -2599,7 +2603,7 @@ function bind(){
     document.addEventListener("click",function(e){if(!box.hidden&&!inp.parentNode.contains(e.target))close()});
   })();
   $("logo").onclick=function(ev){ev.preventDefault();setTab("boards")};
-  document.addEventListener("click",function(ev){var a=ev.target.closest("[data-href]");if(a){location.href=BASE+a.dataset.href;return}var g=ev.target.closest("[data-go]");if(g)setTab(g.dataset.go)});
+  document.addEventListener("click",function(ev){var a=ev.target.closest("[data-href]");if(a){location.href=BASE+a.dataset.href;return}var g=ev.target.closest("[data-go]");if(!g)return;if(g.tagName==="A"){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault()}setTab(g.dataset.go)});
   $("lead").addEventListener("click",function(ev){var b=ev.target.closest("[data-ls]");if(b){S.ldSort=b.dataset.ls;renderLeader();return}if(ev.target.closest("[data-lall]")){S.ldAll=!S.ldAll;renderLeader();return}var o=ev.target.closest("[data-open]");if(o)openDetail(o.dataset.open)});
   $("fQ").oninput=function(){S.fQ=this.value.trim().toLowerCase();S.sortPick=0;renderScreen()};
   $("sfTabs").onclick=function(ev){var b=ev.target.closest("[data-st]");if(b)sfTab(b.dataset.st)};
@@ -2629,7 +2633,7 @@ function bind(){
   $("topland").onclick=function(ev){var b=ev.target.closest(".fmr[data-id]");if(b)openDetail(b.dataset.id)};
 }
 bind();bindX();
-(function(){var t=routeTab();chatInit();if(!t){try{history.replaceState({},"",BASE+"/home/")}catch(e){}t="boards"}S.vf=t==="fund"?location.pathname:null;setTab(t,true);if(S.rows.length)fundBoot();
+(function(){var t=routeTab();chatInit();if(!t){try{history.replaceState({},"",BASE+"/")}catch(e){}t="boards"}S.vf=t==="fund"?location.pathname:null;setTab(t,true);if(S.rows.length)fundBoot();
   try{history.scrollRestoration="manual"}catch(e){}
   window.addEventListener("popstate",function(ev){var y=ev.state&&ev.state.y||0,k=routeTab()||"boards";
     if(k==="fund"&&isFundPath()){var r=fundByPath(location.pathname);if(r)openDetail(r.id,true);else location.reload()}
