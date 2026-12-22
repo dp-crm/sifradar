@@ -4429,6 +4429,18 @@ function bind(){
     document.addEventListener("click",function(e){if(!box.hidden&&!inp.parentNode.contains(e.target))close()});
   })();
   $("logo").onclick=function(ev){ev.preventDefault();setTab("boards")};
+  /* Expense ratio page: tap a heading to sort every category table (blank values stay last); the Q and C tags follow the plan switch */
+  (function(){
+    function tg(){[].forEach.call(document.querySelectorAll(".ertg"),function(e){e.hidden=e.dataset.p!==S.plan})}
+    tg();window.addEventListener("sifplan",tg);
+    document.addEventListener("click",function(ev){var b=ev.target.closest(".ers th[data-ek] button");if(!b)return;
+      var th=b.parentNode,k=+th.dataset.ek,d=th.getAttribute("aria-sort")==="ascending"?-1:1,top=th.getBoundingClientRect().top;
+      [].forEach.call(document.querySelectorAll(".ers table"),function(t){
+        [].forEach.call(t.querySelectorAll("th"),function(h){h.setAttribute("aria-sort",+h.dataset.ek===k?(d>0?"ascending":"descending"):"none")});
+        var nm=function(r){return r.cells[0].querySelector("a").textContent.toLowerCase()},B=t.tBodies[0];
+        [].slice.call(B.rows).sort(function(x,y){var n=nm(x)<nm(y)?-1:1;if(!k)return n*d;var a=parseFloat(x.cells[k].textContent),c=parseFloat(y.cells[k].textContent);if(isNaN(a)||isNaN(c))return isNaN(a)&&isNaN(c)?n:isNaN(a)?1:-1;return (a-c)*d||n}).forEach(function(r){B.appendChild(r)})});
+      window.scrollBy(0,th.getBoundingClientRect().top-top)});
+  })();
   document.addEventListener("click",function(ev){var a=ev.target.closest("[data-href]");if(a){location.href=BASE+a.dataset.href;return}var g=ev.target.closest("[data-go]");if(!g)return;if(g.tagName==="A"){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault()}setTab(g.dataset.go)});
   $("lead").addEventListener("click",function(ev){var b=ev.target.closest("[data-ls]");if(b){S.ldSort=b.dataset.ls;renderLeader();return}if(ev.target.closest("[data-lall]")){S.ldAll=!S.ldAll;renderLeader();return}var o=ev.target.closest("[data-open]");if(o)openDetail(o.dataset.open)});
   $("fQ").oninput=function(){S.fQ=this.value.trim().toLowerCase();S.sortPick=0;renderScreen()};

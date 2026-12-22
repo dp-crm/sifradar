@@ -427,6 +427,7 @@ ERQ = [("Do I pay the expense ratio separately?", "No. The fund takes it out of 
        ("Is exit load part of the expense ratio?", "No. Exit load is a separate charge that some funds take when you sell within a set period. See the fund's scheme document.")]
 ER_CSS = """
 .fp .er :is(td,th){padding:9px 8px}html body .fp .er :is(td,th):first-child{white-space:normal;width:auto;min-width:130px;max-width:none;line-height:1.35}html.mm body .fp .er :is(td,th):first-child{width:42%;min-width:120px;max-width:none}
+.fp .ers th button{min-height:40px;margin:-9px 0;cursor:pointer;white-space:nowrap}.fp .ers th[aria-sort="none"] button::after{content:" ↕";opacity:.55}.fp .ertg{white-space:nowrap}@media(max-width:429px){.fp .ers :is(td,th){padding-left:5px;padding-right:5px}html.mm body .fp .ers :is(td,th):first-child{width:auto;min-width:104px;padding-left:8px}}.fp .ertg[hidden]{display:none}.fp .ertg .ct{padding:1px 5px}
 .fp .er td small{color:var(--muted);font-size:11px}.fp .er.tx :is(td,th){text-align:left;white-space:normal;vertical-align:top}
 .fp .ern{background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px;margin:14px 0;line-height:1.6}
 .fp p{line-height:1.6}.fp .rng{color:var(--muted);font-size:12px;margin:0 0 8px}
@@ -445,6 +446,22 @@ def er_when(v):
     return m.group(1) if m else v.get("month") or ""
 
 
+def er_tags(sid):
+    """Latest monthly quartile (Q) and consistency tag (C). Same rule as latestQ and cons in index.src.html: C needs 3 ranked months; a tie goes to the quartile closest to the average, then the lower one."""
+    now = datetime.utcnow().strftime("%Y-%m")
+    qs = [(r[3], int(r[8][1])) for r in RANK.get(sid, []) if r[3] < now and re.match(r"^Q[1-4]$", r[8] or "")]
+    if not qs:
+        return "", None
+    q = qs[-1][1]
+    h = '<span class="qb" data-q="%d" title="Return rank in its category, %s">Q%d</span>' % (q, mon(qs[-1][0]), q)
+    if len(qs) >= 3:
+        v = [x[1] for x in qs]
+        mean, best = sum(v) / len(v), max(v.count(i) for i in (1, 2, 3, 4))
+        c = sorted((i for i in (1, 2, 3, 4) if v.count(i) == best), key=lambda i: (abs(i - mean), -i))[0]
+        h += ' <span class="ct" data-c="%d" title="Most months in Q%d (%d of %d ranked months)">C%d</span>' % (c, c, best, len(v), c)
+    return h, qs[-1][0]
+
+
 def er_inner(funds):
     rows = []
     for f in funds:
@@ -455,7 +472,11 @@ def er_inner(funds):
     main_m = max(set(months), key=months.count) if months else ""
     h = '<h1><span class="hgr">SIF</span> expense ratio: all funds side by side</h1><nav class="crumb"><a href="/">SIF Radar</a> › Expense ratio</nav>'
     h += '<p class="sub">Yearly base expense ratio of %d live Specialised Investment Funds (SIFs) in India, Regular and Direct plans, as given by each fund house.%s</p>' % (len(have), " Figures are for %s unless another date is shown." % esc(main_m) if main_m else "")
+    qm = max((er_tags(f["pl"][p][0])[1] or "" for f in funds for p in ("Regular", "Direct")), default="")
     h += '<p class="ern"><b>Please note:</b> these figures leave out statutory levies (GST, STT, stamp duty), brokerage, and SEBI and stock exchange charges. The fund pays those on top, so its total cost is a little higher.</p>'
+    h += '<p class="note"><b>Sort:</b> tap Fund, Regular, Direct or Difference in the heading. Tap again to reverse the order. Sorting stays inside each category.</p>'
+    if qm:
+        h += '<p class="note"><b>Q1 to Q4:</b> the fund\'s rank by return in its category in %s (Q1 is the top 25%%, Q4 the bottom 25%%). <b>C1 to C4:</b> the quartile it has been in most often. It needs 3 ranked months. Both are about returns, not about cost, and follow the plan chosen at the top. <a href="/how-we-calculate/">How we calculate</a></p>' % esc(mon(qm))
     cats = []
     for f in funds:
         if f["cat"] not in cats:
@@ -467,13 +488,14 @@ def er_inner(funds):
         h += '<h2>%s</h2>' % esc(short_cat(c))
         if len(g) > 1 and rv and dv:
             h += '<p class="rng">Regular: %s. Direct: %s.</p>' % (rng(rv), rng(dv))
-        h += '<div class="tw er"><table><thead><tr><th>Fund</th><th>Regular</th><th>Direct</th><th>Difference</th></tr></thead><tbody>'
+        h += '<div class="tw er ers"><table><thead><tr>' + "".join('<th data-ek="%d" aria-sort="%s"><button type="button">%s</button></th>' % (i, "none" if i else "ascending", x) for i, x in enumerate(("Fund", "Regular", "Direct", "Difference"))) + '</tr></thead><tbody>'
         for f, a, b, w in sorted(g, key=lambda r: r[0]["name"].lower()):
             note = "figure not available yet" if a is None and b is None else w if w and w != main_m else "" if w else "month not given"
-            h += '<tr><td><a href="/fund/%s/">%s</a>%s</td>' % (f["slug"], esc(f["name"]), "<br><small>%s</small>" % esc(note) if note else "")
+            tags = "".join(' <span class="ertg" data-p="%s"%s>%s</span>' % (p, "" if p == "Regular" else " hidden", x) for p in ("Regular", "Direct") for x in (er_tags(f["pl"][p][0])[0],) if x)
+            h += '<tr><td><a href="/fund/%s/">%s</a>%s</td>' % (f["slug"], esc(f["name"]), tags + ("<br><small>%s</small>" % esc(note) if note else ""))
             h += "".join('<td class="n">%s</td>' % ("–" if x is None else "%.2f%%" % x) for x in (a, b, a - b if a is not None and b is not None else None)) + '</tr>'
         h += '</tbody></table></div>'
-    h += '<p class="note">Listed by name, not by cost or merit. Difference is Regular minus Direct, in percentage points.</p>'
+    h += '<p class="note">Listed by name until you sort. The order is not a recommendation. Difference is Regular minus Direct, in percentage points.</p>'
     h += '<h2>Why does a fund charge an expense ratio?</h2><p>Running a fund costs money every day. Instead of sending you a bill, the fund takes a small yearly percentage of its assets. It pays for:</p>'
     h += '<ul class="l"><li><b>Managing the money:</b> the fund manager, research and trading team. In a SIF this includes managing short positions and derivatives.</li><li><b>Running the fund:</b> registrar and account statements, custody of the shares, audit, legal work and investor service.</li><li><b>Distribution:</b> the commission paid to the distributor. Only the Regular plan carries this.</li></ul>'
     h += '<h2>What it means in rupees</h2><p>On an investment that stays at ₹10 lakh for a year, a ratio of 2.00%% is about ₹20,000 a year, and 0.75%% is about ₹7,500. This is only an example to show the scale. The real amount moves with the value of your investment, and it is already inside the NAV.</p>'.replace("%%", "%")

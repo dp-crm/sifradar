@@ -5,6 +5,7 @@ on:
   push:
     paths:
       - 'data/data.json'
+      - 'data/slow.json'
       - 'data/factsheet.json'
       - 'scripts/build_fund_pages.py'
   workflow_dispatch: {}
