@@ -1,6 +1,6 @@
 import sys,json,time
 from playwright.sync_api import sync_playwright
-ROUTES=["home","screener","compare","performance","sif-labs","fund-personality","find-my-sif","what-if","fall-cushion","pain-meter","sif-news","nfo","feedback","is-sif-for-me","mixlab","live-strategies","fund-houses","industry-aum","funds","how-we-calculate","about","learn/what-is-sif","fund/altiva-hybrid-long-short-fund"]
+ROUTES=["home","screener","compare","performance","sif-labs","fund-personality","find-my-sif","what-if","fall-cushion","pain-meter","sif-news","nfo","feedback","is-sif-for-me","mixlab","live-strategies","fund-houses","industry-aum","funds","how-we-calculate","sif-expense-ratio","about","learn/what-is-sif","fund/altiva-hybrid-long-short-fund"]
 import os
 BASE=os.environ.get("AUDIT_BASE","http://localhost:8765/")
 OUT=os.environ.get("AUDIT_OUT","/tmp/sifradar_audit")

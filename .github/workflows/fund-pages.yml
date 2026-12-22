@@ -27,5 +27,5 @@ jobs:
         run: |
           git config user.name "fund-pages-bot"
           git config user.email "fund-pages-bot@users.noreply.github.com"
-          git add fund funds sitemap.xml data/mixlab.json
+          git add fund funds sif-expense-ratio sitemap.xml data/mixlab.json
           git diff --cached --quiet || (git commit -m "Fund pages $(date -u +%F)" && git pull --rebase && git push)

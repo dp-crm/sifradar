@@ -293,7 +293,7 @@ def fund_qa(f, asof):
     if v.get("aumCr") is not None and v.get("month"):
         q.append(("What is its AUM?", "<p>%s, from the %s factsheet of the fund house. The next figure comes with the next monthly factsheet. See <a href=\"/industry-aum/\">AUM of all fund houses</a>.</p>" % (aum_txt(v), esc(v["month"]))))
     if a.get("er") and b.get("er"):
-        q.append(("What is the expense ratio?", "<p>The base expense ratio is %s for the Regular plan and %s for the Direct plan, as given by the fund house. It is already taken out of the NAV every day.</p>" % (esc(a["er"]), esc(b["er"]))))
+        q.append(("What is the expense ratio?", "<p>The base expense ratio is %s for the Regular plan and %s for the Direct plan, as given by the fund house. It is already taken out of the NAV every day. It leaves out GST, STT, brokerage and similar charges. See <a href=\"/sif-expense-ratio/\">the expense ratio of all SIFs</a>.</p>" % (esc(a["er"]), esc(b["er"]))))
     if v.get("mgr"):
         q.append(("Who manages the fund?", "<p>%s.</p>" % esc(v["mgr"].rstrip(". "))))
     t = "<p>SEBI's rule is ₹10 lakh per PAN across all strategies of the same SIF. Accredited investors are exempt."
@@ -386,7 +386,7 @@ def fund_inner(f, funds, asof):
     h += '<li><a href="/fund-houses/#%s">All about %s: AUM, strategies and official website</a></li></ul>' % (slugify(bn), esc(bn))
     h += ('<h2>Sources</h2><p>NAV: published by %s through AMFI. Returns, ranks and risk figures: calculated by SIF Radar from those NAVs (<a href="/how-we-calculate/">how we calculate</a>). '
           'AUM, expense ratio, holdings and fund managers: the fund house\'s factsheet and scheme documents. Scheme IDs: %s (Regular) and %s (Direct).</p>' % (esc(AMC.get(f["house"], f["house"])), esc(reg[0]), esc(dire[0])))
-    h += '<p class="note"><a href="/funds/">SIF NAV today: all SIF funds in one list</a></p></div>'
+    h += '<p class="note"><a href="/funds/">SIF NAV today: all SIF funds in one list</a> · <a href="/sif-expense-ratio/">SIF expense ratio list</a></p></div>'
     return h
 
 
@@ -400,7 +400,7 @@ def hub_inner(funds, asof):
     h = '<h1><span class="hgr">SIF</span> NAV today: all SIF funds in India</h1><nav class="crumb"><a href="/">SIF Radar</a> › All funds</nav>'
     h += ('<p class="sub">Latest NAV and returns of all %d live Specialised Investment Funds (SIFs), grouped by category. NAV date: %s. '
           'Returns are for the Regular plan, Growth option. Tap a fund for its AUM, holdings, risk and full record.</p>' % (len(funds), esc(asof)))
-    h += '<p class="note">New to SIFs? Start with <a href="/learn/what-is-sif/">what a SIF is</a>, or see the <a href="/performance/">monthly ranking</a> and <a href="/compare/">compare up to 3 SIFs</a>.</p>'
+    h += '<p class="note">New to SIFs? Start with <a href="/learn/what-is-sif/">what a SIF is</a>, or see the <a href="/performance/">monthly ranking</a> <a href="/compare/">compare up to 3 SIFs</a> and check the <a href="/sif-expense-ratio/">expense ratio list</a>.</p>'
     cats = []
     for f in funds:
         if f["cat"] not in cats:
@@ -414,6 +414,96 @@ def hub_inner(funds, asof):
         h += '</tbody></table></div>'
     h += '<p class="note">Returns up to 1 year are absolute, not annualised.</p><h2>Questions about SIF NAV</h2>' + "".join('<h3>%s</h3><p>%s</p>' % (esc(q), esc(a)) for q, a in HUBQ)
     return h
+
+
+# ---------- /sif-expense-ratio/ : base expense ratio of every fund, and why a fund charges it ----------
+SEBI_REG = "https://www.sebi.gov.in/sebi_data/attachdocs/jul-2026/1783933012694.pdf"   # SEBI (Mutual Funds) Regulations, 2026: regulations 66 and 67, read on 22 Dec 2026
+QSIF_NOTE = "https://www.qsif.com/Admin/Addendum/Change_in_Annual_Recurring_Expenses_of_qsif_Investment_Strategies.pdf"   # a fund house notice that applies the same rule to SIF strategies
+ERQ = [("Do I pay the expense ratio separately?", "No. The fund takes it out of its own assets, a small part every day. The NAV and the returns you see are after this cost."),
+       ("What is the difference between base and total expense ratio?", "The base expense ratio is the fund house's own charge, and SEBI limits it. The total expense ratio adds brokerage, trading costs and statutory levies such as GST, so it is a little higher."),
+       ("Why is the Direct plan cheaper?", "Both plans hold the same portfolio. A Regular plan also pays the distributor's commission. A Direct plan does not, so its expense ratio is lower."),
+       ("Does a lower expense ratio mean a better fund?", "Not by itself. Cost is one part. Risk, strategy, returns after cost and your own need matter too. Compare the cost of funds in the same category and the same plan."),
+       ("Can the expense ratio change?", "Yes. A fund house can change it, and SEBI's limit falls as a fund grows. This page is updated when a new factsheet or disclosure is read."),
+       ("Is exit load part of the expense ratio?", "No. Exit load is a separate charge that some funds take when you sell within a set period. See the fund's scheme document.")]
+ER_CSS = """
+.fp .er :is(td,th){padding:9px 8px}html body .fp .er :is(td,th):first-child{white-space:normal;width:auto;min-width:130px;max-width:none;line-height:1.35}html.mm body .fp .er :is(td,th):first-child{width:42%;min-width:120px;max-width:none}
+.fp .er td small{color:var(--muted);font-size:11px}.fp .er.tx :is(td,th){text-align:left;white-space:normal;vertical-align:top}
+.fp .ern{background:var(--soft);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;padding:12px 14px;margin:14px 0;line-height:1.6}
+.fp p{line-height:1.6}.fp .rng{color:var(--muted);font-size:12px;margin:0 0 8px}
+"""
+
+
+def pct(x):
+    m = re.match(r"^(\d+(?:\.\d+)?)\s*%$", (x or "").strip())
+    return float(m.group(1)) if m else None
+
+
+def er_when(v):
+    """The month of the figure: factsheet month, or the date on which the fund house's page or disclosure was read."""
+    a = v.get("asOn") or ""
+    m = re.search(r"(?:TER|Fund page read) (\d{1,2} [A-Z][a-z]{2} \d{4})", a)
+    return m.group(1) if m else v.get("month") or ""
+
+
+def er_inner(funds):
+    rows = []
+    for f in funds:
+        a, b = FS.get(f["pl"]["Regular"][0]) or {}, FS.get(f["pl"]["Direct"][0]) or {}
+        rows.append((f, pct(a.get("er")), pct(b.get("er")), er_when(a or b)))
+    have = [r for r in rows if r[1] is not None or r[2] is not None]
+    months = [r[3] for r in have if re.match(r"^[A-Z][a-z]{2} \d{4}$", r[3])]
+    main_m = max(set(months), key=months.count) if months else ""
+    h = '<h1><span class="hgr">SIF</span> expense ratio: all funds side by side</h1><nav class="crumb"><a href="/">SIF Radar</a> › Expense ratio</nav>'
+    h += '<p class="sub">Yearly base expense ratio of %d live Specialised Investment Funds (SIFs) in India, Regular and Direct plans, as given by each fund house.%s</p>' % (len(have), " Figures are for %s unless another date is shown." % esc(main_m) if main_m else "")
+    h += '<p class="ern"><b>Please note:</b> these figures leave out statutory levies (GST, STT, stamp duty), brokerage, and SEBI and stock exchange charges. The fund pays those on top, so its total cost is a little higher.</p>'
+    cats = []
+    for f in funds:
+        if f["cat"] not in cats:
+            cats.append(f["cat"])
+    rng = lambda v: "%.2f%%" % min(v) if min(v) == max(v) else "%.2f%% to %.2f%%" % (min(v), max(v))
+    for c in cats:
+        g = [r for r in rows if r[0]["cat"] == c]
+        rv, dv = [r[1] for r in g if r[1] is not None], [r[2] for r in g if r[2] is not None]
+        h += '<h2>%s</h2>' % esc(short_cat(c))
+        if len(g) > 1 and rv and dv:
+            h += '<p class="rng">Regular: %s. Direct: %s.</p>' % (rng(rv), rng(dv))
+        h += '<div class="tw er"><table><thead><tr><th>Fund</th><th>Regular</th><th>Direct</th><th>Difference</th></tr></thead><tbody>'
+        for f, a, b, w in sorted(g, key=lambda r: r[0]["name"].lower()):
+            note = "figure not available yet" if a is None and b is None else w if w and w != main_m else "" if w else "month not given"
+            h += '<tr><td><a href="/fund/%s/">%s</a>%s</td>' % (f["slug"], esc(f["name"]), "<br><small>%s</small>" % esc(note) if note else "")
+            h += "".join('<td class="n">%s</td>' % ("–" if x is None else "%.2f%%" % x) for x in (a, b, a - b if a is not None and b is not None else None)) + '</tr>'
+        h += '</tbody></table></div>'
+    h += '<p class="note">Listed by name, not by cost or merit. Difference is Regular minus Direct, in percentage points.</p>'
+    h += '<h2>Why does a fund charge an expense ratio?</h2><p>Running a fund costs money every day. Instead of sending you a bill, the fund takes a small yearly percentage of its assets. It pays for:</p>'
+    h += '<ul class="l"><li><b>Managing the money:</b> the fund manager, research and trading team. In a SIF this includes managing short positions and derivatives.</li><li><b>Running the fund:</b> registrar and account statements, custody of the shares, audit, legal work and investor service.</li><li><b>Distribution:</b> the commission paid to the distributor. Only the Regular plan carries this.</li></ul>'
+    h += '<h2>What it means in rupees</h2><p>On an investment that stays at ₹10 lakh for a year, a ratio of 2.00%% is about ₹20,000 a year, and 0.75%% is about ₹7,500. This is only an example to show the scale. The real amount moves with the value of your investment, and it is already inside the NAV.</p>'.replace("%%", "%")
+    h += '<h2>What is inside the figure, and what is not</h2><div class="tw er tx"><table><thead><tr><th>Cost</th><th>In the figures above?</th></tr></thead><tbody>'
+    h += "".join('<tr><td>%s</td><td>%s</td></tr>' % x for x in (("Fund management fee", "Yes"), ("Running costs of the fund", "Yes"), ("Distributor commission (Regular plan)", "Yes"),
+        ("GST, STT, stamp duty and other statutory levies", "No, extra"), ("Brokerage on trades", "No, extra. SEBI allows up to 0.06% of the trade value for shares and 0.02% for derivatives; anything above that must fit inside the base limit"),
+        ("SEBI, stock exchange and clearing charges", "No, extra"), ("Exit load", "No, charged only when you sell early, if the fund has one"))) + '</tbody></table></div>'
+    h += '<h2>Why do many equity funds show 2.10%?</h2><p>SEBI sets the highest base expense ratio, and the limit falls as the fund grows. 2.10% is the limit on the first ₹500 crore of an open-ended equity-oriented fund. Many SIFs are still small, so their Regular plan is at or near the limit.</p>'
+    h += '<div class="tw er"><table><thead><tr><th>Fund size, slab by slab</th><th>Equity-oriented</th><th>Other funds</th></tr></thead><tbody>'
+    h += "".join('<tr><td>%s</td><td class="n">%s</td><td class="n">%s</td></tr>' % x for x in (("First ₹500 crore", "2.10%", "1.85%"), ("Next ₹250 crore", "1.90%", "1.65%"), ("Next ₹1,250 crore", "1.60%", "1.40%"), ("Next ₹3,000 crore", "1.50%", "1.25%"), ("Next ₹5,000 crore", "1.40%", "1.15%"), ("Balance above ₹50,000 crore", "0.95%", "0.70%"))) + '</tbody></table></div>'
+    h += '<p class="note">Limits for open-ended schemes. Between ₹10,000 crore and ₹50,000 crore the limit falls by 0.05% for every ₹5,000 crore. Each rate applies only to its own slab, not to the whole fund.</p>'
+    h += '<h2>Questions about SIF expense ratio</h2>' + "".join('<h3>%s</h3><p>%s</p>' % (esc(q), esc(a)) for q, a in ERQ)
+    h += '<h2>Notes and sources</h2><ul class="l"><li>All figures are the base expense ratio per year, and exclude statutory levies and the other extra charges listed above.</li><li>They are copied from the fund house\'s factsheet or its own expense ratio disclosure. Where a fund house prints only one figure without saying whether it is base or total, that figure is shown.</li><li>A dash means that the fund house has not given the figure yet, or that we have not read it yet.</li>'
+    h += '<li>Rule: <a href="%s" target="_blank" rel="noopener noreferrer">SEBI (Mutual Funds) Regulations, 2026</a>, regulations 66 and 67, in force from 1 April 2026. A fund house\'s <a href="%s" target="_blank" rel="noopener noreferrer">notice for its SIF strategies</a> shows the same limits.</li></ul>' % (SEBI_REG, QSIF_NOTE)
+    h += '<p class="note">See also: <a href="/funds/">SIF NAV today</a>, <a href="/industry-aum/">AUM of all fund houses</a>, <a href="/compare/">compare up to 3 SIFs</a>.</p><p class="note">%s</p>' % esc(DISC)
+    return h, len(have)
+
+
+def build_er(shell, funds):
+    global CSS
+    inner, n = er_inner(funds)
+    url = SITE + "/sif-expense-ratio/"
+    title = "SIF expense ratio list: Regular and Direct plans | SIF Radar"
+    desc = "Expense ratio of %d SIFs in India, Regular and Direct plan, fund by fund. Why a fund charges it, what is left out (GST, STT, brokerage) and SEBI's limits." % n
+    ld = breadcrumb_ld([("SIF Radar", SITE + "/"), ("SIF expense ratio", url)])
+    ld += '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in ERQ]}, ensure_ascii=False) + '</script>'
+    keep = CSS
+    CSS = CSS + ER_CSS
+    write(os.path.join(ROOT, "sif-expense-ratio", "index.html"), put_in_shell(shell, title, desc, url, ld, inner))
+    CSS = keep
 
 
 def write(path, text):
@@ -446,9 +536,10 @@ def main():
     ld += '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": "SIF funds in India", "numberOfItems": len(funds),
         "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f["name"], "url": "%s/fund/%s/" % (SITE, f["slug"])} for i, f in enumerate(funds)]}, ensure_ascii=False) + '</script>'
     write(os.path.join(ROOT, "funds", "index.html"), put_in_shell(shell, title, desc, url, ld, hub_inner(funds, asof)))
+    build_er(shell, funds)
     lm = "<lastmod>%s</lastmod>" % lastmod if lastmod else ""
     urls = [SITE + "/"] + ["%s/%s/" % (SITE, r) for r in APP_ROUTES if r != "home"]   # the home page is /, not /home/
-    urls += [SITE + "/funds/"] + ["%s/fund/%s/" % (SITE, f["slug"]) for f in funds]
+    urls += [SITE + "/funds/", SITE + "/sif-expense-ratio/"] + ["%s/fund/%s/" % (SITE, f["slug"]) for f in funds]
     try:
         import build_learn_pages
         urls += build_learn_pages.urls()
