@@ -166,7 +166,7 @@ async function loadFunds(){
   try{((await (await fetch("../data/slow.json",{cache:"no-cache"})).json()).sheets["SIF Houses"]||[]).slice(1).forEach(function(r){hs[r[0]]=r[1]})}catch(e){}
   R.slice(1).forEach(function(r){
     var b=brand(r[2]),h=by[b]||(by[b]={n:b,house:hs[r[2]]||"",s:{}}),n=nice(r[1]),k=nk(n),d=/^\d+-([A-Z][a-z]{2})-(\d{4})$/.exec(r[fi]||""),f=d?d[2]+"-"+MI[d[1]]:FIRST;
-    var s=h.s[k]||(h.s[k]={n:n,k:k,from:f});if(f<s.from)s.from=f});
+    var s=h.s[k]||(h.s[k]={n:n,k:k,from:f,ids:[]});s.ids.push(r[0]);if(f<s.from)s.from=f});
   H=Object.keys(by).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1}).map(function(k){var h=by[k];h.s=Object.keys(h.s).map(function(x){return h.s[x]}).sort(function(a,b){return a.n<b.n?-1:1});return h});
 }
 
@@ -177,6 +177,9 @@ function covering(h,s,kind){var a=filesOf(h,kind);return a.filter(function(f){re
 function dueOf(h){return TAB==="doc"?h.s:h.s.filter(function(s){return s.from<=M})}
 function hasOne(h,s){return TAB==="doc"?covering(h,s,"doc"):covering(h,s,"fact")||covering(h,s,"port")}
 function st(f){return !f?chip("warn","Pending"):f.status==="Processed"?chip("ok","Processed"):f.status==="Problem"?chip("bad","Problem"):chip("ok","Uploaded")}
+/* is this month's figure already in the monthly master sheet, and since when */
+function sysOf(s){var a=null;if(TAB==="fact"&&L.system)s.ids.forEach(function(i){var x=L.system[i];if(x&&/^updated/i.test(x[0]))a=x});return a}
+function sysLine(s){var a=sysOf(s);return TAB!=="fact"||!L.system?"":'<div class="muted">'+(a?chip("ok","Updated in system")+" "+esc(a[1])+(a[1]?" IST":""):"Not in the system yet")+'</div>'}
 function fileBox(f){
   var pdf=/\.pdf$/i.test(f.name);
   return '<div class="muted">'+esc(f.name)+'<br>'+(f.at?"Uploaded "+esc(f.at)+" IST, ":"")+(f.kb>=1024?(f.kb/1024).toFixed(1)+" MB":f.kb+" KB")+'</div>'+(f.status==="Problem"&&f.note?'<div class="msg bad">'+esc(f.note)+'</div>':"")
@@ -195,8 +198,8 @@ function render(){
     var t=L.files.filter(function(f){return f.kind==="ter"})[0];
     h+='<div class="list" style="margin-top:12px"><div class="row"><div class="h"><span>Expense ratio file, '+mName(M)+'</span>'+st(t)+'</div><div class="muted">One Excel for all schemes, with the last date of the month in it.</div>'+(t?fileBox(t):L.upload?'<div class="file"><button type="button" class="btn p" data-up="ter">Upload file</button></div>':"")+'</div></div>';
     $("main").innerHTML=h;return}
-  var tot=0,done=0,prob=0;H.forEach(function(x){dueOf(x).forEach(function(s){tot++;var f=hasOne(x,s);if(f){done++;if(f.status==="Problem")prob++}})});
-  h+='<div class="card" style="margin-top:12px"><small>'+(TAB==="doc"?"Schemes with a document":"Schemes covered for "+mName(M))+'</small><b>'+done+' of '+tot+'</b><div class="bar"><i style="width:'+(tot?Math.round(100*done/tot):0)+'%"></i></div><span class="sub">'+(done===tot?"Everything is uploaded.":(tot-done)+" still pending")+(prob?". "+prob+" with a problem, please replace.":"")+'</span></div>';
+  var tot=0,done=0,prob=0,insys=0;H.forEach(function(x){dueOf(x).forEach(function(s){tot++;if(sysOf(s))insys++;var f=hasOne(x,s);if(f){done++;if(f.status==="Problem")prob++}})});
+  h+='<div class="card" style="margin-top:12px"><small>'+(TAB==="doc"?"Schemes with a document":"Schemes covered for "+mName(M))+'</small><b>'+done+' of '+tot+'</b><div class="bar"><i style="width:'+(tot?Math.round(100*done/tot):0)+'%"></i></div><span class="sub">'+(done===tot?"Everything is uploaded.":(tot-done)+" still pending")+(prob?". "+prob+" with a problem, please replace.":"")+(TAB==="fact"&&L.system?"<br>"+insys+" of "+tot+" updated in the system.":"")+'</span></div>';
   h+='<label class="chk"><input type="checkbox" id="pend"'+(PEND?" checked":"")+'> Show only pending</label>';
   var shown=0;
   H.forEach(function(x,i){
@@ -206,7 +209,7 @@ function render(){
     all.forEach(function(f){b+='<div class="row"><div class="h"><span>'+(f.kind==="port"?"Portfolio, all schemes":"One file for all schemes")+'</span>'+st(f)+'</div>'+fileBox(f)+'</div>'});
     due.forEach(function(s){
       var own=(TAB==="doc"?filesOf(x,"doc"):filesOf(x,"fact").concat(filesOf(x,"port"))).filter(function(f){return !isAll(f)&&nk(f.covers)===s.k}),any=hasOne(x,s);
-      b+='<div class="row"><div class="h"><span>'+esc(s.n)+'</span>'+(own.length||!any?st(own[0]||null):chip("ok","Covered"))+'</div>'+own.map(fileBox).join("")+(!any&&L.upload?'<div class="file"><button type="button" class="btn" data-up="'+(TAB==="doc"?"doc":"fact")+'" data-h="'+i+'" data-s="'+esc(s.k)+'">Upload</button></div>':"")+'</div>'});
+      b+='<div class="row"><div class="h"><span>'+esc(s.n)+'</span>'+(own.length||!any?st(own[0]||null):chip("ok","Covered"))+'</div>'+sysLine(s)+own.map(fileBox).join("")+(!any&&L.upload?'<div class="file"><button type="button" class="btn" data-up="'+(TAB==="doc"?"doc":"fact")+'" data-h="'+i+'" data-s="'+esc(s.k)+'">Upload</button></div>':"")+'</div>'});
     if(TAB!=="doc"&&L.upload)b+='<div class="row"><div class="file" style="margin-top:0"><button type="button" class="btn p" data-up="fact" data-h="'+i+'">'+(c||all.length?"Upload another file":due.length>1?"Upload one file for all "+due.length+" schemes":"Upload file")+'</button></div></div>';
     h+='<details class="fold" data-fold="'+esc(x.n)+'"'+(OPEN[x.n]?" open":"")+'><summary><span>'+esc(x.n)+(x.house?'<br><span class="muted" style="font-weight:400">'+esc(x.house)+'</span>':"")+'</span><span>'+(pb?chip("bad","Problem"):c===due.length?chip("ok",c+" of "+due.length):chip("warn",c+" of "+due.length))+'</span></summary><div class="list">'+b+'</div></details>';
   });
