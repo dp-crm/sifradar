@@ -772,15 +772,13 @@ html.mm .lab>.dd{display:none}
 .nsr svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
 .nsr input{width:100%;min-height:48px;padding:0 14px 0 42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 .searching .wfg{opacity:.45}
-/* install pop-up (phones only) */
-.instm{display:none}
-html.mm .instm{display:block;position:fixed;inset:0;z-index:200}
-html.mm .instm .ib{position:absolute;inset:0;background:rgba(10,20,20,.55)}
-html.mm .instm .is{position:absolute;left:0;right:0;bottom:0;background:var(--surface);color:var(--ink);border-radius:18px 18px 0 0;padding:20px max(18px,env(safe-area-inset-right,0px)) calc(20px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-left,0px));box-shadow:0 -8px 30px rgba(0,0,0,.25)}
-html.mm .instm h3{margin:0 0 6px;font-size:1.2rem}
-html.mm .instm p{margin:0 0 14px;color:var(--muted);line-height:1.5}
-html.mm .instm .row{display:flex;gap:10px}
-html.mm .instm .row .btn{flex:1;min-height:46px}
+/* install card (phones only): small, no dark cover, sits above the bottom menu */
+.instn{display:none}
+html.mm .instn{display:block;position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--bn-h) + env(safe-area-inset-bottom,0px) + 10px);z-index:70;max-width:460px;margin:0 auto;padding:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.22);font-size:14px;line-height:1.5}
+.insth{display:flex;gap:10px;align-items:flex-start;padding-right:42px}.insth img{border-radius:9px;flex:none}.insth b,.insth span{display:block}.insth span{color:var(--muted);font-size:12px}
+.instn ol{margin:10px 0 0;padding-left:20px}.instn li{margin:4px 0}.instn li svg{vertical-align:-2px;color:var(--accent)}
+.instb{display:flex;gap:8px;margin-top:12px}.instb .btn{flex:1;min-height:44px;justify-content:center}html.mm body .instn .instb .btn.instgo{background:var(--accent)!important;border-color:var(--accent);color:#fff}html[data-theme="dark"].mm body .instn .instb .btn.instgo{color:#031a1a}
+html .instn .instx{position:absolute;top:8px;right:8px;width:38px;height:38px;background:#c62828;color:#fff;border:0;border-radius:9px;font-weight:700;font-size:15px}
 .dsr{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:90;max-height:min(70vh,520px);overflow-y:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);padding:4px 0}
 .dsr .dg{padding:10px 14px 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);font-weight:600}
 .dsr .di{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;min-height:44px;padding:8px 14px;border:0;background:none;color:var(--ink);text-align:left;font:inherit;cursor:pointer}
@@ -856,17 +854,16 @@ html.mm th button{display:inline-flex;align-items:center;justify-content:flex-en
 html.mm footer button,html.mm footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 html.mm .nwf a{display:inline-flex;align-items:center;min-height:44px}
 html.mm .mchip,html.mm .mine button{min-height:44px}
+/* row under the scrolling line: Back in the installed app, share icons on the right */
+.pgt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:10px 0 -8px}.pgts{display:flex;gap:8px;margin-left:auto}
+html body .pgtb{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--accent);font:600 14px var(--font-ui);cursor:pointer}html body .pgtb[hidden]{display:none}.pgtb:hover{background:var(--accent-s)}.pgtb.busy{opacity:.45}
+html body .pgbk{width:auto;padding:0 14px 0 8px}
+.nfow{display:flex;flex-direction:column;gap:6px;min-width:0}html body .calb{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:44px;padding:0 14px;border:1px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--accent);font:600 13px var(--font-ui);cursor:pointer}
+#calPop{position:fixed;left:50%;bottom:calc(var(--bn-h,0px) + env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:80;width:min(360px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28)}#calPop b{padding-right:46px;font-size:16px}#calPop span{color:var(--muted);font-size:13px}#calPop .btn{min-height:46px;justify-content:center;text-align:center}
+html #calPop .calx{position:absolute;top:10px;right:10px;width:38px;height:38px;border:0;border-radius:9px;background:#c62828;color:#fff;font-weight:700;font-size:15px}
 /* share button (phones only) */
 .shb{display:none}
 html.mm .shb{display:inline-flex;align-items:center;min-height:44px}
-/* install card (phones only, from the second visit) */
-.instc{display:none}
-html.mm .instc{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--accent-s)}
-html.mm .inst-t{flex:1 1 180px;display:flex;flex-direction:column;gap:2px;font-size:13.5px;color:var(--muted)}
-html.mm .inst-t b{color:var(--ink);font-size:15px}
-html.mm .inst-b{display:flex;gap:8px}
-html.mm .inst-b .btn{min-height:44px;padding:0 16px}
-html.mm .inst-b .instgo{background:var(--accent);border-color:var(--accent);color:#fff}
 /* brand tagline under the name, all screen sizes */
 .hdr-nm{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.1}
 .hdr-tag{display:block;margin-top:2px;font:500 10px/1.1 var(--sans,inherit);letter-spacing:.06em;color:var(--muted);white-space:nowrap}
