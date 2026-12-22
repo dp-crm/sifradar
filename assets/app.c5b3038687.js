@@ -1065,9 +1065,9 @@ function shDrawNews(c,W,H,n){
   var tag=(n.cat||"SIF news").toUpperCase();c.font=shF(700,22);var tw=c.measureText(tag).width+36;c.fillStyle="#e4f1ef";shRR(c,X,y,tw,46,23);c.fill();shT(c,tag,X+18,y+12,shF(700,22),SH.TEAL);shT(c,fdate(ndate(n)),X+tw+20,y+11,shF(500,24),SH.MUT);y+=84;
   L.forEach(function(l){shT(c,l,X,y,shH(px),SH.NAVY);y+=px*1.200});y+=16;c.fillStyle=SH.TEAL;c.fillRect(X,y,120,6);y+=38;
   B.forEach(function(l){shT(c,l,X,y,shF(500,bp),"#33435a");y+=bp*1.550});
-  shSources(c,X,1290,[["Source",(n.src||host||"\u2013")+(host&&String(n.src).indexOf(host)<0?" ("+host+")":"")],["Picture made on",shStamp()]],TW)}
+  shSources(c,X,1290,[["Source",(n.src||host||"\u2013")+(host&&String(n.src).indexOf(host)<0?" ("+host+")":"")],["Picture made on",shStamp()]],TW,"Where this news comes from")}
 function newsShare(btn){var n=S.news&&S.news[+btn.dataset.nsh];if(!n)return;
-  shareCard([],btn,{path:"/news",file:"SIF-Radar-news-"+String(n.h).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)+".jpg",
+  shareCard([],btn,{path:"/news",h1:"SIF News",h2:"With date and source",verb:"SIF news with the source, every day at",file:"SIF-Radar-news-"+String(n.h).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)+".jpg",
     cap:n.h+" ("+fdate(ndate(n))+")"+(n.src?"\nSource: "+n.src:"")+"\nMore SIF news: "+SH.URL+"/news\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.",
     draw:function(c,W,H){shDrawNews(c,W,H,n)}})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-nsh]");if(b){e.preventDefault();e.stopPropagation();newsShare(b)}});
@@ -2118,8 +2118,8 @@ async function pdfFonts(doc){
 }
 window.sifPdfFonts=pdfFonts;
 /* report kit (22 Dec 2026): vendor/report.js draws the fund PDF, the comparison picture and the Screener picture. It loads only when asked for. */
-function loadRep(){return new Promise(function(ok,no){if(window.SIFREP)return ok(window.SIFREP);var sc=document.createElement("script");sc.src=BASE+"/vendor/report.js?v=3";sc.onload=function(){window.SIFREP?ok(window.SIFREP):no(new Error("rep"))};sc.onerror=function(){no(new Error("rep"))};document.head.appendChild(sc)})}
-function fundHref(r){var m=/href="([^"]+)"/.exec(rwl(r,""));return m?m[1].replace(BASE,"").replace(/\/$/,""):""}
+function loadRep(){return new Promise(function(ok,no){if(window.SIFREP)return ok(window.SIFREP);var sc=document.createElement("script");sc.src=BASE+"/vendor/report.js?v=7";sc.onload=function(){window.SIFREP?ok(window.SIFREP):no(new Error("rep"))};sc.onerror=function(){no(new Error("rep"))};document.head.appendChild(sc)})}
+function fundHref(r){return fundPath(r).replace(BASE,"").replace(/\/$/,"")}
 function repDate(s){return String(s||"\u2013").replace(/-/g," ")}
 function repBm(n){return String(n||"").replace("Hybrid Composite Debt","Hybrid").replace(/ \(derived\)$/," (rebuilt)")}
 /* what the factsheet does not split out is shown as "Not listed", so the ring always adds up to 100% */
@@ -2210,7 +2210,7 @@ function repScr(list,key){
 async function repCmp2(rows,d){
   var evs=await Promise.all(rows.map(function(r){return evidenceFor(r).catch(function(){return null})})),ff=rows.map(function(r){return fsOf(r)||{}}),rk=rows.map(function(r){return S.risk[r.id]||{}}),all=function(f){return rows.map(f)},M=S.monthly||{},ks={};
   var pc=function(v){return v==null?null:(v>0?"+":"")+v.toFixed(2)+"%"},sh=function(x){return String(x||"").replace(/^INR\s*/i,"\u20b9").replace(/^Rs\.?\s*/i,"\u20b9").split(/[(;]| and in | thereafter/i)[0].trim()};
-  d.more=[["Fund house",all(function(r){var h=houseOf(r);return h?h.short:null})],["Plan",all(function(r){return (r.plan||"Regular")+", Growth"})],["Benchmark (AMC)",ff.map(function(f){return f.bm})],["Risk band (AMC)",ff.map(function(f){return f.band?f.band+" of 5":null})],["Minimum lump sum",ff.map(function(f){return sh(f.lump)})],
+  d.more=[["Fund house",all(function(r){var h=houseOf(r);return h?h.short:null})],["Plan",all(function(r){return (r.plan||"Regular")+", Growth"})],["Benchmark (AMC)",ff.map(function(f){return f.bm&&String(f.bm).replace(/NIFTY/g,"Nifty").replace(/\s+Index$/i,"")})],["Risk band (AMC)",ff.map(function(f){return f.band?f.band+" of 5":null})],["Minimum lump sum",ff.map(function(f){return sh(f.lump)})],
     ["Large / mid / small cap",ff.map(function(f){return f.lc!=null||f.mc!=null||f.sc!=null?[f.lc,f.mc,f.sc].map(function(x){return x==null?"\u2013":Math.round(x)+"%"}).join(" / "):null})],["Best day",rk.map(function(k){return pc(k.best)})],["Worst day",rk.map(function(k){return pc(k.worst)})],
     ["\u20b910 lakh at its lowest",rk.map(function(k){return k.dd!=null?"\u20b9"+(10*(1+k.dd/100)).toFixed(2)+" lakh":null})],["Correlation, Nifty 500 TRI",evs.map(function(e){var c=e&&e.cor[0];return c&&c.c!=null?c.c.toFixed(2)+" ("+corrWord(c.c).replace("moves ","")+")":null})],["Length of record",all(function(r){var a=ageInfo(r);return a?a.lv+", "+a.days+" days":null})]];
   var ms=[];ff.forEach(function(f){if(f.month&&ms.indexOf(f.month)<0)ms.push(f.month)});d.fsNote=ms.length?"(factsheet: "+ms.join(", ")+")":"";
@@ -2254,72 +2254,37 @@ function shNm(r){return shortName(r.name).replace(/\s*[-\u2013]\s*(Growth|Regula
 function shND(r){return String(r.navDate||"").replace(/-/g," ")}
 function shRank(r){var q=latestQ(r);return q?"Q"+q.q+" \u00b7 "+({1:"Top 25%",2:"Upper middle",3:"Lower middle",4:"Bottom 25%"})[q.q]:"\u2013"}
 function shStamp(){return new Date().toLocaleString("en-GB",{timeZone:"Asia/Kolkata",day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:false})+" IST"}
-function shQr(c,x,y,size){var q=window.qrcode(0,"M");q.addData(SH.URL+(S.shPath||""));q.make();var n=q.getModuleCount(),cell=Math.floor(size/(n+2)),pad=Math.floor((size-cell*n)/2);
-  c.fillStyle="#fff";c.fillRect(x,y,size,size);c.fillStyle=SH.NAVY;for(var a=0;a<n;a++)for(var b=0;b<n;b++)if(q.isDark(a,b))c.fillRect(x+pad+b*cell,y+pad+a*cell,cell,cell)}
-function shFrame(c,W,H){
-  c.fillStyle="#fff";c.fillRect(0,0,W,H);c.strokeStyle=SH.LINE;c.lineWidth=2;c.strokeRect(22,22,W-44,H-44);
-  c.save();c.translate(W/2,H/2+40);c.rotate(-35*Math.PI/180);c.globalAlpha=.05;shT(c,"sifradar.in",0,-100,shF(800,190),SH.NAVY,"center");c.restore();
-  var Q=112;shQr(c,46,46,Q);shQr(c,W-46-Q,46,Q);shQr(c,46,H-46-Q,Q);shQr(c,W-46-Q,H-46-Q,Q);
-  c.font=shF(800,60);var w1=c.measureText("sifradar").width,w2=c.measureText(".in").width,x0=(W-(84+w1+w2))/2,y=78,cx=x0+34,cy=y+40;
-  c.strokeStyle=SH.TEAL;c.lineWidth=5;c.beginPath();c.arc(cx,cy,32,0,7);c.stroke();c.beginPath();c.arc(cx,cy,17,0,7);c.stroke();c.beginPath();c.moveTo(cx,cy);c.lineTo(cx+26,cy-20);c.stroke();c.fillStyle=SH.TEAL;c.beginPath();c.arc(cx,cy,4.5,0,7);c.fill();
-  shT(c,"sifradar",x0+84,y-4,shF(800,60),SH.NAVY);shT(c,".in",x0+84+w1,y-4,shF(800,60),SH.TEAL);shT(c,"Learn. Analyse. Invest.",x0+86,y+64,shF(500,22),SH.MUT);
-  c.strokeStyle=SH.LINE;c.lineWidth=2;c.beginPath();c.moveTo(180,200);c.lineTo(W-180,200);c.stroke()}
-function shSources(c,x,y,items,w){shT(c,"Where these numbers come from",x,y,shH(29),SH.TEAL);c.strokeStyle=SH.LINE;c.lineWidth=2;c.beginPath();c.moveTo(x,y+44);c.lineTo(x+w,y+44);c.stroke();y+=60;
+function shSources(c,x,y,items,w,hd){shT(c,hd||"Where these numbers come from",x,y,shH(29),SH.TEAL);c.strokeStyle=SH.LINE;c.lineWidth=2;c.beginPath();c.moveTo(x,y+44);c.lineTo(x+w,y+44);c.stroke();y+=60;
   items.forEach(function(it){shT(c,it[0],x,y,shF(700,21),SH.NAVY);c.font=shF(500,21);var L=shWrap(c,it[1],w-250);L.forEach(function(l,k){shT(c,l,x+250,y+k*29,shF(500,21),SH.MUT)});y+=Math.max(1,L.length)*29+10});return y}
-function shFooter(c,W,H){
-  shT(c,S.shPath?"SIF news every day, with the source":"Daily NAV, returns, risk and ranking of every SIF",W/2,1486,shF(500,25),SH.MUT,"center");shT(c,"www.sifradar.in"+(S.shPath||""),W/2,1518,shF(800,58),SH.TEAL,"center");
-  var y=1612;c.strokeStyle=SH.LINE;c.lineWidth=2;c.beginPath();c.moveTo(190,y-12);c.lineTo(W-190,y-12);c.stroke();
-  var dis="Disclaimer: This picture is for education only and is not a recommendation. SIFs are regulated by SEBI. Investments in securities markets are subject to market risks. Read all scheme related documents carefully. Past performance may or may not be sustained in future. Consult your Personal Finance Professional (PFP) before taking a decision.";
-  c.font=shF(500,15);var L=shWrap(c,dis,860);L.forEach(function(l,k){shT(c,l,W/2,y+k*20,shF(500,15),SH.MUT,"center")});
-  shT(c,"Deep Pocket Fintech Pvt Ltd  |  ARN-281808  |  www.sifradar.in",W/2,y+L.length*20+6,shF(700,16),SH.NAVY,"center")}
 var SCP={r2:["1 month",2],r3:["3 months",3],r4:["6 months",4],r5:["12 months",5],since:["since start",-1]};
 function scrVal(r,k){return k==="since"?r.since:r.ret[SCP[k][1]]}
 function shrQ(r){var q=latestQ(r);return q?"Q"+q.q:"\u2013"}
 function shrFit(c,t,w,w8,px,mn){c.font=shF(w8,px);while(c.measureText(t).width>w&&px>mn){px--;c.font=shF(w8,px)}if(c.measureText(t).width>w){while(t.length>4&&c.measureText(t+"\u2026").width>w)t=t.slice(0,-1);t=t.replace(/\s+$/,"")+"\u2026"}return [t,px]}
 function shUni(c,ts,w,w8,px,mn){while(px>mn){c.font=shF(w8,px);if(ts.every(function(t){return c.measureText(t).width<=w}))break;px--}return px}
-function shDrawScr(c,W,H,d){
-  var x0=70,TW=W-140,y=214,GL="#d9dee5";
-  shT(c,d.title,W/2,y,shH(48),SH.NAVY,"center");y+=60;
-  c.font=shF(500,21);shWrap(c,d.sub,TW).slice(0,2).forEach(function(l){shT(c,l,W/2,y,shF(500,21),SH.MUT,"center");y+=28});y+=10;
-  var hold=!!d.hold,vw=98,cols=[["1M","r2"],["3M","r3"],["6M","r4"],["12M","r5"],hold?["Holds",null]:["Since start","since"]];
-  var nw=46,qw=78,fw=TW-nw-qw-cols.length*vw,hh=46,vx=[x0+nw,x0+nw+fw];cols.forEach(function(cc,i){vx.push(x0+nw+fw+(i+1)*vw)});vx.push(x0+TW);
-  var vs=function(y0,h){c.strokeStyle=GL;c.lineWidth=1.5;vx.forEach(function(x){c.beginPath();c.moveTo(x,y0);c.lineTo(x,y0+h);c.stroke()});c.beginPath();c.moveTo(x0,y0+h);c.lineTo(x0+TW,y0+h);c.stroke()};
-  var hi=function(i,y0,h){if(hold||cols[i][1]!==d.key)return;c.fillStyle="#e4f1ef";c.fillRect(vx[2+i-0]-vw+1,y0,vw-1,h)};
-  /* header */
-  c.fillStyle=SH.HEAD;c.fillRect(x0,y,TW,hh);
-  cols.forEach(function(cc,i){if(!hold&&cc[1]===d.key){c.fillStyle=SH.TEAL;c.fillRect(vx[2+i]-vw+1,y,vw-1,hh)}});
-  var ty=y+hh/2-11;shT(c,"#",x0+nw/2,ty,shF(700,19),SH.MUT,"center");shT(c,"Fund",x0+nw+14,ty,shF(700,19),SH.MUT);
-  cols.forEach(function(cc,i){var on=!hold&&cc[1]===d.key,col=on?"#fff":SH.MUT,rx=vx[2+i]-12;if(cc[0]==="Since start"){shT(c,"Since",rx,y+5,shF(700,17),col,"right");shT(c,"start",rx,y+24,shF(700,17),col,"right")}else shT(c,cc[0],rx,ty,shF(700,19),col,"right")});
-  shT(c,"Rank",vx[vx.length-1]-qw/2,ty,shF(700,19),SH.MUT,"center");vs(y,hh);y+=hh;
-  var n=d.groups.reduce(function(a,g){return a+g.rows.length},0),nb=(d.bmRows||[]).length,gh=d.grouped?34:0,bh=34;
-  var avail=1222-y-(d.grouped?gh*d.groups.length:0)-nb*bh,rh=Math.min(d.grouped?50:72,Math.floor(avail/Math.max(n,1))),big=rh>=60,npx=big?25:22,vpx=big?24:22;
-  d.groups.forEach(function(g){g.rows.forEach(function(r){c.font=shF(800,npx);while(c.measureText(shNm(r)).width>fw-28&&npx>18){npx--;c.font=shF(800,npx)}})});
-  /* benchmark rows (filtered view): same columns, light amber */
-  (d.bmRows||[]).forEach(function(b){c.fillStyle="#fbf5e4";c.fillRect(x0,y,TW,bh);hi(0,y,bh);cols.forEach(function(cc,i){if(cc[1]===d.key&&!hold){c.fillStyle="#f4e9c4";c.fillRect(vx[2+i]-vw+1,y,vw-1,bh)}});
-    shT(c,"Benchmark",x0+nw+14,y+bh/2-8,shF(700,13),"#9a6b00");
-    var f=shrFit(c,b.n,fw-28-86,700,19,19);shT(c,f[0],x0+nw+14+86,y+bh/2-f[1]/2-1,"italic "+shF(700,f[1]),SH.NAVY);
-    cols.forEach(function(cc,i){var m=({r2:0,r3:1,r4:2,r5:3})[cc[1]],v=m==null?null:b.v[m];shT(c,v==null?"\u2013":(v>0?"+":"")+v.toFixed(1)+"%",vx[2+i]-12,y+bh/2-11,"italic "+shF(700,21),v==null?SH.MUT:shCol(v),"right")});vs(y,bh);y+=bh});
-  var i0=0;
-  d.groups.forEach(function(g){
-    if(d.grouped){c.fillStyle=SH.TEAL;c.fillRect(x0,y,TW,gh);shT(c,g.name+"  \u00b7  top "+g.rows.length,x0+14,y+gh/2-11,shF(800,21),"#fff");
-      var parts=(g.bm||[]).map(function(b){var m=({r2:0,r3:1,r4:2,r5:3})[d.key],v=m==null?null:b.v[m];return v==null?null:b.n+" "+(v>0?"+":"")+v.toFixed(1)+"%"}).filter(Boolean);
-      if(parts.length){var t="Benchmark "+d.perShort+":  "+parts.join("   |   ");c.font=shF(600,16);shT(c,t,x0+TW-14,y+gh/2-9,shF(600,16),"#e8f4f2","right")}y+=gh}
-    g.rows.forEach(function(r){i0++;
-      c.fillStyle="#fff";c.fillRect(x0,y,TW,rh);cols.forEach(function(cc,i){if(!hold&&cc[1]===d.key){c.fillStyle="#e4f1ef";c.fillRect(vx[2+i]-vw+1,y,vw-1,rh)}});
-      var two=!d.grouped&&rh>=54,ty2=two?y+(big?9:7):y+rh/2-npx/2-1;
-      shT(c,String(i0),x0+nw/2,ty2+1,shF(700,19),SH.MUT,"center");
-      var f=shrFit(c,shNm(r),fw-28,800,npx,npx);shT(c,f[0],x0+nw+14,ty2,shF(800,npx),SH.NAVY);
-      if(two){var sb=shrFit(c,(d.grouped?"":(r.cat||""))+(houseOf(r)?"  \u00b7  "+houseOf(r).short:""),fw-28,500,big?19:17,big?19:17);shT(c,sb[0].replace(/^\s*\u00b7\s*/,""),x0+nw+14,y+(big?38:32),shF(500,sb[1]),SH.MUT)}
-      cols.forEach(function(cc,i){var t,col;
-        if(cc[1]){var v=scrVal(r,cc[1]);col=shCol(v);t=v==null||isNaN(v)?"\u2013":(v>0?"+":"")+v.toFixed(1)+"%"}else{var h=d.hmap[r.id];t=h?h[1].toFixed(2)+"%":"\u2013";col=SH.NAVY}
-        shT(c,t,vx[2+i]-12,y+rh/2-vpx/2-1,shF(cc[1]===d.key?800:700,vpx),col,"right")});
-      shT(c,shrQ(r),vx[vx.length-1]-qw/2,y+rh/2-12,shF(800,22),SH.NAVY,"center");vs(y,rh);y+=rh})});
-  shSources(c,70,1240,[["NAV source","AMFI daily NAV, "+(S.plan||"Regular")+" Plan, Growth Option. NAV date "+d.nd],["Returns","Absolute change in NAV over each period. Past data. Q = category quartile"]].concat(d.bmNote?[["Benchmarks",d.bmNote]]:[]).concat([["Picture made on",shStamp()]]),W-140)}
+/* facts for the watchlist picture and the picture of funds holding a stock */
+function repList(rows,o){
+  var P2=function(v){return v==null||isNaN(v)?null:{t:shP(v),c:shCol(v)}},q=function(r){var x=latestQ(r);return x?{q:x.q}:null},rk=function(r){return S.risk[r.id]||{}},nm=function(r){return gpCase(shNm(r))},cn={};rows.forEach(function(r){cn[r.cat]=(cn[r.cat]||0)+1});
+  var lq=rows.map(latestQ).find(Boolean),qh="Rank"+(lq?" "+monLabel(lq.month):""),wt=o.hmap,day=rows.map(function(r){return r.ret[0]}).filter(function(v){return v!=null}),yg=rows.filter(function(r){var a=ageInfo(r);return a&&a.days<183}).length;
+  var pk=rows.filter(function(r){return r.ret[3]!=null&&rk(r).vol!=null}).length>1?3:-1,pts=rows.map(function(r,i){var y=pk===3?r.ret[3]:r.since,x=rk(r).vol;return x!=null&&y!=null?{x:x,y:y,k:i+1}:null}).filter(Boolean);
+  var d={navDate:repDate(rows[0].navDate),pts:pts,ptl:pk===3?"3M return":"Return since first NAV",cats:Object.keys(cn).map(function(k){return [k,cn[k]]}).sort(function(a,b){return b[1]-a[1]}),catT:"Funds by Category",
+    rows:rows.map(function(r){var hs=houseOf(r),s=(wt?[wt[r.id][0],hs&&hs.short,r.cat]:[r.cat,peerOf(r),hs&&hs.short]).filter(Boolean).join("  \u00b7  ");
+      return {n:nm(r),s:s,v:wt?[{bar:wt[r.id][1]/Math.max.apply(null,rows.map(function(z){return wt[z.id][1]})),t:wt[r.id][1].toFixed(2)+"%"},{t:(fsOf(r)||{}).month||"\u2013"},P2(r.ret[2]),P2(r.ret[3]),P2(r.since),q(r)]:[r.nav!=null?{t:"\u20b9"+r.nav.toFixed(4)}:null,P2(r.ret[2]),P2(r.ret[3]),P2(r.ret[4]),P2(r.since),rk(r).dd!=null?{t:rk(r).dd.toFixed(2)+"%",c:SH.BAD}:null,q(r)]}})};
+  if(wt){var ws=rows.map(function(r){return wt[r.id][1]}),ms=[];rows.forEach(function(r){var m=(fsOf(r)||{}).month;if(m&&ms.indexOf(m)<0)ms.push(m)});
+    d.h1="Who Holds It?";d.h2="Stock search across SIF factsheets";d.title="Funds holding \u201c"+S.fQ+"\u201d";d.sub="Largest weight first, from AMC factsheets";d.path="/screener";
+    d.cols=[["Weight in the fund",246],["Factsheet",96],["1M",92],["3M",92],["Total",92],[qh,118]];
+    d.sum=[[String(o.all),o.all===1?"fund lists it":"funds list it"],[Math.max.apply(null,ws).toFixed(2)+"%","highest weight"],[(ws.reduce(function(a,b){return a+b},0)/ws.length).toFixed(2)+"%","simple average weight"],[ms.map(function(m){return m.split(" ")[0]}).join(", ")||"\u2013","factsheet month"+(ms.length>1?"s":"")]];
+    d.end="Only the top holdings printed in each factsheet are searched, so a fund missing here may still hold a small amount."+(o.all>rows.length?" The "+rows.length+" largest of "+o.all+" are shown.":"")+" Holdings may have changed after the factsheet date. Total is the change since each fund's own first NAV. This is not a view on the stock or the funds."}
+  else{var up=day.filter(function(v){return v>0}).length,dn=day.filter(function(v){return v<0}).length;
+    d.h1="My SIF Watchlist";d.h2="Funds I am tracking";d.title="My SIF watchlist";d.sub=(S.plan||"Regular")+" Plan, Growth. In the order I saved them";
+    d.cols=[["NAV",116],["1M",92],["3M",92],["6M",92],["Total",92],["Worst fall",106],[qh,118]];
+    d.sum=[[String(rows.length),rows.length===1?"fund saved":"funds saved"],[String(d.cats.length),d.cats.length===1?"category":"categories"],[up+" up, "+dn+" down","last NAV day"],[String(yg),"under 6 months old"]];
+    d.end="Total is the change since each fund's own first NAV, so it covers different periods."+(d.cats.length>1?" These funds are in "+d.cats.length+" categories that carry different risks. Compare a fund only with others of its own category.":"")+" Past data, not a recommendation."}
+  return d}
 async function shareMine(btn){
   var by={};S.rows.forEach(function(r){by[r.id]=r});var rows=svGet().map(function(id){return by[id]}).filter(Boolean);
   if(!rows.length)return;var nd=shND(S.rows[0]);
   var cap="My SIF watchlist. Past data, NAV as on "+nd+". See every SIF at "+SH.URL+"\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.";
-  shareCard([],btn,{file:"SIF-Radar-My-watchlist.jpg",cap:cap,draw:function(c,W,H){shDrawScr(c,W,H,{title:"My SIF watchlist",sub:rows.length+(rows.length===1?" fund":" funds")+" I am tracking. "+(S.plan||"Regular")+" Plan, Growth Option.",groups:[{name:"",rows:rows}],grouped:false,per:"3M",perShort:"3M",key:null,hold:false,hmap:{},nd:nd,bmRows:null,bmNote:""})}})}
+  shareCard([],btn,{file:"SIF-Radar-My-watchlist.jpg",cap:cap,list:function(){return repList(rows,{})}})}
 /* a plain tap on a fund name opens the page without a reload; Ctrl, Cmd or middle click opens a new tab as usual */
 document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.rwl");if(!a||(e.target.closest("[data-sv],[data-g],[data-cmp],[data-rm]")))return;if(e.ctrlKey||e.metaKey||e.shiftKey||e.button){e.stopPropagation();return}e.preventDefault();e.stopPropagation();openDetail(a.dataset.rid)},true);
 /* the star on every fund row and in search: runs first, so the row or result underneath is not opened */
@@ -2336,20 +2301,14 @@ document.addEventListener("click",function(e){var a=e.target.closest&&e.target.c
   if(document.fonts&&document.fonts.ready)document.fonts.ready.then(metaSoon);metaSoon();
 })();
 async function shareScreen(btn){
-  try{await loadBench()}catch(e){}
   var v=S.scView;if(!v||!v.list.length){btn.style.outline="2px solid var(--bad)";setTimeout(function(){btn.style.outline=""},2500);return}
   var key=SCP[S.sort.k]?S.sort.k:"r3",per=SCP[key][0],list=v.list,hmap={},hold=false;
   var stock=S.fQ&&v.qw.length;if(stock){list.forEach(function(r){var h=holdOf(r,v.qw);if(h)hmap[r.id]=h});hold=Object.keys(hmap).length>0}
   var withV=list.filter(function(r){var x=scrVal(r,key);return x!=null&&!isNaN(x)});
-  var groups,grouped=false,title,sub,shown;
   if(!hold){if(!withV.length){btn.style.outline="2px solid var(--bad)";setTimeout(function(){btn.style.outline=""},2500);return}
     var nd0=shND(list[0]);shareCard([],btn,{file:"SIF-Radar-Screener-"+per.replace(/\s+/g,"-")+".jpg",cap:"SIF Screener report, ranked by "+per+" return. Past data, NAV as on "+nd0+". See every SIF at "+SH.URL+"/screener\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.",rep:function(){return repScr(list,key)}});return}
-  var hl=list.filter(function(r){return hmap[r.id]}).sort(function(a,b){return hmap[b.id][1]-hmap[a.id][1]}).slice(0,15);groups=[{name:"",rows:hl}];shown=hl.length;title="Funds holding \u201c"+S.fQ+"\u201d";sub=hl.length+" of "+list.length+" matching funds, largest holding first. Holds = weight in the fund, as in its latest AMC factsheet.";
-  if(!shown){btn.style.outline="2px solid var(--bad)";setTimeout(function(){btn.style.outline=""},2500);return}
-  var nd=shND(list[0]),file="SIF-Radar-"+(hold?"Funds-holding-"+String(S.fQ).replace(/[^A-Za-z0-9]+/g,"-").slice(0,20):"Funds")+".jpg";
-  var cap=title+". Past data, NAV as on "+nd+". See every SIF at "+SH.URL+"\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.";
-  var perShort=({r2:"1M",r3:"3M",r4:"6M",r5:"12M",since:""})[key],bmRows=null,bmNote="";
-  shareCard([],btn,{file:file,cap:cap,draw:function(c,W,H){shDrawScr(c,W,H,{title:title,sub:sub,groups:groups,grouped:grouped,per:per,perShort:perShort,key:key,hold:hold,hmap:hmap,nd:nd,bmRows:bmRows,bmNote:bmNote})}})}
+  var ha=list.filter(function(r){return hmap[r.id]}).sort(function(a,b){return hmap[b.id][1]-hmap[a.id][1]}),hl=ha.slice(0,15),nd=shND(list[0]);
+  shareCard([],btn,{file:"SIF-Radar-Funds-holding-"+String(S.fQ).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,24)+".jpg",cap:"SIFs holding \u201c"+S.fQ+"\u201d, as per the latest AMC factsheets. NAV as on "+nd+". See every SIF at "+SH.URL+"/screener\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.",list:function(){return repList(hl,{hmap:hmap,all:ha.length})}})}
 function planFile(n,rows){if(/fund-houses|SIF-Radar-news/i.test(n))return n;var p=(rows&&rows.length&&rows[0].plan)||S.plan;return n.replace(/\.jpg$/i,"-"+p+"-plan.jpg")}
 async function shareCard(rows,btn,custom){
   var ico=btn.classList.contains("fib"),old=btn.textContent;btn.disabled=true;if(ico)btn.classList.add("busy");else btn.textContent="Making picture\u2026";
@@ -2358,9 +2317,11 @@ async function shareCard(rows,btn,custom){
     var one=!custom&&!cmp,oneD=one?await fundFacts(rows[0],{},true):null;
     if(cmp){await scLoad(rows);var pi=(S.cmpRP!=null&&scPtsOf(rows,S.cmpRP).length>=2)?S.cmpRP:cmpRkBest(rows);S.cmpRkData=pi>=0?{pi:pi,pts:scPtsOf(rows,pi)}:null}
     var W=1240,H=1754,K=2,cv=document.createElement("canvas");cv.width=W*K;cv.height=H*K;var c=cv.getContext("2d");c.scale(K,K);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
-    S.shPath=custom&&custom.path||"";if(cmp||one||custom&&custom.rep){await loadFs().catch(function(){});var R=await loadRep(),G=R.canvas(c);if(cmp)R.compare(G,repCmp(rows));else if(one)R.fundPic(G,oneD);else R.screener(G,custom.rep())}else{shFrame(c,W,H);custom.draw(c,W,H);shFooter(c,W,H)}S.cmpRkData=null;S.shPath="";
+    await loadFs().catch(function(){});var R=await loadRep(),G=R.canvas(c);
+    if(cmp)R.compare(G,repCmp(rows));else if(one)R.fundPic(G,oneD);else if(custom.rep)R.screener(G,custom.rep());else if(custom.list)R.listPic(G,custom.list());
+    else{R.frameTop(G,custom.h1||"SIF Radar List",custom.h2||"Specialised Investment Fund (SIF)");c.save();c.translate(0,-28);custom.draw(c,W,H);c.restore();R.frameEnd(G,custom.verb||"Daily NAV, returns and risk of every SIF at",custom.path||"")}S.cmpRkData=null;
     var blob=await new Promise(function(ok){cv.toBlob(ok,"image/jpeg",.95)});if(!blob)throw new Error("img");
-    var nmf=custom?custom.file:"SIF-Radar-"+rows.map(function(r){return shNm(r).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,30)}).join("-vs-")+".jpg",file=new File([blob],planFile(nmf,rows),{type:"image/jpeg"});
+    var nmf=custom?custom.file:"SIF-Radar-"+rows.map(function(r){return shNm(r).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,rows.length>1?30:60)}).join("-vs-")+".jpg",file=new File([blob],planFile(nmf,rows),{type:"image/jpeg"});
     var cap=custom?custom.cap:(cmp?"SIF comparison: "+rows.map(shNm).join(" vs "):shNm(rows[0])+" (SIF)")+". Returns as on "+shND(rows[0])+", past data. See every SIF at "+SH.URL+"\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.";
     try{track("share","picture")}catch(e){}
     if(navigator.canShare&&navigator.canShare({files:[file]})){
@@ -2458,11 +2419,11 @@ function shDrawHouses(c,W,H,d){
     var nt=o.nfo.length?o.nfo[0].st+(o.nfo.length>1?"  +"+(o.nfo.length-1):""):"\u2013",nf=shrFit(c,nt,440-26,o.nfo.length?700:500,npx2,npx2);shT(c,nf[0],vx[3]+14,y+rh/2-npx2/2-1,shF(o.nfo.length?700:500,npx2),o.nfo.length?SH.TEAL:SH.MUT);
     line(y,rh);y+=rh});
   shSources(c,70,1285,[["Strategies","Live SIF strategies of the fund house, "+S.plan+" Plan, Growth Option"],["NFO","From the SIF Radar NFO list. Confirm dates on the fund house site"],["Picture made on",shStamp()]],W-140)}
-function gpShare(btn){var k=btn.dataset.gk;if(!k)return;var l=gpSorted(k),nd=shND(S.rows[0]||{}),file,title,cap,draw;
-  if(k==="strat"){title=l.length+" live SIF strategies";file="SIF-Radar-live-SIF-strategies.jpg";draw=function(c,W,H){shDrawStrat(c,W,H,{title:title,sub:"Every live strategy, grouped by category, with its fund house. NAV date "+nd,list:l})}}
-  else{l=l.slice().sort(function(a,b){return b.cnt-a.cnt||a.k.localeCompare(b.k)});title=l.length+" fund houses with a live SIF";file="SIF-Radar-SIF-fund-houses.jpg";draw=function(c,W,H){shDrawHouses(c,W,H,{title:title,sub:"Fund houses ranked by number of live strategies, with any open or announced NFO. NAV date "+nd,list:l})}}
+function gpShare(btn){var k=btn.dataset.gk;if(!k)return;var l=gpSorted(k),nd=shND(S.rows[0]||{}),file,title,cap,draw,h2,path;
+  if(k==="strat"){title=l.length+" live SIF strategies";file="SIF-Radar-live-SIF-strategies.jpg";h2="Live strategies by category";path="/live-strategies";draw=function(c,W,H){shDrawStrat(c,W,H,{title:title,sub:"Every live strategy, grouped by category, with its fund house. NAV date "+nd,list:l})}}
+  else{l=l.slice().sort(function(a,b){return b.cnt-a.cnt||a.k.localeCompare(b.k)});title=l.length+" fund houses with a live SIF";file="SIF-Radar-SIF-fund-houses.jpg";h2="Fund houses with a SIF";path="/fund-houses";draw=function(c,W,H){shDrawHouses(c,W,H,{title:title,sub:"Fund houses ranked by number of live strategies, with any open or announced NFO. NAV date "+nd,list:l})}}
   cap=title+". As on "+nd+". See every SIF at "+SH.URL+"\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.";
-  shareCard([],btn,{file:file,cap:cap,draw:draw})}
+  shareCard([],btn,{file:file,cap:cap,h1:"SIF Universe",h2:h2,path:path,draw:draw})}
 
 /* ---------- load ---------- */
 /* mode: 0 = normal (shows "Reading SIF Returns…"); 1 = silent (no status line, button stays on); 2 = silent and changes nothing on screen unless the fund data really changed (used for the automatic refresh, so the page never blinks) */

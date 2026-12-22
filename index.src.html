@@ -3927,7 +3927,7 @@ async function pdfFonts(doc){
 }
 window.sifPdfFonts=pdfFonts;
 /* report kit (22 Dec 2026): vendor/report.js draws the fund PDF, the comparison picture and the Screener picture. It loads only when asked for. */
-function loadRep(){return new Promise(function(ok,no){if(window.SIFREP)return ok(window.SIFREP);var sc=document.createElement("script");sc.src=BASE+"/vendor/report.js?v=5";sc.onload=function(){window.SIFREP?ok(window.SIFREP):no(new Error("rep"))};sc.onerror=function(){no(new Error("rep"))};document.head.appendChild(sc)})}
+function loadRep(){return new Promise(function(ok,no){if(window.SIFREP)return ok(window.SIFREP);var sc=document.createElement("script");sc.src=BASE+"/vendor/report.js?v=8";sc.onload=function(){window.SIFREP?ok(window.SIFREP):no(new Error("rep"))};sc.onerror=function(){no(new Error("rep"))};document.head.appendChild(sc)})}
 function fundHref(r){return fundPath(r).replace(BASE,"").replace(/\/$/,"")}
 function repDate(s){return String(s||"\u2013").replace(/-/g," ")}
 function repBm(n){return String(n||"").replace("Hybrid Composite Debt","Hybrid").replace(/ \(derived\)$/," (rebuilt)")}
