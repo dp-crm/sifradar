@@ -1786,10 +1786,11 @@ function makeShim(){
     if(rows.length)N.values=N.values.concat(rows);
   }
   /* news is read on its own, so the daily NAV data (Home) never waits for it or for the archive months (one request after another) */
-  var NP=null;
+  var NP=null,NBLK=/sif\s?360|mera\s?sif|sif\s?wisor|sif\s?prime|sifradar\.com|andfintech|pms\s?sahi\s?hai/i;   /* SIF trackers and private platforms are never shown as a news source */
   function newsReady(){if(!NP)NP=(async function(){
     try{var rn=await fetch(BASE+"/data/news.json",{cache:"default"});if(rn.ok)N=await rn.json()}catch(e){}
     try{await newsArch()}catch(e){}   /* older months live in data/news/YYYY-MM.json; merged here so search covers every month */
+    if(N&&N.values)N.values=N.values.filter(function(r,i){return !i||!NBLK.test((r||[]).join(" "))});
   })();return NP}
   async function bundle(){
     if(B)return B;
@@ -1898,10 +1899,10 @@ function quartiles(items){
 /* ---------- boards ---------- */
 var BP=[["1 Day",0],["1 Week",1],["1 Month",2],["3 Months",3],["6 Months",4],["1 Year",5]];   // index into PERIODS
 function boardRow(r,i,pi){return "<button class=\"row\" type=\"button\" data-id=\""+esc(r.id)+"\"><span class=\"rk\">"+i+"</span><span class=\"nm\">"+nameRow(r)+"<span>"+esc(r.sif)+"</span></span><span class=\"val "+cls(r.ret[pi])+"\">"+fmtPct(r.ret[pi])+"</span></button>"}
-var BIX={"Ex-Top 100":["Nifty MidSmallCap 400 50:50 TRI","Nifty MidSmallCap 400"],"Equity Long-Short":["Nifty 500 TRI","Nifty 500"]};   // category -> [series name in Benchmark NAV, short label]; the other categories show no index for now
+var BIX={"Ex-Top 100":["Nifty MidSmallcap 400 TRI","Nifty MidSmallcap 400 TRI"],"Equity Long-Short":["Nifty 500 TRI","Nifty 500 TRI"],"Hybrid":["Nifty 50 Hybrid Composite Debt 50:50 (derived)","Nifty 50 Hybrid 50:50*"],"Active Asset Allocator":["Equity-debt-gold-silver composite (derived)","Equity-debt-gold-silver*"],"Sector Rotation":["Nifty 500 TRI","Nifty 500 TRI"]};   // category -> [series name, label]; "*" = our own rebuilt reference, see "How we calculate" section 11
 function bixRet(series,pi,endD){
   if(!series||!series.length||!endD)return null;
-  var end=atOrBefore(series,endD.getTime());if(!end)return null;
+  var end=atOrBefore(series,endD.getTime());if(!end||end[0]!==endD.getTime())return null;   /* the index must have a value for the same day as the NAV, never an older one */
   var st;
   if(pi===0){var i=series.indexOf(end);st=i>0?series[i-1]:null}
   else{var d=new Date(endD.getTime());
@@ -1917,9 +1918,9 @@ function fillBix(){
     [].forEach.call(document.querySelectorAll("#boards .bix[data-cat]"),function(el){
       var c=BIX[el.getAttribute("data-cat")];if(!c)return;
       var v=bixRet(B&&B[c[0]],S.bp,endD);
-      if(v==null){el.hidden=true;return}
+      if(v==null){el.hidden=false;el.innerHTML="Index, same period: <b>"+esc(c[1])+"</b> not available for this date yet";return}
       if(Math.abs(v)<0.005)v=0;
-      el.hidden=false;el.innerHTML="Index, same period: <b>"+esc(c[1])+" TRI</b> <span class=\"val "+cls(v)+"\">"+fmtPct(v)+"</span>";
+      el.hidden=false;el.innerHTML="Index, same period: <b>"+esc(c[1])+"</b> <span class=\"val "+cls(v)+"\">"+fmtPct(v)+"</span>";
     });
   }).catch(function(){[].forEach.call(document.querySelectorAll("#boards .bix"),function(el){el.hidden=true})});
 }
@@ -1941,7 +1942,7 @@ function renderBoards(){
   host.innerHTML=any?"<div class=\"bgrid\">"+h+"</div>":"<div class=\"empty\">"+(S.rows.length?"No scheme has a "+esc(PERIODS[pi][0])+" return yet.":"No data loaded yet.")+"</div>";
   var bg=host.firstElementChild;if(bg&&bg.classList.contains("bgrid")&&bg.children.length>3){bg.classList.toggle("bcollapsed",!S.bAll);host.insertAdjacentHTML("beforeend","<div class=\"cta\" style=\"margin-top:12px\"><button type=\"button\" class=\"btn\" id=\"bMore\">"+(S.bAll?"Show fewer categories":"Show all "+bg.children.length+" categories")+"</button></div>")}
   fillBix();
-  var nt=$("bNote");if(nt)nt.textContent=S.rows.length?S.plan+" Growth plans, ranked inside each category on the "+PERIODS[pi][0].toLowerCase()+" return"+(nd?" up to the NAV of "+nd:"")+". Funds with less history than this period are left out. Where shown, the index line is the total-return index over the same period. Past returns do not indicate future returns.":"";
+  var nt=$("bNote");if(nt)nt.textContent=S.rows.length?S.plan+" Growth plans, ranked inside each category on the "+PERIODS[pi][0].toLowerCase()+" return"+(nd?" up to the NAV of "+nd:"")+". Funds with less history than this period are left out. The index line in each box covers the same period and ends on the same day (total-return index; * marks our own rebuilt reference, not an official index). Past returns do not indicate future returns.":"";
 }
 
 /* ---------- bell curve ---------- */
@@ -2062,7 +2063,7 @@ async function loadBenchRaw(){
     (v[0]||[]).forEach(function(h,j){if(j>0&&h){var n=num(v[i][j]);if(n!=null)out[h].push([t,n])}})}
   /* indices the nightly sheet tab does not carry yet are read from data/benchmarks.json (written daily by the benchmark job) */
   try{var bj=await fetch(BASE+"/data/benchmarks.json",{cache:"no-cache"});if(bj.ok){var bs=(await bj.json()).series||{},BJ={"NIFTY 50":"Nifty 50 TRI","NIFTY MIDSMALLCAP 400":"Nifty MidSmallcap 400 TRI","NIFTY 100":"Nifty 100 TRI","NIFTY 500":"Nifty 500 TRI","NIFTY TOTAL MARKET":"Nifty Total Market TRI"};
-    Object.keys(BJ).forEach(function(k){if(out[BJ[k]]&&out[BJ[k]].length||!bs[k])return;var arr=[];Object.keys(bs[k]).sort().forEach(function(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d),n=num(bs[k][d]);if(m&&n!=null)arr.push([Date.UTC(+m[1],+m[2]-1,+m[3]),n])});if(arr.length)out[BJ[k]]=arr})}}catch(e){}
+    Object.keys(BJ).forEach(function(k){if(!bs[k])return;var old=out[BJ[k]]||[],last=old.length?old[old.length-1][0]:-1,arr=[];Object.keys(bs[k]).sort().forEach(function(d){var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d),n=num(bs[k][d]);if(m&&n!=null){var bt=Date.UTC(+m[1],+m[2]-1,+m[3]);if(bt>last)arr.push([bt,n])}});if(arr.length)out[BJ[k]]=old.concat(arr)})}}catch(e){}   /* also adds days newer than the sheet tab, so an index is never a day or more behind the NAV */
   /* our own rebuilt composites. Source 1: the "Derived Indices" tab carried in the nightly data file (same path as Benchmark NAV). Source 2: data/derived.json, used only until the nightly job carries the tab. */
   DERIVED.forEach(function(n){delete out[n]});
   var drows=null;
