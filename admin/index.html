@@ -241,7 +241,7 @@ async function loadPublic(){
     d.cover.push(card("Strategies with AUM",hasA+" of "+LK.length,Object.keys(ms).map(function(m){return ms[m]+" for "+m}).join(", "),noF.length+noA.length>LK.length*.2?["warn","gaps"]:["ok","good"]));
     d.cover.push(card("Fund facts last changed",isNaN(fb)?"?":fb.toLocaleDateString("en-IN",{dateStyle:"medium"}),ago(fb),hrs(fb)<35*24?["ok","current"]:["warn","check"]));
     if(hrs(fb)>=35*24)warn("No fund fact has changed for over a month. Check that the monthly factsheet mail task ran.");
-    noF.forEach(function(x){d.todo.push([x+": no factsheet row on the site","Fill its rows in the latest Factsheet Master sheet. The site picks them up at 5:15 AM."])});
+    noF.forEach(function(x){d.todo.push([x+": no factsheet row on the site","Fill its rows in the latest Fact Sheet Master. The site picks them up at 5:15 AM."])});
     if(noA.length)d.noAum=noA;
   }catch(e){warn("The factsheet file could not be loaded.")}
   try{
@@ -285,7 +285,7 @@ function backendHtml(issues){
   return '<div class="list">'+out.join("")+'</div>';
 }
 /* every Apps Script job with its India time. A job counts as late 45 minutes after its time (the timer wakes every 15 minutes and allows one retry). */
-var TT=[["pullSifNav","Pull NAVs from AMFI",120],["runRankingDaily","Returns, ranking and index values",180],["nightStage1","Copy result tabs",210],["nightStage2","Copy NAV history",225],["anPrune","Clean old visit rows",240],["nightStage3","Publish data to the website",255],["nightWatchdog","Watchdog checks",285],["nightFacts","Publish fund facts from the latest Factsheet Master",315],["runDailyOperations","Factsheet and new-fund check",360],["nightNews","Publish news, send morning report",450],["nightReportBackup","Report safety net",470],["nightNewsLate","Publish news again",545],["hrLastTry11","Late NAV retry",660],["indMonthlyTick","AMFI industry figures",1080]];
+var TT=[["pullSifNav","Pull NAVs from AMFI",120],["runRankingDaily","Returns, ranking and index values",180],["nightStage1","Copy result tabs",210],["nightStage2","Copy NAV history",225],["anPrune","Clean old visit rows",240],["nightStage3","Publish data to the website",255],["nightWatchdog","Watchdog checks",285],["nightFacts","Publish fund facts from the latest Fact Sheet Master",315],["runDailyOperations","Factsheet and new-fund check",360],["nightNews","Publish news, send morning report",450],["nightReportBackup","Report safety net",470],["nightNewsLate","Publish news again",545],["hrLastTry11","Late NAV retry",660],["indMonthlyTick","AMFI industry figures",1080]];
 function hm(m){var h=Math.floor(m/60),x=m%60;return (h%12||12)+":"+("0"+x).slice(-2)+(h<12?" AM":" PM")}
 function istOf(t){return new Date(t.getTime()+19800000).toISOString()}
 function jobsHtml(issues){
@@ -403,7 +403,7 @@ function renderAnalytics(){
 /* ---------- Manager: every control of www.sifradar.in/manager/ ---------- */
 var MG=null,MGE="";
 async function mgCall(a,x){var r=await api(a,x);if(r&&(r.error==="key"||r.error==="locked")){logout();return null}if(r&&r.ok)MG=r;return r}
-async function loadMgr(){var r=await mgCall("mgstate");MGE=r&&!r.ok?(r.error==="action"?"Paste 07_Nightly.gs and 11_Analytics.gs version 6 in Apps Script and deploy a new version first.":errText(r)):"";if(TAB==="manager")renderMgr()}
+async function loadMgr(){var r=await mgCall("mgstate");MGE=r&&!r.ok?(r.error==="action"?"Paste 07_Nightly.gs and 11_Analytics.gs version 7 in Apps Script and deploy a new version first.":errText(r)):"";if(TAB==="manager")renderMgr()}
 function mgTog(k,l,sub){var on=MG[k];return li("<b>"+l+"</b>",'<button type="button" class="btn" data-mg="'+k+'" aria-pressed="'+on+'">'+(on?"Switch off":"Switch on")+'</button>',(on?chip("ok","on"):chip("bad","off"))+" "+sub)}
 function renderMgr(msg,bad){
   if(document.activeElement&&/^mgp/.test(document.activeElement.id)&&!msg)return;   /* do not wipe a password while it is being typed */
@@ -415,7 +415,7 @@ function renderMgr(msg,bad){
   if(ms){
     h+='<h2>Master sheet in use</h2><div class="list">'+li('<a href="https://docs.google.com/spreadsheets/d/'+esc(ms.id)+'/edit" target="_blank" rel="noopener noreferrer">'+esc(ms.name)+'</a>',chip(mu.length===mk.length?"ok":"neu",mu.length+" of "+mk.length+" updated"),"The website reads this sheet every night at 5:15 AM. A new one is made on the 13th of every month.")+'</div>';
     h+='<details class="fold"><summary><span>Schemes updated in the system</span><span>'+chip(mp.length?"bad":mu.length===mk.length?"ok":"warn",mp.length?mp.length+" with a problem":(mk.length-mu.length)+" pending")+'</span></summary><div class="list">'+mk.sort(function(a,b){return String(NAMES[a]||a).toLowerCase()<String(NAMES[b]||b).toLowerCase()?-1:1}).map(function(k){var x=ms.schemes[k],u=/^updated/i.test(x[0]);return li(esc(NAMES[k]||k),chip(u?"ok":/^problem/i.test(x[0])?"bad":"warn",u?"Updated":x[0]||"Pending"),x[1]?esc(x[1])+" IST":"")}).join("")+'</div></details>';
-  }else h+='<div class="msg bad">No monthly Factsheet Master was found in the Factsheet folder.</div>';
+  }else h+='<div class="msg bad">No Fact Sheet Master was found in the Factsheet folder.</div>';
   h+='<div class="sw" style="margin-top:12px"><button type="button" class="btn p" id="mgo">Open the manager page</button></div>';
   h+='<h2>Password</h2><div class="list">'+li("Manager password",MG.set?chip("ok","set"):chip("bad","not set"),MG.passAt?"Last changed "+esc(MG.passAt)+" IST":"The manager cannot sign in until you set one.")+'<div class="li"><div class="sw" style="width:100%"><input id="mgp1" type="password" autocomplete="new-password" placeholder="New password, 10 or more characters" aria-label="New manager password"><input id="mgp2" type="password" autocomplete="new-password" placeholder="Type it again" aria-label="Repeat the password"><button type="button" class="btn" id="mgs">'+(MG.set?"Change password":"Set password")+'</button></div></div></div><p class="muted">Changing it signs everyone out. Only a scrambled form is stored, so nobody can read it back.</p>';
   h+='<h2>What the manager can do</h2><div class="list">'+mgTog("on","Manager page","Off blocks sign-in and signs the manager out.")+mgTog("upload","Upload files","Off leaves viewing only.")+mgTog("replace","Replace files","Old files are always kept in Drive.")+'<div class="li"><div class="sw"><button type="button" class="btn" id="mgx">Sign out everyone</button></div></div></div>';
@@ -440,7 +440,7 @@ function ownerOn(){try{return localStorage.getItem("sifOwner")==="1"}catch(e){re
 var DRV="https://drive.google.com/drive/search?q=";
 var LINKS=[["Website",[["Home","../"],["SIF NAV today","../funds/"],["Industry AUM","../industry-aum/"],["Fund houses","../fund-houses/"],["SIF Lab","../sif-labs/"],["How we calculate","../how-we-calculate/"]]],
 ["Google",[["Search Console","https://search.google.com/search-console?resource_id=sc-domain%3Asifradar.in"],["Page speed test","https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fwww.sifradar.in%2F"],["Sitemap","../sitemap.xml"]]],
-["Data sheets",[["SIF Returns","https://docs.google.com/spreadsheets/d/193cT1P9bg1rv70ONBxy5xRQXVB4E6WO47K_90iPUpro/edit"],["SIF NAV History","https://docs.google.com/spreadsheets/d/1A-a4U-2jkGkz401GorDFONWiBrrKMS6BGUcRSMqZVYg/edit"],["SIF Tracker (Holidays)","https://docs.google.com/spreadsheets/d/1sH5jeychgkkym1eaW_uoy9AICGBT8F4WanYWL691Plo/edit"],["SIF News","https://docs.google.com/spreadsheets/d/1zC13fwyVzBaw8Fx-07_TnW8DzC7PHI7QwE7vWpa4Mos/edit"],["Factsheet Master (one per month)",DRV+encodeURIComponent("Factsheet Master -")],["Admin SIF Radar (visits)",DRV+encodeURIComponent("Admin SIF Radar")]]],
+["Data sheets",[["SIF Returns","https://docs.google.com/spreadsheets/d/193cT1P9bg1rv70ONBxy5xRQXVB4E6WO47K_90iPUpro/edit"],["SIF NAV History","https://docs.google.com/spreadsheets/d/1A-a4U-2jkGkz401GorDFONWiBrrKMS6BGUcRSMqZVYg/edit"],["SIF Tracker (Holidays)","https://docs.google.com/spreadsheets/d/1sH5jeychgkkym1eaW_uoy9AICGBT8F4WanYWL691Plo/edit"],["SIF News","https://docs.google.com/spreadsheets/d/1zC13fwyVzBaw8Fx-07_TnW8DzC7PHI7QwE7vWpa4Mos/edit"],["Fact Sheet Master (one per month)",DRV+encodeURIComponent("Fact Sheet Master")],["Admin SIF Radar (visits)",DRV+encodeURIComponent("Admin SIF Radar")]]],
 ["Code and jobs",[["GitHub repository",REPO_URL],["GitHub Actions",REPO_URL+"/actions"],["Apps Script projects","https://script.google.com/home"],["Independent audit report","https://claude.ai/artifact/GmZ4ZN1soAobPz5DkkohG5"]]]];
 function standalone(){return navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)}
 function renderMore(msg){

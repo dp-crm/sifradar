@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Turn the Index tab of the latest monthly sheet "Factsheet Master - Mon YYYY" (values as JSON from the Sheets API)
+"""Turn the Index tab of the latest monthly sheet "Fact Sheet Master <Month> YYYY" (values as JSON from the Sheets API)
 into data/factsheet.json, keyed by SIF ID. Public AMC factsheet facts only (now also asset mix, cap split, top 10 holdings and the changes note, Index columns R to AA). The internal
 'Status / Note' column is never copied.
 The same rules run every night in Apps Script (nightFacts in 07_Nightly.gs): change both together.
