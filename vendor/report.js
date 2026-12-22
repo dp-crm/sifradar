@@ -68,7 +68,7 @@ function graph(G,x,y,w,h,s,o){o=o||{};var lo=0,hi=0,t0=1/0,t1=-1/0;s.forEach(fun
   var nd=o.nd||4;for(var i=0;i<=nd;i++){var t=t0+(t1-t0)*i/nd;G.t(new Date(t).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"2-digit",timeZone:"UTC"}),X(t),y1+12,16,{c:MUT,al:i===0?"l":i===nd?"r":"c"})}
   s.slice().reverse().forEach(function(q){if(q.d.length>1)G.path(poly(q.d),{s:q.c,lw:q.lw||3.6})})}
 /* dots: pts [{x,y,c,l,r}] */
-function scatter(G,x,y,w,h,pts,o){var xs=pts.map(function(p){return p.x}),ys=pts.map(function(p){return p.y}),a=Math.min.apply(null,xs),b=Math.max.apply(null,xs),e=Math.min.apply(null,ys),f=Math.max.apply(null,ys),px=(b-a)*.12||1,py=(f-e)*.14||1,xt=ticks(Math.max(0,a-px),b+px,5),yt=ticks(e-py,f+py,4);
+function scatter(G,x,y,w,h,pts,o){var xs=pts.map(function(p){return p.x}),ys=pts.map(function(p){return p.y}),a=Math.min.apply(null,xs),b=Math.max.apply(null,xs),e=Math.min.apply(null,ys),f=Math.max.apply(null,ys),px=Math.max((b-a)*.12,(4-(b-a))/2),py=Math.max((f-e)*.14,(4-(f-e))/2),xt=ticks(Math.max(0,a-px),b+px,5),yt=ticks(e-py,f+py,4);
   a=xt[0];b=xt[xt.length-1];e=yt[0];f=yt[yt.length-1];var L=96,R=22,B=62,x0=x+L,x1=x+w-R,y1=y+h-B,X=function(v){return x0+(v-a)/(b-a)*(x1-x0)},Y=function(v){return y1-(v-e)/(f-e)*(y1-y)},dx=dc(xt[1]-xt[0]),dy=dc(yt[1]-yt[0]);
   xt.forEach(function(v){G.ln(X(v),y,X(v),y1,"#e2e8ec",1.5);G.t(v.toFixed(dx)+"%",X(v),y1+10,16,{c:MUT,al:"c"})});yt.forEach(function(v){G.ln(x0,Y(v),x1,Y(v),v===0?"#9fb0b8":"#e2e8ec",v===0?2:1.5);G.t((v>0?"+":"")+v.toFixed(dy)+"%",x0-10,Y(v)-7,16,{c:MUT,al:"r"})});
   G.t(o.xl,(x0+x1)/2,y1+38,17,{b:1,al:"c"});G.t(o.yl,x+18,(y+y1)/2+G.wd(o.yl,17,{b:1})/2,17,{b:1,rot:90});
@@ -201,6 +201,26 @@ function compare2(G,d){
   /* reading notes */
   var nh=foot-y;if(nh>110){c=panel(G,X,y,TW,nh,"Read This With Care",{ic:"info",gold:1});var cy=c+14;d.care.forEach(function(t){var L=G.wrap(t,TW-76,17,{});if(cy+L.length*23>y+nh-4)return;G.rect(X+24,cy+3,10,10,GOLD);L.forEach(function(l){G.t(l,X+46,cy,17,{});cy+=23});cy+=6})}
   wm(G,1000);picFoot(G,"Explore, compare and analyse SIFs at","https://www.sifradar.in/compare",true)}
+/* ---------------- a list of funds: my watchlist, or the funds holding a stock ---------------- */
+function listPic(G,d){
+  var X=36,TW=W-72,y=160,n=d.rows.length,foot=H-150-16;picHead(G,d.h1,d.h2);picTitle(G,d.title,d.sub,"NAV date",d.navDate,y);y=300;
+  G.rr(X,y,TW,112,14,"#f3f7fc",LINE,2);var sw=TW/d.sum.length;d.sum.forEach(function(q,i){var x=X+i*sw;if(i)G.ln(x,y+18,x,y+94,"#c3cfd9",2);G.t(q[0],x+sw/2,y+22,G.fit(q[0],sw-26,32,17,{b:1}),{b:1,c:q[2]||DEEP,al:"c"});G.t(q[1],x+sw/2,y+72,G.fit(q[1],sw-20,17,13,{}),{c:MUT,al:"c"})});y+=112+20;
+  /* table: the fund name takes what the number columns leave */
+  var C=[["#",44],["Fund",0]].concat(d.cols.map(function(c){return [c[0],c[1]]}));C[1][1]=TW-C.reduce(function(s,c){return s+c[1]},0);var xs=[X];C.forEach(function(c,i){xs.push(xs[i]+c[1])});
+  var hasP=d.pts.length>1||d.cats.length>1,ph=hasP?360:0,rh=Math.max(38,Math.min(64,Math.floor((foot-y-46-(hasP?ph+20:0)-20-92)/n))),two=rh>=46;if(hasP)ph=Math.max(360,Math.min(660,foot-y-46-n*rh-20-20-96));
+  G.rr(X,y,TW,46,[12,12,0,0],TD);C.forEach(function(c,i){G.t(c[0],i===1?xs[1]+12:(xs[i]+xs[i+1])/2,y+16,17,{b:1,c:"#ffffff",al:i===1?"l":"c"})});y+=46;
+  var px=20;d.rows.forEach(function(r){px=Math.min(px,G.fit(r.n,C[1][1]-22,20,15,{b:1}))});
+  d.rows.forEach(function(r,k){var yy=y+k*rh,m=yy+rh/2;if(k%2)G.rect(X,yy,TW,rh,SOFT);G.t(String(k+1),(xs[0]+xs[1])/2,m-8,17,{c:MUT,al:"c"});G.t(G.cut(r.n,C[1][1]-22,px,{b:1}),xs[1]+12,two?m-px-1:m-px*.4,px,{b:1,c:DEEP});if(two)G.t(G.cut(r.s,C[1][1]-22,15,{}),xs[1]+12,m+7,15,{c:MUT});
+    r.v.forEach(function(v,i){var x0=xs[i+2],w=C[i+2][1],cx=x0+w/2;if(v==null){G.t("\u2013",cx,m-8,18,{c:MUT,al:"c"});return}if(v.q){G.rr(cx-26,m-15,52,30,7,QT[v.q]);G.t("Q"+v.q,cx,m-8,18,{b:1,c:QC[v.q],al:"c"});return}if(v.bar!=null){G.rr(x0+12,m-8,w-112,16,8,HEAD);if(v.bar>.05)G.rr(x0+12,m-8,(w-112)*v.bar,16,Math.min(8,(w-112)*v.bar/2),TEAL);G.t(v.t,x0+w-10,m-8,18,{b:1,c:DEEP,al:"r"});return}G.t(v.t,cx,m-8,G.fit(v.t,w-10,18,13,{}),{c:v.c||INK,al:"c"})})});
+  y+=n*rh;G.ln(X,y,X+TW,y,LINE,2);y+=20;
+  if(hasP){var w1=d.cats.length>1&&d.pts.length>1?TW*.56:TW;if(d.pts.length>1){var c=panel(G,X,y,w1,ph,"Risk and Return",{ic:"target",col:TD,sub:"(numbers match the table)"});scatter(G,X+6,c+18,w1-18,ph-46-30,d.pts.map(function(p){return {x:p.x,y:p.y,c:TEAL,l:String(p.k),r:14}}),{xl:"How bumpy, yearly",yl:d.ptl})}
+    if(d.cats.length>1){var x2=d.pts.length>1?X+w1+16:X,w2=TW-(x2-X),c2=panel(G,x2,y,w2,ph,d.catT,{ic:"grid",col:TD}),mx=Math.max.apply(null,d.cats.map(function(q){return q[1]})),bh=Math.min(56,(ph-66)/d.cats.length),lx=x2+206;d.cats.forEach(function(q,i){var yy=c2+14+i*bh,w=q[1]/mx*(w2-206-56);G.t(q[0],lx-12,yy+bh/2-7,17,{b:1,al:"r"});G.rr(lx,yy+bh/2-14,Math.max(10,w),28,5,i===0?TD:"#63c7bb");G.t(String(q[1]),lx+Math.max(10,w)+12,yy+bh/2-9,20,{b:1})})}y+=ph+20}
+  /* what to keep in mind */
+  var L=G.wrap(d.end,TW-116,18,{}),eh=Math.max(76,L.length*26+30);if(y+eh>foot)eh=foot-y;G.rr(X,y,TW,eh,14,"#e9f5f3",LINE,2);icon(G,"bulb",X+22,y+eh/2-24,46,TEAL,3.2);L.forEach(function(l,i){G.t(l,X+92,y+eh/2-L.length*13+i*26+5,18,{})});
+  wm(G,1000);picFoot(G,"Daily NAV, returns and risk of every SIF at","https://www.sifradar.in"+(d.path||""),true)}
+/* header and footer for the news, strategy list and fund house pictures */
+function frameTop(G,t1,t2){picHead(G,t1,t2);wm(G,1000)}
+function frameEnd(G,verb,path){picFoot(G,verb,"https://www.sifradar.in"+path,true)}
 function pageNo(G,i,n){G.t("|  Page "+i+" of "+n,184+G.wd("Deep Pocket Fintech Pvt Ltd  |  ARN-281808  ",15,{}),H-44,15,{c:MUT})}
-window.SIFREP={fundPic:fundPic,compare2:compare2,pageNo:pageNo,foot:fundFoot,canvas:function(c){return kit(canvasG(c))},pdf:function(d){return kit(pdfG(d))},fund:fund,compare:compare,screener:screener};
+window.SIFREP={listPic:listPic,frameTop:frameTop,frameEnd:frameEnd,fundPic:fundPic,compare2:compare2,pageNo:pageNo,foot:fundFoot,canvas:function(c){return kit(canvasG(c))},pdf:function(d){return kit(pdfG(d))},fund:fund,compare:compare,screener:screener};
 })();
