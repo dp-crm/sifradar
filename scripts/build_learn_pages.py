@@ -414,7 +414,7 @@ def inject_home_ld():
 
 
 def urls():
-    return [SITE + "/learn/", SITE + "/about/"] + ["%s/learn/%s/" % (SITE, p["slug"]) for p in PAGES]
+    return [SITE + "/learn/", SITE + "/about/", SITE + "/how-we-calculate/"] + ["%s/learn/%s/" % (SITE, p["slug"]) for p in PAGES]
 
 
 def main():
@@ -438,6 +438,14 @@ def main():
           B.put_in_shell(shell, "About SIF Radar and Deep Pocket Fintech | SIF Radar",
                          "SIF Radar is an independent, education-first tracker of Specialised Investment Funds in India, run by Deep Pocket Fintech Private Limited. About the company, the founder and our data sources.",
                          url, B.breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("About", url)]) + person, about_inner()))
+    # the full method text as its own page, so reports and pictures can point to it
+    m = json.load(open(os.path.join(ROOT, "data", "legal.json"), encoding="utf-8"))["method"]["h"]
+    url = SITE + "/how-we-calculate/"
+    write(os.path.join(ROOT, "how-we-calculate", "index.html"),
+          B.put_in_shell(shell, "How we calculate: returns, risk and ranking | SIF Radar",
+                         "How SIF Radar works out returns, risk, monthly quartile ranking and consistency for Specialised Investment Funds, with every source and assumption in plain words.",
+                         url, B.breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("How we calculate", url)]),
+                         '<h1>How we <span class="hgr">calculate</span></h1><p class="lead">Every formula, source and assumption behind the numbers on SIF Radar, in plain words.</p><div class="calc">' + m.replace("<h4>", "<h2>").replace("</h4>", "</h2>") + "</div>"))
     n = inject_home_ld()
     print("built %d guides + hub + about; home JSON-LD with %d FAQ items" % (len(PAGES), n))
 
