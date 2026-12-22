@@ -95,7 +95,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.dh h2{margin:0;font-size:17px}
 .x{width:44px;height:44px;border-radius:12px;border:0;background:var(--bad);color:var(--onacc);font-size:22px;line-height:1;flex:none}
 .db{padding:14px 16px 18px}.db label{display:block;font-weight:700;margin:12px 0 4px}.db label:first-child{margin-top:0}
-.db select,.db input[type=file]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:46px;padding:9px 10px}
+.db select,.db input[type=email],.db input[type=file]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:46px;padding:9px 10px}
 .db .btn{width:100%;margin-top:14px}
 .bar{margin-top:8px}
 </style></head><body>
@@ -132,7 +132,7 @@ function istM(){return new Date(Date.now()+19800000).toISOString().slice(0,7)}
 function addM(m,n){var y=+m.slice(0,4),k=+m.slice(5)-1+n;y+=Math.floor(k/12);k=((k%12)+12)%12;return y+"-"+("0"+(k+1)).slice(-2)}
 function mName(m){return MN[+m.slice(5)-1]+" "+m.slice(0,4)}
 function chip(k,t){return '<span class="chip '+k+'">'+esc(t)+'</span>'}
-var ERR={auth:"Your sign-in has ended. Sign in again.",key:"The password was not accepted.",locked:"Too many wrong passwords. Try again in 15 minutes.",off:"The file manager is switched off. Ask the admin.",nopass:"No password is set yet. The admin sets it in the admin app, Manager tab.",noupload:"Uploading is switched off by the admin.",noreplace:"Replacing files is switched off by the admin.",type:"Only PDF, Excel (xlsx, xls), CSV or ZIP files can be uploaded.",content:"This file is damaged, or its name does not match what is inside it. Download it again from the fund house and retry.",empty:"This file is empty.",big:"This file is too large.",month:"Choose a valid month.",covers:"Choose what the file covers.",busy:"Another upload is being saved. Try again in a minute.",limit:"The upload limit for today is reached. Continue tomorrow.",exists:"A file is already there for this. Use Replace.",file:"This file could not be opened.",net:"Could not reach the server. Check your connection and try again.",old:"The file manager is not switched on in Apps Script yet. Ask the admin to update it."};
+var ERR={auth:"Your sign-in has ended. Sign in again.",key:"The password was not accepted.",locked:"Too many wrong passwords. Try again in 15 minutes.",off:"The file manager is switched off. Ask the admin.",nopass:"No password is set yet. The admin sets it in the admin app, Manager tab.",noupload:"Uploading is switched off by the admin.",noreplace:"Replacing files is switched off by the admin.",type:"Only PDF, Excel (xlsx, xls), CSV or ZIP files can be uploaded.",content:"This file is damaged, or its name does not match what is inside it. Download it again from the fund house and retry.",empty:"This file is empty.",big:"This file is too large.",month:"Choose a valid month.",covers:"Choose what the file covers.",busy:"Another upload is being saved. Try again in a minute.",mailid:"Type one correct mail ID, like name@example.com.",mailmany:"The mail ID was changed too many times today. Try again after 6 hours.",mail:"The mail could not be sent, so the mail ID was not saved. Check it and try again.",limit:"The upload limit for today is reached. Continue tomorrow.",exists:"A file is already there for this. Use Replace.",file:"This file could not be opened.",net:"Could not reach the server. Check your connection and try again.",old:"The file manager is not switched on in Apps Script yet. Ask the admin to update it."};
 function eText(r){return ERR[r&&r.error]||"Something went wrong. Try again."}
 async function api(o){
   try{
@@ -185,6 +185,39 @@ function fileBox(f){
   return '<div class="muted">'+esc(f.name)+'<br>'+(f.at?"Uploaded "+esc(f.at)+" IST, ":"")+(f.kb>=1024?(f.kb/1024).toFixed(1)+" MB":f.kb+" KB")+'</div>'+(f.status==="Problem"&&f.note?'<div class="msg bad">'+esc(f.note)+'</div>':"")
    +'<div class="file"><button type="button" class="btn" data-get="'+esc(f.id)+'">'+(pdf?"View":"Download")+'</button>'+(L.replace&&L.upload?'<button type="button" class="btn" data-rep="'+esc(f.id)+'">Replace</button>':"")+'</div>'}
 
+/* ---------- what is due: the same list as the mail (mgDue_ in 11_Analytics.gs). Files of a month are uploaded from the 13th to the 20th of the next month ---------- */
+var DUE0="2026-12",LONG=["January","February","March","April","May","June","July","August","September","October","November","December"];
+function dueDay(d){var n=addM(M,1);return d+" "+LONG[+n.slice(5)-1]+" "+n.slice(0,4)}
+function dueList(){
+  var o={left:0,rows:[],ter:null,docs:0,docsAll:0};
+  H.forEach(function(x){
+    var a=[],p=[],of=0;
+    x.s.forEach(function(s){o.docsAll++;if(covering(x,s,"doc"))o.docs++;if(s.from>M)return;of++;var f=covering(x,s,"fact")||covering(x,s,"port");if(!f)a.push(s.n);else if(f.status==="Problem")p.push(s.n+(f.note?": "+f.note:""))});
+    o.left+=a.length+p.length;if(a.length||p.length)o.rows.push({n:x.n,a:a,p:p,of:of})});
+  var t=L.files.filter(function(f){return f.kind==="ter"})[0];o.ter=!t?"pending":t.status==="Problem"?"problem":"done";o.terNote=t&&t.note||"";
+  o.all=!o.left&&o.ter==="done";return o}
+function dueCard(){
+  var d=dueList(),n=addM(M,1),t=new Date(Date.now()+19800000).toISOString().slice(0,10),k,l,left=Math.round((Date.parse(n+"-20")-Date.parse(t))/864e5);
+  if(M<DUE0)return '<div class="card" style="margin-top:12px"><div class="row" style="padding:0"><div class="h"><span>Monthly upload dates</span></div><div class="muted">They start with the December 2026 files: upload from 13 to 20 January 2027.</div><div class="file"><button type="button" class="btn" data-mail="1">Mail alerts</button></div></div></div>';
+  if(d.all){k="ok";l="Complete"}else if(t<n+"-13"){k="neu";l="Starts "+dueDay(13)}else if(left>0){k="warn";l=left+(left===1?" day left":" days left")}else if(!left){k="warn";l="Last day today"}else{k="bad";l="Overdue"}
+  return '<div class="card" style="margin-top:12px"><div class="row" style="padding:0"><div class="h"><span>'+"Upload by "+dueDay(20)+'</span>'+chip(k,l)+'</div><div class="muted">'+(d.all?"All factsheets and the expense ratio file are uploaded.":"Due: "+(d.left?d.left+(d.left===1?" factsheet scheme":" factsheet schemes"):"")+(d.left&&d.ter!=="done"?" and ":"")+(d.ter!=="done"?"the expense ratio file":"")+".")+'</div><div class="file"><button type="button" class="btn" data-due="1">View what is due</button><button type="button" class="btn" data-mail="1">Mail alerts</button></div></div></div>'}
+function dueBox(){
+  var d=dueList(),h="";
+  if(d.all)h='<div class="msg" style="margin-top:0;background:var(--okb);color:var(--good)">Nothing is due for '+mName(M)+'.</div>';
+  if(d.ter!=="done")h+='<div class="row"><div class="h"><span>Expense ratio file</span>'+chip(d.ter==="pending"?"warn":"bad",d.ter==="pending"?"Pending":"Problem")+'</div><div class="muted">'+(d.terNote?esc(d.terNote):"One Excel for all schemes.")+'</div></div>';
+  d.rows.forEach(function(r){h+='<div class="row"><div class="h"><span>'+esc(r.n)+'</span>'+chip(r.p.length?"bad":"warn",r.p.length?"Problem":r.a.length+" of "+r.of+" due")+'</div><div class="muted">'+r.p.map(function(x){return "New file needed. "+esc(x)}).concat(r.a.map(esc)).join("<br>")+'</div></div>'});
+  h+='<div class="row"><div class="h"><span>Scheme documents</span>'+chip(d.docs===d.docsAll?"ok":"neu",d.docs+" of "+d.docsAll)+'</div><div class="muted">One per scheme, needed only once. No last date.</div></div>';
+  box("Due for "+mName(M),h)}
+function mailBox(){
+  var a=String(L.lastMail||"").split("|"),h='<label for="mid">Manager mail ID</label><input type="email" id="mid" autocomplete="email" inputmode="email" maxlength="100" placeholder="name@example.com" value="'+esc(L.mail||"")+'"><p class="muted">A copy of every mail goes to '+esc(L.cc)+'. A confirmation mail is sent when you save a new ID.</p><div id="mmsg" class="msg" role="alert" hidden></div><button type="button" class="btn p" id="mgo">Save</button>'
+   +'<div class="list" style="margin-top:14px"><div class="row"><div class="h"><span>13th, 9 AM</span></div><div class="muted">Start uploading.</div></div><div class="row"><div class="h"><span>20th onwards, 9 AM</span></div><div class="muted">What is still due, every morning until it is complete or the 28th.</div></div></div><p class="muted">'+(L.mails===false?"Mails are switched off by the admin. ":"")+(a[1]?"Last mail: "+esc(a[0])+" IST, "+esc(a[1])+".":"No reminder has been sent yet.")+'</p>';
+  box("Mail alerts",h);
+  $("mgo").onclick=async function(){
+    var v=$("mid").value.trim(),m=$("mmsg"),say=function(k,t){m.hidden=false;m.className="msg"+(k?" bad":"");m.textContent=t};
+    if(!/^[^\s@,;]+@[^\s@,;]+\.[A-Za-z]{2,}$/.test(v)){say(1,ERR.mailid);return}
+    this.disabled=true;say(0,"Saving…");var r=await api({a:"mail",v:v});if(gone(r))return;
+    if($("mgo"))$("mgo").disabled=false;if(r.ok){L.mail=r.mail;if($("dlg").open)$("dlg").close();NOTE="Mail ID saved: "+r.mail;render();window.scrollTo(0,0)}else if($("mmsg"))say(1,eText(r))}}
+
 /* ---------- page ---------- */
 function render(){
   if(!L){$("main").innerHTML='<div class="card" style="margin-top:12px"><small>Loading the files…</small></div>';return}
@@ -194,6 +227,7 @@ function render(){
   if(TAB!=="doc")h+='<div class="mon"><button type="button" class="btn" data-mon="-1" aria-label="Earlier month"'+(M<=FIRST?" disabled":"")+'>‹</button><b>'+mName(M)+'</b><button type="button" class="btn" data-mon="1" aria-label="Later month"'+(M>=cur?" disabled":"")+'>›</button></div>';
   else h+='<p class="muted">One file per scheme is enough (ISID, KIM or summary document). Replace it only when the fund house issues a new one.</p>';
   if(!L.upload)h+='<div class="msg">Uploading is switched off by the admin. You can still view files.</div>';
+  if(TAB!=="doc"&&L.cc)h+=dueCard();   /* L.cc: only when Apps Script is on version 8 */
   if(TAB==="ter"){
     var t=L.files.filter(function(f){return f.kind==="ter"})[0];
     h+='<div class="list" style="margin-top:12px"><div class="row"><div class="h"><span>Expense ratio file, '+mName(M)+'</span>'+st(t)+'</div><div class="muted">One Excel for all schemes, with the last date of the month in it.</div>'+(t?fileBox(t):L.upload?'<div class="file"><button type="button" class="btn p" data-up="ter">Upload file</button></div>':"")+'</div></div>';
@@ -222,6 +256,8 @@ $("main").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b||b.disabled)return;var d=b.dataset;
   if(d.tab){TAB=d.tab;NOTE="";render()}
   else if(d.mon){M=addM(M,+d.mon);L=null;NOTE="";load()}
+  else if(d.due)dueBox();
+  else if(d.mail)mailBox();
   else if(d.up)upBox(d.up,d.h!=null?H[+d.h]:null,d.s||"",null);
   else if(d.rep){var f=L.files.filter(function(x){return x.id===d.rep})[0],h=H.filter(function(x){return bk(x.n)===bk(f.sif)})[0];upBox(f.kind,h||{n:f.sif,s:[]},"",f)}
   else if(d.get)getFile(d.get,b);
