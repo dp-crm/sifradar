@@ -1736,7 +1736,7 @@ function fbSubmit(){
     });
   }).catch(function(){btn.disabled=false;fbStat("Could not send. Please check your connection and try again.",true)});
 }
-function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();if(seg==="is-sif-for-me"){S.openChat=1;return "boards"}if(seg==="shortlist")return "short";if(seg==="ranking")return "quart";if(/\/(fund\/[^\/]+|funds|learn(?:\/[^\/]+)?|about|mixlab|how-we-calculate)$/.test(location.pathname.replace(/\/+$/,"")))return "fund";for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
+function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();if(seg==="is-sif-for-me"){S.openChat=1;return "boards"}if(seg==="shortlist")return "short";if(seg==="ranking")return "quart";if(/\/(fund\/[^\/]+|funds|learn(?:\/[^\/]+)?|about|mixlab|how-we-calculate|sif-expense-ratio|sif-glossary)$/.test(location.pathname.replace(/\/+$/,"")))return "fund";for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
 /* phones: put Menu, logo, plan switch, theme button (and the menu list) into the sticky bar; restore on bigger screens */
 var HP={on:false,items:[]};
 function metaFit(){
@@ -2622,6 +2622,24 @@ function bind(){
     document.addEventListener("click",function(e){if(!box.hidden&&!inp.parentNode.contains(e.target))close()});
   })();
   $("logo").onclick=function(ev){ev.preventDefault();setTab("boards")};
+  /* Glossary: letter buttons and links to one word (/sif-glossary/#risk-band). No history entry, so Back still leaves the page. */
+  (function(){
+    function go(id,add){var e=/^[a-z0-9-]+$/.test(id)&&document.getElementById(id);if(!e||!e.closest("#v-fund"))return false;var hd=document.querySelector("header"),p=hd?getComputedStyle(hd).position:"",o=p==="sticky"||p==="fixed"?hd.offsetHeight:0;window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-o-14);if(add)try{history.replaceState(history.state,"","#"+id)}catch(x){}return true}
+    document.addEventListener("click",function(ev){var a=ev.target.closest(".glz a");if(a&&go(a.getAttribute("href").slice(1),1))ev.preventDefault()});
+    if(document.querySelector(".glz")&&location.hash.length>1)setTimeout(function(){go(location.hash.slice(1))},300);
+  })();
+  /* Expense ratio page: tap a heading to sort every category table (blank values stay last); the Q and C tags follow the plan switch */
+  (function(){
+    function tg(){[].forEach.call(document.querySelectorAll(".ertg"),function(e){e.hidden=e.dataset.p!==S.plan})}
+    tg();window.addEventListener("sifplan",tg);
+    document.addEventListener("click",function(ev){var b=ev.target.closest(".ers th[data-ek] button");if(!b)return;
+      var th=b.parentNode,k=+th.dataset.ek,d=th.getAttribute("aria-sort")==="ascending"?-1:1,top=th.getBoundingClientRect().top;
+      [].forEach.call(document.querySelectorAll(".ers table"),function(t){
+        [].forEach.call(t.querySelectorAll("th"),function(h){h.setAttribute("aria-sort",+h.dataset.ek===k?(d>0?"ascending":"descending"):"none")});
+        var nm=function(r){return r.cells[0].querySelector("a").textContent.toLowerCase()},B=t.tBodies[0];
+        [].slice.call(B.rows).sort(function(x,y){var n=nm(x)<nm(y)?-1:1;if(!k)return n*d;var a=parseFloat(x.cells[k].textContent),c=parseFloat(y.cells[k].textContent);if(isNaN(a)||isNaN(c))return isNaN(a)&&isNaN(c)?n:isNaN(a)?1:-1;return (a-c)*d||n}).forEach(function(r){B.appendChild(r)})});
+      window.scrollBy(0,th.getBoundingClientRect().top-top)});
+  })();
   document.addEventListener("click",function(ev){var a=ev.target.closest("[data-href]");if(a){location.href=BASE+a.dataset.href;return}var g=ev.target.closest("[data-go]");if(!g)return;if(g.tagName==="A"){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault()}setTab(g.dataset.go)});
   $("lead").addEventListener("click",function(ev){var b=ev.target.closest("[data-ls]");if(b){S.ldSort=b.dataset.ls;renderLeader();return}if(ev.target.closest("[data-lall]")){S.ldAll=!S.ldAll;renderLeader();return}var o=ev.target.closest("[data-open]");if(o)openDetail(o.dataset.open)});
   $("fQ").oninput=function(){S.fQ=this.value.trim().toLowerCase();S.sortPick=0;renderScreen()};

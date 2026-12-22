@@ -359,6 +359,7 @@ def hub_learn_inner():
     h += '<p class="by">By <a href="/about/">%s</a> · Last reviewed %s</p><ul class="hubl">' % (AUTHOR, REVIEWED)
     for p in PAGES:
         h += '<li><a href="/learn/%s/">%s</a><p>%s</p></li>' % (p["slug"], esc(p["h1"]), esc(p["sub"]))
+    h += '<li><a href="/sif-glossary/">SIF glossary</a><p>SIF words in plain language, with examples from live funds.</p></li>'
     h += '</ul><div class="btns"><a class="btn btn-p" href="/funds/">All SIFs with latest NAV</a><a class="btn btn-g" href="/performance/">Monthly ranking</a></div>'
     h += '<p class="disc">%s Owner: %s | ARN-281808.</p>' % (DISC_LEARN, OWNER_NAME)
     return h

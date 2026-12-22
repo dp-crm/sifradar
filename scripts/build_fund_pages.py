@@ -528,6 +528,111 @@ def build_er(shell, funds):
     CSS = keep
 
 
+# ---------- /sif-glossary/ : SIF words in plain language, with live examples from our own data ----------
+GL_CSS = """
+.fp .glz{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0}.fp .glz a{min-width:40px;min-height:40px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-weight:600;background:var(--soft)}
+.fp .glt{border-top:1px solid var(--line);padding:14px 0}.fp .glt h3{margin:0 0 4px}.fp .glt p{margin:0 0 6px;line-height:1.6}.fp .glt .gex{border-left:3px solid var(--accent);background:var(--soft);border-radius:8px;padding:9px 12px;margin:8px 0}
+.fp .glt :is(h3,p){overflow-wrap:anywhere}.fp .glz a,.fp .glh{scroll-margin-top:150px}.fp .glh{margin-top:26px}
+"""
+
+
+def gl_terms(funds):
+    """(word, meaning, example or "", link or None). An example built from data is left out when the data is missing."""
+    n = len(funds)
+    reg = [f["pl"]["Regular"] for f in funds]
+    fs = [FS.get(p[0]) or {} for p in reg]
+    cnt = lambda c: sum(1 for f in funds if short_cat(f["cat"]).lower().startswith(c.lower()))
+    live = lambda c: "%d %s of this type." % (cnt(c), "fund" if cnt(c) == 1 else "funds") if cnt(c) else "No fund of this type yet."
+    span = lambda v, s="%.2f%%": (s + " to " + s) % (min(v), max(v)) if v else ""
+    er_r, er_d = ([x for x in (pct((FS.get(f["pl"][p][0]) or {}).get("er")) for f in funds) if x is not None] for p in ("Regular", "Direct"))
+    band = [x.get("band") or "" for x in fs]
+    b5, b1 = sum(b.startswith("Level 5") for b in band), sum(b.startswith("Level 1") for b in band)
+    der = [x["der"] for x in fs if x.get("der") is not None]
+    aum = [x["aumCr"] for x in fs if x.get("aumCr")]
+    nav = [num(p[5]) for p in reg if num(p[5]) is not None]
+    dd = [num(RISK[p[0]][8]) for p in reg if p[0] in RISK and num(RISK[p[0]][8]) is not None]
+    qm = max((er_tags(p[0])[1] or "" for p in reg), default="")
+    ms = sorted({x.get("month") for x in fs if x.get("month")}, key=lambda m: datetime.strptime(m, "%b %Y"))
+    fm = "" if not ms else ms[-1] if len(ms) == 1 else "%s and earlier" % ms[-1]
+    return [
+        ("Accredited investor", "An investor who is certified under SEBI's separate accredited investor rules, based on income or net worth. The ₹10 lakh SIF minimum does not apply to this person.", "", ("The ₹10 lakh rule", "/learn/sif-minimum-investment-10-lakh/")),
+        ("Active Asset Allocator Long-Short Fund", "A SIF type that moves money between shares, bonds and other assets as the fund manager sees fit, and can also take short positions.", live("Active Asset"), None),
+        ("Active breach", "Your own sale takes your holding below ₹10 lakh. You get 30 calendar days to bring it back. If you do not, the fund house redeems the rest.", "You hold ₹11 lakh and sell ₹2 lakh. You now hold ₹9 lakh because of your own sale.", ("What happens next", "/learn/sif-minimum-investment-10-lakh/")),
+        ("AUM (assets under management)", "The total money a fund manages. It changes when investors add or withdraw money and when prices move.", "SIF sizes run from ₹%s crore to ₹%s crore (factsheets of %s)." % (inr(min(aum)), inr(max(aum)), fm) if aum else "", ("Industry AUM", "/industry-aum/")),
+        ("Base expense ratio", "The fund house's yearly charge for running the fund, taken out of the NAV every day. GST, STT, brokerage and similar charges are extra.", "Regular plans: %s. Direct plans: %s (factsheets of %s)." % (span(er_r), span(er_d), fm) if er_r and er_d else "", ("Expense ratio of all SIFs", "/sif-expense-ratio/")),
+        ("Basis risk", "The risk that a hedge does not move exactly like the thing it is meant to protect, so some loss remains.", "A fund holds mid-size company shares and protects them with Nifty 50 futures. Its shares fall 5% but the Nifty falls only 2%. The hedge covers only part of the loss.", None),
+        ("Benchmark", "The index a fund is measured against. It answers: did the fund do better or worse than its market?", "The fund rises 8% and its benchmark rises 10%. The fund made money, but less than its market.", ("How we use benchmarks", "/how-we-calculate/")),
+        ("Consistency tag (C1 to C4)", "SIF Radar's own tag. It shows the quartile a fund has been in most often. C1 means mostly Q1. A fund needs 3 ranked months to get it.", "", ("Performance", "/performance/")),
+        ("Derivatives", "Contracts whose value depends on something else, such as a share or an index. Futures and options are the common ones. A SIF uses them to protect the portfolio or to take a short position.", "", None),
+        ("Direct plan and Regular plan", "Two ways to buy the same fund with the same portfolio. A Regular plan is bought through a distributor and includes the distributor's commission. A Direct plan does not, so its cost is lower.", "", ("Compare both costs", "/sif-expense-ratio/")),
+        ("Equity Ex-Top 100 Long-Short Fund", "A SIF type with at least 65% in shares outside the 100 largest companies. It can take limited short positions.", live("Equity Ex-Top"), None),
+        ("Equity Long-Short Fund", "A SIF type with at least 80% in shares and share-related instruments. It can take limited short positions.", live("Equity Long"), None),
+        ("Exit load", "A charge some funds take if you sell before a set period. It is cut from the money you receive.", "With an exit load of 0.5%, selling units worth ₹10 lakh costs ₹5,000. The rate and period differ from fund to fund, so check the fund's document.", None),
+        ("Hedging", "Taking a position to reduce a loss on something the fund already holds. It works like insurance: it lowers the damage but has a cost.", "", None),
+        ("Hybrid Long-Short Fund", "A SIF type with at least 25% in shares and at least 25% in bonds and other debt. It can take limited short positions.", live("Hybrid"), None),
+        ("Interval strategy", "A fund in which buying or selling is allowed only on set days or in set periods, not on every business day.", "", None),
+        ("ISID (Investment Strategy Information Document)", "The official document of a SIF. It gives the strategy, limits, risks, exit load, selling days and notice period. Read it before investing.", "", None),
+        ("Long position", "Buying something because you expect its price to rise. This is what most investors do.", "Buy at ₹100. If the price goes to ₹120, the gain is ₹20. If it goes to ₹80, the loss is ₹20.", None),
+        ("Long-short", "A style in which a fund buys what it expects to rise and takes short positions in what it expects to fall. It can gain in both directions, and it can also be wrong in both.", "", ("What is a SIF?", "/learn/what-is-sif/")),
+        ("Maximum drawdown (worst fall)", "The largest fall in NAV from a high point to a later low point. It shows how rough the ride has been.", "So far the smallest worst fall is %.2f%% and the largest is %.2f%%, each counted from the fund's first NAV. Newer funds have seen fewer bad days." % (-max(dd), -min(dd)) if dd else "", ("Fall Cushion", "/fall-cushion/")),
+        ("Minimum investment", "₹10 lakh per PAN across all strategies of one SIF brand. Your regular mutual funds do not count towards it.", "₹6 lakh in one strategy and ₹5 lakh in another strategy of the same SIF is ₹11 lakh, which meets the rule.", ("The full rule", "/learn/sif-minimum-investment-10-lakh/")),
+        ("NAV (net asset value)", "The price of one unit of the fund after costs. It is worked out daily. A low NAV does not mean a cheap fund.", "Regular plan NAVs now run from ₹%.2f to ₹%s. Most of the gap is because some funds started at about ₹10 a unit and others at about ₹1,000." % (min(nav), format(max(nav), ",.2f")) if nav else "", ("SIF NAV today", "/funds/")),
+        ("Net derivative position", "The fund's derivatives added up as a share of its assets. A minus figure means the derivatives lean to the short side. It includes hedges, so it is not the same as unhedged short exposure.", "Where the factsheet prints it, the figure runs from −%.2f%% to +%.2f%% (%d funds, factsheets of %s)." % (-min(der), max(der), len(der), fm) if len(der) > 1 and min(der) < 0 < max(der) else "", None),
+        ("NFO (new fund offer)", "The first period in which a new fund takes money, before it opens for regular buying.", "", ("SIF NFOs", "/nfo/")),
+        ("Notice period", "The days you must wait after asking to sell. SEBI allows a SIF to ask for up to 15 working days.", "", None),
+        ("Passive breach", "Your holding falls below ₹10 lakh only because the NAV fell. Nothing is sold by force, but you can then redeem only the full holding, not a part.", "", ("The ₹10 lakh rule", "/learn/sif-minimum-investment-10-lakh/")),
+        ("Quartile (Q1 to Q4)", "A fund's rank by monthly return in its own category, split into four groups. Q1 is the top 25%, Q4 the bottom 25%. A Q1 fund can still have lost money that month.", "The latest ranking is for %s." % mon(qm) if qm else "", ("See the ranking", "/performance/")),
+        ("Risk band", "SEBI's five-level risk scale for SIFs. Level 1 is the lowest risk and Level 5 the highest. The fund house reviews it every month.", "%d of %d SIFs are at Level 5 and %d are at Level 1 (latest fund documents we have read)." % (b5, n, b1) if b5 else "", ("Filter by risk", "/screener/")),
+        ("Sector Rotation Long-Short Fund", "A SIF type that puts at least 80% in shares of not more than 4 sectors, and changes sectors over time. It can take limited short positions.", live("Sector Rotation"), None),
+        ("Sharpe ratio", "Return earned above a safe rate, for each unit of ups and downs. A higher number means more return for the same bumpiness. It is less reliable for a fund with a short history.", "", ("How we calculate it", "/how-we-calculate/")),
+        ("Short position", "A position that gains when a price falls and loses when it rises. A SIF takes it through derivatives.", "Short at ₹100. If the price falls to ₹90, the gain is ₹10. If it rises to ₹115, the loss is ₹15. A price can keep rising, so the loss has no fixed limit.", None),
+        ("SIF (Specialised Investment Fund)", "A SEBI-regulated mutual fund product with a ₹10 lakh minimum. It can use more flexible strategies than a regular mutual fund, including limited unhedged short positions. SEBI spells it Specialized.", "%d SIFs are tracked." % n, ("What is a SIF?", "/learn/what-is-sif/")),
+        ("TRI (total return index)", "An index that also counts dividends paid by its companies. It is the fair one to compare with a Growth plan's NAV.", "", None),
+        ("Unhedged short exposure", "Short positions that are not there to protect something the fund already holds. They are a bet on a fall. SEBI limits them to 25% of the fund's net assets.", "In a fund of ₹100 crore, the limit is ₹25 crore.", None),
+        ("Volatility", "How much the NAV jumps up and down, shown as a yearly percentage. Higher means a bumpier ride. It does not say whether the fund gained or lost.", "", ("How we calculate it", "/how-we-calculate/")),
+    ]
+
+
+def gl_id(t):
+    return slugify(re.sub(r"\s*\(.*", "", t))
+
+
+def gl_inner(funds):
+    T = sorted(gl_terms(funds), key=lambda t: t[0].lower())
+    L = []
+    for t in T:
+        if t[0][0].upper() not in L:
+            L.append(t[0][0].upper())
+    h = '<h1><span class="hgr">SIF</span> glossary: %d words made simple</h1><nav class="crumb"><a href="/">SIF Radar</a> › <a href="/learn/">Guides</a> › Glossary</nav>' % len(T)
+    h += '<p class="sub">Words you will meet when you read about Specialised Investment Funds, in plain language. Where we can, the example uses today\'s figures from the SIFs we track.</p>'
+    h += '<nav class="glz" aria-label="Jump to a letter">%s</nav>' % "".join('<a href="#gl-%s">%s</a>' % (x.lower(), x) for x in L)
+    for x in L:
+        h += '<h2 class="glh" id="gl-%s">%s</h2>' % (x.lower(), x)
+        for w, d, e, k in (t for t in T if t[0][0].upper() == x):
+            h += '<div class="glt" id="%s"><h3>%s</h3><p>%s</p>' % (gl_id(w), esc(w), esc(d))
+            h += '<p class="gex"><b>Example:</b> %s</p>' % esc(e) if e and not re.match(r"\d+ (fund|SIFs are|of)|No fund|SIF sizes|Regular pl|So far|Where|The latest", e) else '<p class="gex"><b>On SIF Radar now:</b> %s</p>' % esc(e) if e else ""
+            h += '<p><a href="%s">%s</a></p>' % (k[1], esc(k[0])) if k else ""
+            h += '</div>'
+    h += '<h2>Notes and sources</h2><ul class="l"><li>Rules: <a href="https://www.sebi.gov.in/sebi_data/attachdocs/feb-2025/1740659043547.pdf" target="_blank" rel="noopener noreferrer">SEBI circular on SIF, 27 Feb 2025</a> and <a href="https://www.sebi.gov.in/sebi_data/faqfiles/sep-2026/1790074512985.pdf" target="_blank" rel="noopener noreferrer">SEBI FAQs on SIF, 22 Sep 2026</a>.</li>'
+    h += '<li>Figures marked "On SIF Radar now" come from published NAVs and fund house factsheets on SIF Radar. Consistency tag is our own term.</li><li>Examples in rupees are only to explain the word. They are not about any fund.</li></ul>'
+    h += '<p class="note">%s</p>' % esc(DISC)
+    return h, T
+
+
+def build_gl(shell, funds):
+    global CSS
+    inner, T = gl_inner(funds)
+    url = SITE + "/sif-glossary/"
+    title = "SIF glossary: long-short, hedging, risk band and more | SIF Radar"
+    desc = "%d SIF words in plain language: short position, unhedged exposure, hedging, risk band, interval strategy, notice period, with examples from live SIFs." % len(T)
+    ld = breadcrumb_ld([("SIF Radar", SITE + "/"), ("Guides", SITE + "/learn/"), ("SIF glossary", url)])
+    ld += '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "SIF glossary", "url": url, "hasDefinedTerm": [{"@type": "DefinedTerm", "name": w, "description": d, "url": url + "#" + gl_id(w)} for w, d, e, k in T]}, ensure_ascii=False) + '</script>'
+    keep = CSS
+    CSS = CSS + GL_CSS
+    write(os.path.join(ROOT, "sif-glossary", "index.html"), put_in_shell(shell, title, desc, url, ld, inner))
+    CSS = keep
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
@@ -559,9 +664,10 @@ def main():
         "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f["name"], "url": "%s/fund/%s/" % (SITE, f["slug"])} for i, f in enumerate(funds)]}, ensure_ascii=False) + '</script>'
     write(os.path.join(ROOT, "funds", "index.html"), put_in_shell(shell, title, desc, url, ld, hub_inner(funds, asof)))
     build_er(shell, funds)
+    build_gl(shell, funds)
     lm = "<lastmod>%s</lastmod>" % lastmod if lastmod else ""
     urls = [SITE + "/"] + ["%s/%s/" % (SITE, r) for r in APP_ROUTES if r != "home"]   # the home page is /, not /home/
-    urls += [SITE + "/funds/", SITE + "/sif-expense-ratio/"] + ["%s/fund/%s/" % (SITE, f["slug"]) for f in funds]
+    urls += [SITE + "/funds/", SITE + "/sif-expense-ratio/", SITE + "/sif-glossary/"] + ["%s/fund/%s/" % (SITE, f["slug"]) for f in funds]
     try:
         import build_learn_pages
         urls += build_learn_pages.urls()
