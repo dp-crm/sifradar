@@ -231,9 +231,9 @@ async function loadPublic(){
     LK.forEach(function(k){var f=null;live[k].ids.forEach(function(id){if(F[id]&&(!f||F[id].aumCr!=null))f=F[id]});if(!f)noF.push(live[k].n);else if(f.aumCr==null)noA.push(live[k].n);else{hasA++;ms[f.month||"?"]=(ms[f.month||"?"]||0)+1}});
     var fb=new Date(FSJ.builtAt);
     d.cover.push(card("Strategies with AUM",hasA+" of "+LK.length,Object.keys(ms).map(function(m){return ms[m]+" for "+m}).join(", "),noF.length+noA.length>LK.length*.2?["warn","gaps"]:["ok","good"]));
-    d.cover.push(card("Factsheet file built",isNaN(fb)?"?":fb.toLocaleDateString("en-IN",{dateStyle:"medium"}),ago(fb),hrs(fb)<35*24?["ok","current"]:["warn","rebuild"]));
-    if(hrs(fb)>=35*24)warn("The factsheet file is over a month old. Ask Claude to rebuild it from the Factsheet Master sheet.");
-    noF.forEach(function(x){d.todo.push([x+": no factsheet row on the site","Fill its rows in the Factsheet Master sheet, then ask Claude to rebuild the factsheet file."])});
+    d.cover.push(card("Fund facts last changed",isNaN(fb)?"?":fb.toLocaleDateString("en-IN",{dateStyle:"medium"}),ago(fb),hrs(fb)<35*24?["ok","current"]:["warn","check"]));
+    if(hrs(fb)>=35*24)warn("No fund fact has changed for over a month. Check that the monthly factsheet mail task ran.");
+    noF.forEach(function(x){d.todo.push([x+": no factsheet row on the site","Fill its rows in the Factsheet Master sheet. The site picks them up at 5:15 AM."])});
     if(noA.length)d.noAum=noA;
   }catch(e){warn("The factsheet file could not be loaded.")}
   try{
@@ -277,7 +277,7 @@ function backendHtml(issues){
   return '<div class="list">'+out.join("")+'</div>';
 }
 /* every Apps Script job with its India time. A job counts as late 45 minutes after its time (the timer wakes every 15 minutes and allows one retry). */
-var TT=[["pullSifNav","Pull NAVs from AMFI",120],["runRankingDaily","Returns, ranking and index values",180],["nightStage1","Copy result tabs",210],["nightStage2","Copy NAV history",225],["anPrune","Clean old visit rows",240],["nightStage3","Publish data to the website",255],["nightWatchdog","Watchdog checks",285],["runDailyOperations","Factsheet and new-fund check",360],["nightNews","Publish news, send morning report",450],["nightReportBackup","Report safety net",470],["nightNewsLate","Publish news again",545],["hrLastTry11","Late NAV retry",660],["indMonthlyTick","AMFI industry figures",1080]];
+var TT=[["pullSifNav","Pull NAVs from AMFI",120],["runRankingDaily","Returns, ranking and index values",180],["nightStage1","Copy result tabs",210],["nightStage2","Copy NAV history",225],["anPrune","Clean old visit rows",240],["nightStage3","Publish data to the website",255],["nightWatchdog","Watchdog checks",285],["nightFacts","Publish fund facts from the Factsheet Master",315],["runDailyOperations","Factsheet and new-fund check",360],["nightNews","Publish news, send morning report",450],["nightReportBackup","Report safety net",470],["nightNewsLate","Publish news again",545],["hrLastTry11","Late NAV retry",660],["indMonthlyTick","AMFI industry figures",1080]];
 function hm(m){var h=Math.floor(m/60),x=m%60;return (h%12||12)+":"+("0"+x).slice(-2)+(h<12?" AM":" PM")}
 function istOf(t){return new Date(t.getTime()+19800000).toISOString()}
 function jobsHtml(issues){

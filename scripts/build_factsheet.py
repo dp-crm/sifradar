@@ -2,6 +2,7 @@
 """Turn the Index tab of the SIF factsheet master sheet (values as JSON from the Sheets API)
 into data/factsheet.json, keyed by SIF ID. Public AMC factsheet facts only (now also asset mix, cap split, top 10 holdings and the changes note, Index columns R to AA). The internal
 'Status / Note' column is never copied.
+The same rules run every night in Apps Script (nightFacts in 07_Nightly.gs): change both together.
 Usage: python3 scripts/build_factsheet.py <values.json> [out.json]"""
 import json,re,sys,datetime
 src=sys.argv[1];out=sys.argv[2] if len(sys.argv)>2 else "data/factsheet.json"
@@ -20,6 +21,9 @@ def docs(t):
             lab=part.split(":")[0].strip() if ":" in part.split("http")[0] else "Document"
             o.append([lab or "Document",m.group(0)])
     return o
+def url1(t):
+    """Only the web address of the source reaches the site, never a working note such as a mail or file name."""
+    m=re.search(r"https?://[^\s|)]+",t);return m.group(0) if m else ""
 def nm(t):
     try: return float(str(t).replace(",","").replace("%",""))
     except: return None
@@ -37,7 +41,7 @@ for r in v[1:]:
     f={"bm":g(r,"Benchmark"),"start":g(r,"Started On"),"lump":g(r,"Minimum Lump Sum"),"sip":g(r,"Minimum SIP"),
        "er":g(r,"Expense Ratio"),"mgr":g(r,"Fund Manager"),"aum":g(r,"AUM"),"aumCr":aum_cr(g(r,"AUM")),
        "web":g(r,"Official Website"),"docs":docs(g(r,"SID / KIM / Other Documents (web address)")),
-       "band":band,"asOn":g(r,"Data As On"),"src":g(r,"Source URL"),"month":g(r,"Factsheet Month")}
+       "band":band,"asOn":g(r,"Data As On"),"src":url1(g(r,"Source URL")),"month":g(r,"Factsheet Month")}
     for k,h in (("eq","Equity %"),("debt","Debt %"),("com","Commodity %"),("cash","Cash %"),("der","Derivatives %"),("lc","Large cap %"),("mc","Mid cap %"),("sc","Small cap %")):
         n=nm(g(r,h))
         if n is not None:f[k]=n
