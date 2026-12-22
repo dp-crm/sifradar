@@ -78,3 +78,15 @@ def get_shell():
     i = slim.index('<meta name="theme-color"')
     i = slim.index("\n", i) + 1
     return slim[:i], slim[i:]
+
+
+def one_h1(body, tab=None):
+    """Google reads one main heading per page. The hidden home headline stops being an <h1> on every other page,
+    and the page's own headline becomes the <h1>."""
+    body = re.sub(r'<h1 class="hero-h">(.*?)</h1>', r'<div class="hero-h">\1</div>', body, count=1, flags=re.S)
+    if tab:
+        i = body.index('id="v-%s"' % tab)
+        j = body.index("</section>", i)
+        sec = re.sub(r'<h2 class="t([^"]*)"([^>]*)>(.*?)</h2>', r'<h1 class="t\1"\2>\3</h1>', body[i:j], count=1, flags=re.S)
+        body = body[:i] + sec + body[j:]
+    return body

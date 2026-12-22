@@ -2,7 +2,7 @@
 """Rebuild every generated page from index.src.html. Run after every edit of the app:  python3 scripts/sync_routes.py
 index.src.html is the full app (edit this). index.html and 404.html are generated slim copies; each route folder keeps its own <head>
 (title, description, canonical) and gets the same slim body; the CSS and JS live in assets/ (see scripts/shell.py)."""
-import os, sys, subprocess
+import os, sys, subprocess, re, json, html
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import shell
 ROUTES=['feedback','find-my-sif','home','is-sif-for-me','performance','screener','compare','sif-labs','fall-cushion','pain-meter','fund-personality','sif-news','nfo','what-if','live-strategies','fund-houses','industry-aum']
@@ -13,9 +13,14 @@ root=shell.ROOT
 head,body=shell.get_shell()
 gen=MARK+head+body
 open(os.path.join(root,'index.html'),'w',encoding='utf-8').write(gen)
-open(os.path.join(root,'404.html'),'w',encoding='utf-8').write(gen)
+open(os.path.join(root,'404.html'),'w',encoding='utf-8').write(gen.replace('<link rel="canonical" href="https://www.sifradar.in/">','<meta name="robots" content="noindex">',1))
+src=open(os.path.join(root,'index.src.html'),encoding='utf-8').read()
+PTT=json.loads(re.search(r'^var PTT=(\{.*?\});$',src,re.M).group(1)); TAB=dict((v,k) for k,v in re.findall(r'(\w+):"([\w-]+)"',re.search(r'var ROUTES=\{(.*?)\}',src).group(1)))
+def titled(h,title):
+    e=html.escape(title); h=re.sub(r'<title>.*?</title>',lambda m:'<title>'+e+'</title>',h,count=1,flags=re.S)
+    return re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m.group(1)+e,h,count=1)
 for d in ROUTES:
-    f=os.path.join(root,d,'index.html'); rhead=split(open(f,encoding='utf-8').read())[0]; open(f,'w',encoding='utf-8').write(rhead+body)
+    f=os.path.join(root,d,'index.html'); rhead=split(open(f,encoding='utf-8').read())[0]; k=TAB.get(d); rhead=titled(rhead,PTT[k]) if k else rhead; open(f,'w',encoding='utf-8').write(rhead+(body if d in ('home','is-sif-for-me') else shell.one_h1(body,k)))
 print('synced',len(ROUTES),'routes')
 # fund pages and the /funds/ hub reuse the same shell, so rebuild them here too
 subprocess.check_call([sys.executable, os.path.join(root,'scripts','build_fund_pages.py')])

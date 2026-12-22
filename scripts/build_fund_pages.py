@@ -173,8 +173,10 @@ def make_head(head, title, desc, url, ld):
     return head + ld + "\n"
 
 
-def put_in_shell(shell, title, desc, url, ld, inner):
-    head, body = shell
+def put_in_shell(shl, title, desc, url, ld, inner):
+    head, body = shl
+    import shell as _sh
+    body = _sh.one_h1(body)   # the fund or guide name is the one main heading
     marker = '<section class="view" id="v-fund" hidden></section>'
     if body.count(marker) != 1:
         raise SystemExit("v-fund container not found in index.html")
@@ -187,7 +189,7 @@ def fund_inner(f, funds, asof):
     navr, navd = num(reg[5]), num(dire[5])
     navdate = reg[4]
     h = '<h1>%s</h1><p class="sub">%s · %s</p>' % (green(f["name"]), esc(f["house"]), esc(short_cat(f["cat"])))
-    h += '<nav class="crumb"><a href="/home/">SIF Radar</a> › <a href="/funds/">All funds</a> › %s</nav>' % esc(f["name"])
+    h += '<nav class="crumb"><a href="/">SIF Radar</a> › <a href="/funds/">All funds</a> › %s</nav>' % esc(f["name"])
     h += ('<div class="cards"><div class="cd"><small>Regular Growth NAV</small><div class="v">%s</div></div>'
           '<div class="cd"><small>Direct Growth NAV</small><div class="v">%s</div></div>'
           '<div class="cd"><small>NAV date</small><div class="v">%s</div></div>'
@@ -224,7 +226,7 @@ def fund_inner(f, funds, asof):
 
 
 def hub_inner(funds, asof):
-    h = '<h1>All <span class="hgr">SIFs</span> in India</h1><nav class="crumb"><a href="/home/">SIF Radar</a> › All funds</nav>'
+    h = '<h1>All <span class="hgr">SIFs</span> in India</h1><nav class="crumb"><a href="/">SIF Radar</a> › All funds</nav>'
     h += ('<p class="sub">%d Specialised Investment Funds tracked daily. NAV shown is the Regular Growth plan, as on the date given. '
           'Tap a fund for Regular and Direct NAV and returns.</p>' % len(funds))
     h += '<p class="note">New to SIFs? Start with <a href="/learn/">our guides</a>.</p>'
@@ -262,17 +264,17 @@ def main():
         title = "%s: NAV and returns | SIF Radar" % f["name"]
         desc = ("%s by %s. Latest NAV %s (Regular) and %s (Direct) on %s, with returns and plan details. Tracked daily on SIF Radar."
                 % (f["name"], f["house"], fmt_nav(num(reg[5])), fmt_nav(num(dire[5])), reg[4]))
-        ld = breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("All funds", SITE + "/funds/"), (f["name"], url)])
+        ld = breadcrumb_ld([("SIF Radar", SITE + "/"), ("All funds", SITE + "/funds/"), (f["name"], url)])
         write(os.path.join(ROOT, "fund", f["slug"], "index.html"),
               put_in_shell(shell, title, desc, url, ld, fund_inner(f, funds, asof)))
     url = SITE + "/funds/"
     title = "All SIFs in India: NAV and returns, %d funds | SIF Radar" % len(funds)
     desc = ("Every Specialised Investment Fund (SIF) tracked on SIF Radar, grouped by category, with latest NAV and NAV date. "
             "Open any fund for returns in Regular and Direct plans.")
-    ld = breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("All funds", url)])
+    ld = breadcrumb_ld([("SIF Radar", SITE + "/"), ("All funds", url)])
     write(os.path.join(ROOT, "funds", "index.html"), put_in_shell(shell, title, desc, url, ld, hub_inner(funds, asof)))
     lm = "<lastmod>%s</lastmod>" % lastmod if lastmod else ""
-    urls = ["%s/%s/" % (SITE, r) for r in APP_ROUTES]
+    urls = [SITE + "/"] + ["%s/%s/" % (SITE, r) for r in APP_ROUTES if r != "home"]   # the home page is /, not /home/
     urls += [SITE + "/funds/"] + ["%s/fund/%s/" % (SITE, f["slug"]) for f in funds]
     try:
         import build_learn_pages
@@ -280,7 +282,7 @@ def main():
     except ImportError:
         pass
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-    xml += "".join("<url><loc>%s</loc>%s</url>\n" % (u, lm if "/fund" in u else "") for u in urls) + "</urlset>\n"
+    xml += "".join("<url><loc>%s</loc>%s</url>\n" % (u, lm if "/fund" in u or u in (SITE + "/", SITE + "/performance/", SITE + "/screener/", SITE + "/compare/") else "") for u in urls) + "</urlset>\n"
     write(os.path.join(ROOT, "sitemap.xml"), xml)
     print("built %d fund pages + hub; sitemap has %d URLs; NAV date %s" % (len(funds), len(urls), asof))
 

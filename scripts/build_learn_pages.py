@@ -337,7 +337,7 @@ def article_ld(p, url):
 
 def guide_inner(p):
     h = '<h1>%s</h1><p class="sub">%s</p>' % (green(p["h1"]), esc(p["sub"]))
-    h += '<nav class="crumb"><a href="/home/">SIF Radar</a> › <a href="/learn/">Guides</a> › %s</nav>' % esc(p["h1"])
+    h += '<nav class="crumb"><a href="/">SIF Radar</a> › <a href="/learn/">Guides</a> › %s</nav>' % esc(p["h1"])
     h += '<p class="by">By <a href="/about/">%s</a> · Last reviewed %s</p>' % (AUTHOR, REVIEWED)
     for title, body in p["sections"]:
         h += "<h2>%s</h2>%s" % (esc(title), body.strip())
@@ -353,7 +353,7 @@ def guide_inner(p):
 
 
 def hub_learn_inner():
-    h = '<h1><span class="hgr">SIF</span> guides</h1><nav class="crumb"><a href="/home/">SIF Radar</a> › Guides</nav>'
+    h = '<h1><span class="hgr">SIF</span> guides</h1><nav class="crumb"><a href="/">SIF Radar</a> › Guides</nav>'
     h += '<p class="sub">Plain answers on Specialised Investment Funds, based on SEBI documents. Start with the first one.</p>'
     h += '<p class="by">By <a href="/about/">%s</a> · Last reviewed %s</p><ul class="hubl">' % (AUTHOR, REVIEWED)
     for p in PAGES:
@@ -364,7 +364,7 @@ def hub_learn_inner():
 
 
 def about_inner():
-    h = '<h1>About <span class="hgr">SIF</span> Radar</h1><nav class="crumb"><a href="/home/">SIF Radar</a> › About</nav>'
+    h = '<h1>About <span class="hgr">SIF</span> Radar</h1><nav class="crumb"><a href="/">SIF Radar</a> › About</nav>'
     h += '<p class="sub">An independent, education-first place to understand every SIF in India.</p>'
     h += ('<h2>What SIF Radar does</h2><p>SIF Radar collects the daily NAV of every Specialised Investment Fund, works out returns and risk, '
           'and ranks each fund against others in its own category every month. It informs. It does not recommend any fund.</p>'
@@ -402,14 +402,12 @@ def site_ld_block():
 
 
 def inject_home_ld():
-    path = os.path.join(ROOT, "home", "index.html")
-    t = open(path, encoding="utf-8").read()
-    t = re.sub(r"<!--ld-site-->.*?<!--/ld-site-->\n?", "", t, flags=re.S)
     block, n = site_ld_block()
-    marker = '<meta name="theme-color"'
-    i = t.index(marker)
-    t = t[:i] + block + t[i:]
-    open(path, "w", encoding="utf-8").write(t)
+    for path in (os.path.join(ROOT, "index.html"), os.path.join(ROOT, "home", "index.html")):   # / is the real home page; /home/ points to it
+        t = open(path, encoding="utf-8").read()
+        t = re.sub(r"<!--ld-site-->.*?<!--/ld-site-->\n?", "", t, flags=re.S)
+        i = t.index('<meta name="theme-color"')
+        open(path, "w", encoding="utf-8").write(t[:i] + block + t[i:])
     return n
 
 
@@ -422,14 +420,14 @@ def main():
     shell = B.split_shell()
     for p in PAGES:
         url = "%s/learn/%s/" % (SITE, p["slug"])
-        crumbs = B.breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("Guides", SITE + "/learn/"), (p["h1"], url)])
+        crumbs = B.breadcrumb_ld([("SIF Radar", SITE + "/"), ("Guides", SITE + "/learn/"), (p["h1"], url)])
         write(os.path.join(ROOT, "learn", p["slug"], "index.html"),
               B.put_in_shell(shell, p["title"], p["desc"], url, crumbs + article_ld(p, url) + faq_ld(p["faqs"]), guide_inner(p)))
     url = SITE + "/learn/"
     write(os.path.join(ROOT, "learn", "index.html"),
           B.put_in_shell(shell, "SIF guides: rules, tax, NRI and how to read NAV | SIF Radar",
                          "Plain guides on Specialised Investment Funds in India: what a SIF is, SIF vs mutual fund, PMS and AIF, the Rs 10 lakh minimum, tax, NRIs and how to read NAV.",
-                         url, B.breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("Guides", url)]), hub_learn_inner()))
+                         url, B.breadcrumb_ld([("SIF Radar", SITE + "/"), ("Guides", url)]), hub_learn_inner()))
     url = SITE + "/about/"
     person = ld({"@context": "https://schema.org", "@type": "Person", "name": AUTHOR, "url": url,
                  "jobTitle": "Founder and CEO", "sameAs": [LINKEDIN],
@@ -437,14 +435,14 @@ def main():
     write(os.path.join(ROOT, "about", "index.html"),
           B.put_in_shell(shell, "About SIF Radar and Deep Pocket Fintech | SIF Radar",
                          "SIF Radar is an independent, education-first tracker of Specialised Investment Funds in India, run by Deep Pocket Fintech Private Limited. About the company, the founder and our data sources.",
-                         url, B.breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("About", url)]) + person, about_inner()))
+                         url, B.breadcrumb_ld([("SIF Radar", SITE + "/"), ("About", url)]) + person, about_inner()))
     # the full method text as its own page, so reports and pictures can point to it
     m = json.load(open(os.path.join(ROOT, "data", "legal.json"), encoding="utf-8"))["method"]["h"]
     url = SITE + "/how-we-calculate/"
     write(os.path.join(ROOT, "how-we-calculate", "index.html"),
           B.put_in_shell(shell, "How we calculate: returns, risk and ranking | SIF Radar",
                          "How SIF Radar works out returns, risk, monthly quartile ranking and consistency for Specialised Investment Funds, with every source and assumption in plain words.",
-                         url, B.breadcrumb_ld([("SIF Radar", SITE + "/home/"), ("How we calculate", url)]),
+                         url, B.breadcrumb_ld([("SIF Radar", SITE + "/"), ("How we calculate", url)]),
                          '<h1>How we <span class="hgr">calculate</span></h1><p class="lead">Every formula, source and assumption behind the numbers on SIF Radar, in plain words.</p><div class="calc">' + m.replace("<h4>", "<h2>").replace("</h4>", "</h2>") + "</div>"))
     n = inject_home_ld()
     print("built %d guides + hub + about; home JSON-LD with %d FAQ items" % (len(PAGES), n))
