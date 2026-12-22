@@ -567,7 +567,7 @@ const fname=R=>"SIFRadar-MIXLAB-"+R.sim.dates[R.sim.dates.length-1]+".";
 function drawOnePager(R){
  const SC=4,W=620,H=877,cv=document.createElement("canvas");cv.width=W*SC;cv.height=H*SC;const c=cv.getContext("2d");c.scale(SC,SC);
  const INK="#14282a",MU="#566362",LN="#e5e8ea",SO="#f5f7f7",AC="#0b6e6e",ACS="#eef6f5",GD="#0f7a49",BD="#b3382c",WN="#8a5a00",CL=["#2f6fd0","#8a5cc9","#c2478f"],BMC="#7d8a89";
- const FU=(w,s)=>w+" "+s+"px Manrope, system-ui, sans-serif",FM=s=>"500 "+s+"px 'IBM Plex Mono', ui-monospace, monospace";
+ const FU=(w,s)=>Math.min(w,700)+" "+s+"px Inter, system-ui, sans-serif",FM=s=>"500 "+s+"px 'IBM Plex Mono', ui-monospace, monospace";
  const T=(s,x,y,f,col,al)=>{c.font=f;c.fillStyle=col||INK;c.textAlign=al||"left";c.textBaseline="alphabetic";c.fillText(s,x,y)};
  const wd=(s,f)=>{c.font=f;return c.measureText(s).width};
  const RR=(x,y,w,h,r,fill,stroke)=>{c.beginPath();c.roundRect(x,y,w,h,r);if(fill){c.fillStyle=fill;c.fill()}if(stroke){c.strokeStyle=stroke;c.lineWidth=1;c.stroke()}};
@@ -575,7 +575,7 @@ function drawOnePager(R){
  const{sch,w,st,sim,fst}=R;const M=20,CW=W-2*M;
  c.fillStyle="#fff";c.fillRect(0,0,W,H);
  /* header */
- T("MIX",M,34,FU(800,19),INK);T("LAB",M+wd("MIX",FU(800,19)),34,FU(800,19),AC);
+ {const TF="600 21px 'Source Serif 4', Georgia, serif";T("MIX",M,34,TF,INK);T("LAB",M+wd("MIX",TF),34,TF,AC)}
  T("SIF Radar · hypothetical mix of existing SIF schemes",M,47,FU(500,10),MU);
  T(fmtD(sim.dates[0])+" to "+fmtD(sim.dates[sim.dates.length-1]),W-M,30,FU(500,10),MU,"right");
  T(Math.round(st.days)+" days · monthly reset to your split",W-M,43,FU(500,10),MU,"right");
@@ -632,17 +632,17 @@ function drawOnePager(R){
  let yy=wrap("* CAGR under one year is only indicative. MIXLAB creates a hypothetical combination of existing SIF schemes for research and analytical purposes. It does not create a new SIF or an AMC-managed product. Simulated results are not actual investor returns or guarantees of future performance. Source: SIF Radar NAV data to "+fmtD(D.asof)+"; factsheet data as loaded. Consult your Personal Finance Professional (PFP) before taking a decision.",M,fy+4,CW,FU(500,8.5),MU,11.5);
  T("www.sifradar.in · Deep Pocket Fintech Pvt Ltd · ARN-281808",M,yy+3,FU(700,8.5),MU);
  return cv}
-async function doPic(btn){const old=btn.textContent;btn.disabled=true;btn.textContent="Preparing…";try{await document.fonts.load("800 19px Manrope");await document.fonts.load("500 11px 'IBM Plex Mono'");const cv=drawOnePager(LASTR);const blob=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",.95));if(!blob)throw 0;dlBlob(blob,fname(LASTR)+"jpg")}catch(e){btn.textContent="Could not make the picture, try again";setTimeout(()=>{btn.textContent=old},2500);btn.disabled=false;return}btn.textContent=old;btn.disabled=false}
+async function doPic(btn){const old=btn.textContent;btn.disabled=true;btn.textContent="Preparing…";try{await document.fonts.load("700 19px Inter","A1\u20b9");await document.fonts.load("500 11px 'IBM Plex Mono'","A1\u20b9");await document.fonts.load("600 21px 'Source Serif 4'");const cv=drawOnePager(LASTR);const blob=await new Promise(ok=>cv.toBlob(ok,"image/jpeg",.95));if(!blob)throw 0;dlBlob(blob,fname(LASTR)+"jpg")}catch(e){btn.textContent="Could not make the picture, try again";setTimeout(()=>{btn.textContent=old},2500);btn.disabled=false;return}btn.textContent=old;btn.disabled=false}
 async function doPdf(btn){const old=btn.textContent;btn.disabled=true;btn.textContent="Preparing…";const R=LASTR;
- try{const J=await loadJsPdf();await document.fonts.load("800 19px Manrope");await document.fonts.load("500 11px 'IBM Plex Mono'");
-  const doc=new J.jsPDF({unit:"mm",format:"a4"}),Wp=210,Hp=297,Mg=15,CWp=Wp-2*Mg;
+ try{const J=await loadJsPdf();await document.fonts.load("700 19px Inter","A1\u20b9");await document.fonts.load("500 11px 'IBM Plex Mono'","A1\u20b9");await document.fonts.load("600 21px 'Source Serif 4'");
+  const doc=new J.jsPDF({unit:"mm",format:"a4"}),Wp=210,Hp=297,Mg=15,CWp=Wp-2*Mg;if(window.sifPdfFonts)await window.sifPdfFonts(doc);
   const A=t=>String(t==null?"":t).replace(/[\u2013\u2014\u2212]/g,"-").replace(/\u20b9/g,"Rs ").replace(/[\u2018\u2019]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\u00b7/g,"|").replace(/[^\x20-\x7e\xa0-\xff]/g,"");
   const cv=drawOnePager(R);doc.addImage(cv.toDataURL("image/jpeg",.93),"JPEG",0,0,Wp,Hp);
   doc.addPage();let y=Mg;const NAVY=[11,29,36],TEAL=[11,110,110],MUT=[86,99,98],LINE=[229,232,234],HEAD=[238,246,245];
   const col=c=>doc.setTextColor(c[0],c[1],c[2]);const ensure=n=>{if(y+n>Hp-18){doc.addPage();y=Mg}};
-  const H1=(t)=>{y+=3;ensure(14);doc.setFont("helvetica","bold");doc.setFontSize(12);col(TEAL);doc.text(A(t),Mg,y);y+=2;doc.setDrawColor(11,110,110);doc.line(Mg,y,Mg+CWp,y);y+=6};
+  const H1=(t)=>{y+=3;ensure(14);doc.setFont(window.sifPdfFonts?"serif":"helvetica","bold");doc.setFontSize(13);col(TEAL);doc.text(A(t),Mg,y);y+=2;doc.setDrawColor(11,110,110);doc.line(Mg,y,Mg+CWp,y);y+=6};
   const P=(t,sz,c,b)=>{doc.setFont("helvetica",b?"bold":"normal");doc.setFontSize(sz||9);col(c||NAVY);doc.splitTextToSize(A(t),CWp).forEach(l=>{ensure(5);doc.text(l,Mg,y);y+=4.3});y+=1};
-  doc.setFont("helvetica","bold");doc.setFontSize(16);col(NAVY);doc.text("MIXLAB | full details",Mg,y);y+=6;
+  doc.setFont(window.sifPdfFonts?"serif":"helvetica","bold");doc.setFontSize(18);col(NAVY);doc.text("MIXLAB | full details",Mg,y);y+=6;
   P(R.sch.map((s,i)=>"ABC"[i]+": "+s.name+" "+R.w[i]+"%").join("   |   "),9,MUT);
   P("Period "+fmtD(R.sim.dates[0])+" to "+fmtD(R.sim.dates[R.sim.dates.length-1])+" ("+Math.round(R.st.days)+" days, "+R.st.n+" common trading days). Monthly reset to the chosen split. Benchmark: "+S.bm+". Hypothetical, not actual investor returns.",9,MUT);y+=2;
   H1("Mix versus each scheme (same dates, same method)");

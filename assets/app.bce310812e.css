@@ -786,7 +786,6 @@ html.mm .ft-base{flex-direction:column;gap:4px}
 .labnav button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#fff}
 .labnav .ln{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--accent-s);color:var(--accent);font-size:11px;font-weight:700}
 .labnav button[aria-pressed="true"] .ln{background:rgba(255,255,255,.22);color:#fff}
-.lab>h2.t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 html.mm .labnav button{padding:0 12px;font-size:13px;gap:6px}
 html.mm .labnav .ln{width:18px;height:18px;font-size:10px}
 html.mm .lab>.dd{display:none}
@@ -1076,18 +1075,6 @@ html.mm .hdr-nav .ngp button[aria-pressed="true"]{border-left:3px solid var(--ac
 }
 /* labs hub */
 #v-labs .labstrip{display:none}
-.labgrid.lv{grid-template-columns:repeat(3,1fr)}
-.lvc{padding:0;overflow:hidden;gap:0;min-height:0}
-.lvt{display:block;width:100%;aspect-ratio:240/112;background:var(--soft,var(--surface));border-bottom:1px solid var(--line);color:var(--ink)}
-.lvt svg{display:block;width:100%;height:100%}
-.lvc .lvh{display:flex;align-items:center;gap:10px;padding:14px 16px 0}
-.lvc .lvh b{font-size:16px}
-.lvc .lvd{padding:6px 16px 0;font-size:13.5px;line-height:1.45;color:var(--muted)}
-.lvc .lve{padding:8px 16px 0;font-size:12px;color:var(--muted);font-style:italic}
-.lvc .labgo{padding:10px 16px 14px}
-.lvc:hover .lvt{background:var(--accent-s)}
-@media(max-width:900px){.labgrid.lv{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:560px){.labgrid.lv{grid-template-columns:1fr}}
 /* screener v3 */
 .scs{margin:4px 0 12px}
 .scsq{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;border:1px solid var(--line2,var(--line));border-radius:12px;background:var(--surface);color:var(--muted)}
@@ -1467,9 +1454,9 @@ html.mm .hdr-bar .svchip::after{content:"";position:absolute;inset:-6px -2px}
 
 /* ===== Fund page (22 Dec 2026) ===== */
 .fpg{max-width:1080px;margin:0 auto}
-.fph{padding-top:var(--gap-top)}.fph-t{display:flex;align-items:flex-start;gap:10px 16px;flex-wrap:wrap}
+.fph{padding-top:var(--gap-top)}html body .fph{display:block}.fph-t{display:flex;width:100%;align-items:flex-start;gap:10px 16px;flex-wrap:wrap}
 .fph h1{margin:0;flex:1 1 320px;min-width:0}.fph h1 .lg{width:.8em;height:.8em;margin-right:.3em;vertical-align:-.06em}
-.fpi{display:flex;gap:8px;flex:none;margin-top:4px}
+.fpi{display:flex;gap:8px;flex:none;margin:4px 0 0 auto}#v-quart #lead{margin-top:22px}
 html body .fib{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px}
 html body .fib.fcmp{width:auto;padding:0 14px 0 10px}.fib.busy svg{animation:fbz .8s linear infinite}@keyframes fbz{50%{opacity:.25}}
 #saveFund[aria-pressed="true"]{color:#c9a227;border-color:#c9a227}#saveFund[aria-pressed="true"] svg{fill:currentColor}
@@ -1493,6 +1480,33 @@ html body .fsec-b h2{flex:1 1 auto;margin:0;font-family:var(--font-editorial);fo
 .fsec-c>.cbox{border:0;padding:8px 0;margin:0;background:none!important;box-shadow:none!important}.fh3{margin:18px 0 8px}
 @media (max-width:720px){.fph h1{flex:1 1 100%}.fhint{max-width:44%}.fsec-c{padding:4px 12px 14px}.fck{width:44px}}
 @media (min-width:721px){#fs-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 28px;align-items:start}#fs-facts[hidden]{display:none}#fs-facts>:only-child{grid-column:1/-1}}
+
+/* ===== SIF Lab doodles and the chat window (22 Dec 2026) ===== */
+.lbg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:34px 26px;max-width:860px;margin:22px auto 8px}
+.lbt{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px;border:0;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer}
+.lbo{display:block;width:152px;height:152px;border-radius:50%;background:radial-gradient(circle at 34% 28%,var(--surface),var(--accent-s) 72%);border:2px solid var(--accent);box-shadow:0 14px 26px -14px rgba(11,110,110,.55),inset -8px -10px 20px -12px rgba(11,110,110,.35);animation:lbf 5.200s ease-in-out infinite;transition:border-width .15s}
+.lbo svg{display:block;width:100%;height:100%;padding:16px;box-sizing:border-box;fill:none;stroke:var(--headline);stroke-width:2.700;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.lbo .f{fill:var(--accent);fill-opacity:.24;stroke:none}.lbo .f2{fill:var(--accent);fill-opacity:.5;stroke:none}.lbo .w{fill:var(--surface)}.lbo .g{fill:var(--accent);stroke:none}.lbo .a{stroke:var(--accent)}.lbo .t{stroke-width:5}
+.lbo .b{stroke:var(--accent);animation:lbb 3.400s ease-in infinite}.lbo .b2{animation-delay:-1.700s}.lbo .d{animation:lbd 5.200s ease-in-out infinite}
+.lbt b{margin-top:8px;font-family:var(--font-editorial);font-weight:var(--w-med);font-size:var(--fs-h3);line-height:1.250;color:var(--headline)}.lbt b i{font-style:normal;color:var(--brand-green)}
+.lbd{max-width:240px;font-size:13px;line-height:1.450;color:var(--muted)}.lbq{margin:26px 0 14px;text-align:center}
+.lbt:hover .lbo,.lbt:focus-visible .lbo{border-width:4px}.lbt:focus-visible{outline:none}.lbt:focus-visible b{text-decoration:underline;text-underline-offset:4px}
+@keyframes lbf{0%,100%{transform:translateY(-5px) rotate(-1.200deg)}50%{transform:translateY(6px) rotate(1.200deg)}}
+@keyframes lbb{0%{transform:translateY(4px);opacity:0}30%{opacity:1}100%{transform:translateY(-12px);opacity:0}}
+@keyframes lbd{0%,100%{transform:translateY(-5px)}50%{transform:translateY(4px)}}
+@media (max-width:720px){.lbg{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px;margin-top:14px}.lbo{width:124px;height:124px}.lbo svg{padding:12px}.lbd{font-size:12px}}
+@media (prefers-reduced-motion:reduce){.lbo,.lbo .b,.lbo .d,.cb.typing i{animation:none!important}}
+html body .labnav button{min-height:44px;padding:0 14px;font-size:14px}html body .view.lab>.labstrip{margin:10px 0 12px}
+.ch-av{flex:none}#chatPanel header>div:first-of-type{flex:1;min-width:0}
+html body #chatPanel{width:min(420px,calc(100vw - 32px));height:min(640px,calc(100dvh - 96px))}html.mm body #chatPanel{width:100%;height:min(640px,calc(100dvh - var(--bn-h) - 90px))}
+html body #chatPanel header,.cb.me{color:var(--on-acc)}:root{--on-acc:#fff}:root[data-theme="dark"]{--on-acc:var(--accent-ink)}
+html body #chatReset{min-height:44px;color:inherit;background:none;border:1px solid currentColor}
+html body #chatClose{width:46px;height:46px;min-width:46px;min-height:46px;padding:0;border-radius:6px}
+.cb small{display:block;margin:0 0 3px;font-size:12px;color:var(--muted)}.cb.res{max-width:100%;width:100%;box-sizing:border-box}
+html body .cb{font-size:15px}html body #chatOpts button{min-height:44px;font-size:14px}html body .cb.res .rdl{font-size:14px}html body .cb.res .btn{min-height:44px;font-size:13px}
+.cb.typing{display:flex;gap:5px;align-items:center;min-height:20px}.cb.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:cht 1s ease-in-out infinite}.cb.typing i:nth-child(2){animation-delay:.150s}.cb.typing i:nth-child(3){animation-delay:.300s}
+@keyframes cht{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
+.cb .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
 /* first paint (19 Dec 2026): show the page the address asks for before the script runs, keep the ticker's space, so nothing jumps */
 html[data-rt]:not([data-rt="boards"]) #v-boards{display:none!important}
