@@ -826,7 +826,7 @@ html.mm .instm .row .btn{flex:1;min-height:46px}
 .mine.top .mchip .mr1{display:flex;align-items:center;gap:8px;min-width:0}
 .mine.top .mchip .mr2{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:10.5px;color:var(--muted)}
 .mine.top .mchip .mlb{white-space:nowrap}.mine.top .mchip .mlb b{font-weight:600;font-size:10.5px;font-variant-numeric:tabular-nums}.mine.top .mchip .mlb b.pos,.mine.top .mchip .mlb b.neg{font-weight:700}
-.mine.top .mchip .qb,.mine.top .mchip .ct,.mine.top .mchip .cm{font-size:9.5px}
+.mine.top .mchip .qb,.mine.top .mchip .ct,.mine.top .mchip .cm{font-size:10.5px}
 .mine.top .mchip .mn{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;padding-right:0;font-size:13.5px}
 .mine.top .mchip .mnt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mine.top .mchip .stale{flex:none}
@@ -837,7 +837,7 @@ html.mm .instm .row .btn{flex:1;min-height:46px}
 .mine.top .mchip .mpl{flex:none;font-size:10.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 4px;line-height:1.2}
 @media (max-width:520px){.mine.top .mchip .mnv{display:none}.mine.top{padding:8px 8px 10px}.mine.top .mchip{padding:6px 26px 6px 7px}.mine.top .mchip .mr2{gap:3px 8px}.mine.top .mchip .mpl{font-size:9px;padding:1px 3px}}
 .mine .mmore{margin-top:8px;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:0 4px;cursor:pointer}
-html.mm .qb{font-size:9.5px;padding:2px 4px}
+html.mm .qb{font-size:10.5px;padding:2px 4px}
 .dsr .di .dbd .qb{font-size:11px}
 /* SIF News: headline only, arrow opens the explanation */
 .nws{padding:0 14px;gap:0}
@@ -1425,7 +1425,7 @@ header.hdr .svchip[hidden]{display:none}header.hdr .thm .thm-t{display:none}
   html:not(.mm) header.hdr{gap:6px 14px;padding:8px 16px 0}
   html:not(.mm) .hdr-logo{order:1;flex:1 1 auto;font-size:27px}html:not(.mm) .hdr-logo svg{width:40px;height:40px}html:not(.mm) .hdr-tag{font-size:11px}
   html:not(.mm) .hdr-r{order:2;margin-left:auto}
-  html:not(.mm) .hdr-search{order:3;flex:1 1 300px}
+  html:not(.mm) .hdr-search{order:3;flex:1 1 calc(100% - 320px)}
   html:not(.mm) .hdr-meta{order:4;width:auto;flex:0 0 auto;flex-direction:column;gap:1px;padding:0;text-align:right}
   html:not(.mm) .hdr-nav{order:5;gap:0 20px}
   html:not(.mm) .tick{order:6}
@@ -1508,7 +1508,15 @@ html body .cb{font-size:15px}html body #chatOpts button{min-height:44px;font-siz
 @keyframes cht{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 .cb .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+/* fund rows as links, small audit points (22 Dec 2026) */
+.rwl{color:inherit;text-decoration:none}.rwl:hover{text-decoration:none}.row[data-id],.mchip[data-id]{position:relative;cursor:pointer}
+.row[data-id] .rwl::after,.mchip[data-id] .rwl::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.row[data-id] .fstar,.mchip[data-id] .qm,.mchip[data-id] [data-rm],.mchip[data-id] .fstar,.mchip[data-id] button{position:relative;z-index:1}
+.rwl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.row[data-id] .rwl:focus-visible,.mchip[data-id] .rwl:focus-visible{outline:none}.row[data-id]:has(.rwl:focus-visible),.mchip[data-id]:has(.rwl:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.fpi{flex-wrap:wrap}.hdr-search .ph{text-overflow:ellipsis}html body #v-houses table a{display:inline-block;padding:8px 0}
+#v-quart #lead:empty{min-height:100vh}
 /* news share and the first-visit hint (22 Dec 2026) */
+html body main .note a:not(.btn),html body main p a:not(.btn),html body main .fp li a:not(.btn),html body main .by a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .nwr{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--soft)}html body .nwr .nwi{flex:1;min-width:0;border-bottom:0!important}
 html body .nsh.fib{flex:none;border:0;background:none;color:var(--accent);box-shadow:none}html body .nsh.fib:hover{background:var(--accent-s)}
 .nwrow{position:relative}.nwrow .nsh{position:absolute;top:4px;right:2px;z-index:1}html body .nwrow summary{padding-right:52px}
@@ -1523,13 +1531,14 @@ html.mm #svHint{bottom:calc(var(--bn-h) + 82px + env(safe-area-inset-bottom,0px)
 /* first paint (19 Dec 2026): show the page the address asks for before the script runs, keep the ticker's space, so nothing jumps */
 html[data-rt]:not([data-rt="boards"]) #v-boards{display:none!important}
 html[data-rt="fund"] #v-fund,html[data-rt="quart"] #v-quart,html[data-rt="find"] #v-find,html[data-rt="labs"] #v-labs,html[data-rt="cush"] #v-cush,html[data-rt="pain"] #v-pain,html[data-rt="persona"] #v-persona,html[data-rt="nfo"] #v-nfo,html[data-rt="news"] #v-news,html[data-rt="whatif"] #v-whatif,html[data-rt="strats"] #v-strats,html[data-rt="houses"] #v-houses,html[data-rt="feedback"] #v-feedback,html[data-rt="short"] #v-short,html[data-rt="screen"] #v-screen{display:block!important}
-html.mm .tick[hidden]{display:block!important;visibility:hidden}
-html.mm main{display:flow-root}
+html .tick[hidden]{display:block!important;visibility:hidden}html:not(.mm) .tick{min-height:34px;box-sizing:border-box}
+html main{display:flow-root}
 #staleBar{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#F7ECD2;color:#5c3c00;font-weight:700;font-size:13px;border:1px solid #e3c98f}
-html.mm main{min-height:100vh}
-html.mm main>.view{padding-top:.05px}
+html main{min-height:100vh}
+html main>.view{padding-top:.05px}
+html:not(.mm) #ind:empty{min-height:560px}html:not(.mm) #topland:empty{min-height:420px}html:not(.mm) #newsHome:empty{min-height:300px}
 html.mm #ind:empty{min-height:680px}html.mm #topland:empty{min-height:640px}html.mm #newsHome:empty{min-height:300px}
-html.ld main .view>*:not(h2.t):not(.labstrip){visibility:hidden}
+html.ld main .view>*:not(h2.t:first-of-type):not(.labstrip){visibility:hidden}
 html.mm .tick{min-height:var(--tick-h,26px)}
 /* phones: the ? and WhatsApp buttons slide away while scrolling down, back on scrolling up */
 html.mm #chatDock,html.mm .wafab{transition:transform .25s ease,opacity .25s ease}

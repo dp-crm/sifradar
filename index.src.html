@@ -845,7 +845,7 @@ html.mm .instm .row .btn{flex:1;min-height:46px}
 .mine.top .mchip .mr1{display:flex;align-items:center;gap:8px;min-width:0}
 .mine.top .mchip .mr2{display:flex;align-items:center;flex-wrap:wrap;gap:3px 10px;font-size:10.5px;color:var(--muted)}
 .mine.top .mchip .mlb{white-space:nowrap}.mine.top .mchip .mlb b{font-weight:600;font-size:10.5px;font-variant-numeric:tabular-nums}.mine.top .mchip .mlb b.pos,.mine.top .mchip .mlb b.neg{font-weight:700}
-.mine.top .mchip .qb,.mine.top .mchip .ct,.mine.top .mchip .cm{font-size:9.5px}
+.mine.top .mchip .qb,.mine.top .mchip .ct,.mine.top .mchip .cm{font-size:10.5px}
 .mine.top .mchip .mn{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;padding-right:0;font-size:13.5px}
 .mine.top .mchip .mnt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .mine.top .mchip .stale{flex:none}
@@ -856,7 +856,7 @@ html.mm .instm .row .btn{flex:1;min-height:46px}
 .mine.top .mchip .mpl{flex:none;font-size:10.5px;font-weight:600;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 4px;line-height:1.2}
 @media (max-width:520px){.mine.top .mchip .mnv{display:none}.mine.top{padding:8px 8px 10px}.mine.top .mchip{padding:6px 26px 6px 7px}.mine.top .mchip .mr2{gap:3px 8px}.mine.top .mchip .mpl{font-size:9px;padding:1px 3px}}
 .mine .mmore{margin-top:8px;border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;min-height:36px;padding:0 4px;cursor:pointer}
-html.mm .qb{font-size:9.5px;padding:2px 4px}
+html.mm .qb{font-size:10.5px;padding:2px 4px}
 .dsr .di .dbd .qb{font-size:11px}
 /* SIF News: headline only, arrow opens the explanation */
 .nws{padding:0 14px;gap:0}
@@ -1208,10 +1208,10 @@ html.mm .wafab{width:54px;height:54px}
 html.mm .wafab{bottom:max(12px,env(safe-area-inset-bottom,0px))}
 .totop,html:not(.mm) .totop{bottom:max(80px,calc(env(safe-area-inset-bottom,0px) + 74px))}
 .nfob{display:inline-block;padding:2px 9px;border-radius:999px;color:#fff;font:800 10.5px/1.35 var(--sans);letter-spacing:.09em;background:#d12b2b;animation:nfof 1s steps(1) infinite;flex:none}
-@keyframes nfof{0%{background:#d12b2b}50%{background:#12a150}}
+@keyframes nfof{0%{background:#d12b2b}50%{background:#0b7a3c}}
 .nfodot{display:inline-block;width:8px;height:8px;margin-left:5px;border-radius:50%;background:#d12b2b;animation:nfof 1s steps(1) infinite;vertical-align:middle}
 .nfodot[hidden]{display:none}
-@media (prefers-reduced-motion:reduce){.nfob{animation:none;background:linear-gradient(90deg,#d12b2b 50%,#12a150 50%)}.nfodot{animation:none;background:#12a150}}
+@media (prefers-reduced-motion:reduce){.nfob{animation:none;background:linear-gradient(90deg,#d12b2b 50%,#0b7a3c 50%)}.nfodot{animation:none;background:#12a150}}
 .nfoc2{display:inline-block;padding:2px 8px;border-radius:999px;font:700 10.5px/1.35 var(--sans);letter-spacing:.04em;background:var(--soft);color:var(--muted);border:1px solid var(--line);flex:none}.nfoc2.lv{background:#e3f6ec;color:#0c7a3e;border-color:#b7e3c9}
 .nfog{display:grid;grid-template-columns:1fr;gap:10px;margin:8px 0 14px}
 .nfoh3{font:700 15px var(--sans);margin:18px 0 0}
@@ -1527,6 +1527,13 @@ html body .cb{font-size:15px}html body #chatOpts button{min-height:44px;font-siz
 @keyframes cht{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 .cb .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+/* fund rows as links, small audit points (22 Dec 2026) */
+.rwl{color:inherit;text-decoration:none}.rwl:hover{text-decoration:none}.row[data-id],.mchip[data-id]{position:relative;cursor:pointer}
+.row[data-id] .rwl::after,.mchip[data-id] .rwl::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.row[data-id] .fstar,.mchip[data-id] .qm,.mchip[data-id] [data-rm],.mchip[data-id] .fstar,.mchip[data-id] button{position:relative;z-index:1}
+.rwl:focus-visible{outline:2px solid var(--accent);outline-offset:2px}.row[data-id] .rwl:focus-visible,.mchip[data-id] .rwl:focus-visible{outline:none}.row[data-id]:has(.rwl:focus-visible),.mchip[data-id]:has(.rwl:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.fpi{flex-wrap:wrap}.hdr-search .ph{text-overflow:ellipsis}html body #v-houses table a{display:inline-block;padding:8px 0}
+#v-quart #lead:empty{min-height:100vh}
 /* news share and the first-visit hint (22 Dec 2026) */
 html body main .note a:not(.btn),html body main p a:not(.btn),html body main .fp li a:not(.btn),html body main .by a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
 .nwr{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--soft)}html body .nwr .nwi{flex:1;min-width:0;border-bottom:0!important}
@@ -1550,7 +1557,7 @@ html main{min-height:100vh}
 html main>.view{padding-top:.05px}
 html:not(.mm) #ind:empty{min-height:560px}html:not(.mm) #topland:empty{min-height:420px}html:not(.mm) #newsHome:empty{min-height:300px}
 html.mm #ind:empty{min-height:680px}html.mm #topland:empty{min-height:640px}html.mm #newsHome:empty{min-height:300px}
-html.ld main .view>*:not(h2.t):not(.labstrip){visibility:hidden}
+html.ld main .view>*:not(h2.t:first-of-type):not(.labstrip){visibility:hidden}
 html.mm .tick{min-height:var(--tick-h,26px)}
 /* phones: the ? and WhatsApp buttons slide away while scrolling down, back on scrolling up */
 html.mm #chatDock,html.mm .wafab{transition:transform .25s ease,opacity .25s ease}
@@ -1911,6 +1918,7 @@ function makeShim(){
     N.values.forEach(function(r,i){if(i&&r){seen[String(r[6]||"")||(r[0]+"|"+r[2])]=1}});
     for(k=0;k<48;k++){
       m--;if(m<0){m=11;y--}
+      if(y<2026||(y===2026&&m<11))break;   /* the news feed began in December 2026 */
       var nu=BASE+"/data/news/"+y+"-"+("0"+(m+1)).slice(-2)+".json";
       /* HEAD first: a missing month would otherwise download the whole 404 page (about 160 KB) */
       var hh=await fetch(nu,{method:"HEAD",cache:"default"});if(!hh.ok)break;
@@ -2034,7 +2042,7 @@ function quartiles(items){
 
 /* ---------- boards ---------- */
 var BP=[["1 Day",0],["1 Week",1],["1 Month",2],["3 Months",3],["6 Months",4],["1 Year",5]];   // index into PERIODS
-function boardRow(r,i,pi){return "<button class=\"row\" type=\"button\" data-id=\""+esc(r.id)+"\"><span class=\"rk\">"+i+"</span><span class=\"nm\">"+nameRow(r)+"<span>"+esc(r.sif)+"</span></span><span class=\"val "+cls(r.ret[pi])+"\">"+fmtPct(r.ret[pi])+"</span></button>"}
+function boardRow(r,i,pi){return "<div class=\"row\" data-id=\""+esc(r.id)+"\"><span class=\"rk\">"+i+"</span><span class=\"nm\">"+nameRow(r)+"<span>"+esc(r.sif)+"</span></span><span class=\"val "+cls(r.ret[pi])+"\">"+fmtPct(r.ret[pi])+"</span></div>"}
 var BIX={"Ex-Top 100":["Nifty MidSmallcap 400 TRI","Nifty MidSmallcap 400 TRI"],"Equity Long-Short":["Nifty 500 TRI","Nifty 500 TRI"],"Hybrid":["Nifty 50 Hybrid Composite Debt 50:50 (derived)","Nifty 50 Hybrid 50:50*"],"Active Asset Allocator":["Equity-debt-gold-silver composite (derived)","Equity-debt-gold-silver*"],"Sector Rotation":["Nifty 500 TRI","Nifty 500 TRI"]};   // category -> [series name, label]; "*" = our own rebuilt reference, see "How we calculate" section 11
 function bixRet(series,pi,endD){
   if(!series||!series.length||!endD)return null;
@@ -2263,7 +2271,8 @@ function tagsHtml(r){
   var ag=ageInfo(r);if(ag&&ag.days<91)h+="<span class=\"pt un\" title=\"Less than 3 months of NAV. Too early to judge.\">Under 3 months</span>";
   return h;
 }
-function nameRow(r){var q=latestQ(r);return "<span class=\"nmrow"+medalCls(r)+"\"><b>"+lg(r)+esc(shortName(r.name))+"</b>"+staleChip(r)+(q?"<span class=\"qb\" data-q=\""+q.q+"\" title=\"Latest monthly rank in its category ("+esc(monLabel(q.month))+")\">"+QW[q.q]+"</span>":"")+starH(r.id)+"</span>"}
+function rwl(r,h,c){return "<a class=\"rwl"+(c?" "+c:"")+"\" href=\""+esc(fundPath(r))+"\" data-rid=\""+esc(r.id)+"\">"+h+"</a>"}
+function nameRow(r){var q=latestQ(r);return "<span class=\"nmrow"+medalCls(r)+"\"><b>"+rwl(r,lg(r)+esc(shortName(r.name)))+"</b>"+staleChip(r)+(q?"<span class=\"qb\" data-q=\""+q.q+"\" title=\"Latest monthly rank in its category ("+esc(monLabel(q.month))+")\">"+QW[q.q]+"</span>":"")+starH(r.id)+"</span>"}
 
 /* ---------- monthly ranking ---------- */
 function monthTabs(count){
@@ -2340,7 +2349,7 @@ async function loadMonthly(){
 function monLabel(k){var p=k.split("-");return MON[+p[1]-1]+" "+p[0].slice(2)}
 /* leaderboard at the top of Ranking: every fund with a consistency rating, best first, with a bar for the 0 to 100 score */
 function renderLeader(){var box=$("lead");if(!box)return;
-  if(!S.monthly){box.innerHTML="<h2 class=\"t\"><span class=\"hgr\">Fund</span> consistency leaderboard</h2><div class=\"empty\">Loading the ranking…</div>";return}
+  if(!S.monthly){box.innerHTML="<h2 class=\"t\"><span class=\"hgr\">Fund</span> consistency leaderboard</h2><div class=\"empty\" style=\"min-height:90vh\">Loading the ranking…</div>";return}
   var all=peers(),rows=all.map(function(r){return {r:r,c:consOf(r)}}).filter(function(x){return x.c&&x.c.mode});
   var md=S.ldSort||"cons",get={cons:function(x){return x.c.key},r3:function(x){return x.r.ret[3]},r5:function(x){return x.r.ret[5]}}[md];
   rows.sort(function(a,b){var p=get(a),q=get(b);if(p==null&&q==null)return 0;if(p==null)return 1;if(q==null)return -1;return q-p});
@@ -2471,7 +2480,7 @@ function renderScreen(){
   /* a stock typed in the search: largest holding first, until the person picks a column to sort by */
   if(S.fQ&&!S.sortPick){list.forEach(function(r){if(!hmap[r.id]){var hh=holdOf(r,qw);if(hh)hmap[r.id]=hh}});
     if(Object.keys(hmap).length)list.sort(function(a,b){var x=hmap[a.id],y=hmap[b.id],nx=x?0:1,ny=y?0:1;return nx-ny||(y?y[1]:0)-(x?x[1]:0)})}
-  var h="<thead><tr>"+COLS.map(function(c){return "<th data-k=\""+c[0]+"\" aria-sort=\""+(S.sort.k===c[0]?(S.sort.d>0?"ascending":"descending"):"none")+"\"><button type=\"button\">"+esc(c[1])+(GK[c[0]]?gq(GK[c[0]]):"")+"</button></th>"}).join("")+"</tr></thead><tbody>";
+  var h="<thead><tr>"+COLS.map(function(c){return "<th data-k=\""+c[0]+"\" aria-sort=\""+(S.sort.k===c[0]?(S.sort.d>0?"ascending":"descending"):"none")+"\"><button type=\"button\">"+esc(c[1])+"</button>"+(GK[c[0]]?gq(GK[c[0]]):"")+"</th>"}).join("")+"</tr></thead><tbody>";
   list.forEach(function(r){
     var k=S.risk[r.id]||{},q=q3[r.id];
     h+="<tr data-id=\""+esc(r.id)+"\"><td title=\""+esc(r.name)+"\">"+nameRow(r)+"<div class=\"note\" style=\"margin:0\">"+esc(r.cat)+(houseOf(r)?" · "+esc(houseOf(r).short):"")+"</div>"+(hmap[r.id]?"<div class=\"dhs\">"+holdTag(hmap[r.id],r)+"</div>":"")+"<div class=\"rowact\">"+cmpBtn(r)+starBtn(r)+"</div></td>"
@@ -3359,7 +3368,7 @@ function renderMine(){
       var qh=q?"<span class=\"qb\" data-q=\""+q.q+"\" title=\"Latest monthly quartile ("+esc(monLabel(q.month))+")\">Q"+q.q+"</span>":"<span class=\"mlb\">Q <b>\u2013</b></span>";
       var ch=cBadge(c)||"<span class=\"mlb\">C <b>\u2013</b></span>";
       var rk=k.vol!=null?"<span class=\"mlb\">Risk: <b class=\"mrk "+(vm==null?"":k.vol>vm?"neg":"pos")+"\" title=\"Yearly ups and downs "+k.vol.toFixed(2)+"%. Category middle "+(vm!=null?vm.toFixed(2)+"%":"n/a")+"\">"+k.vol.toFixed(1)+"%</b></span>":"<span class=\"mlb\">Risk: <b>\u2013</b></span>";
-      return "<div class=\"mchip\" role=\"button\" tabindex=\"0\" data-id=\""+esc(r.id)+"\" title=\""+esc(full)+"\"><div class=\"mr1\"><span class=\"mn\">"+lg(r)+"<span class=\"mnt\">"+esc(full)+"</span><span class=\"mpl\">"+(r.plan==="Direct"?"Dir":"Reg")+"</span>"+staleChip(r)+"</span><span class=\"mv mnv\">"+(r.nav!=null?r.nav.toFixed(4):"\u2013")+"</span></div><div class=\"mr2\"><span class=\"mlb\">1D <b class=\"val "+cls(d1)+"\">"+(d1!=null?fmtPct(d1):"\u2013")+"</b></span>"+qh+ch+""+aumBox(r)+""+rk+"</div><span class=\"mx\" data-rm=\""+esc(r.id)+"\" role=\"button\" aria-label=\"Remove from saved\">\u00d7</span></div>"}).join("")+"</div>";
+      return "<div class=\"mchip\" data-id=\""+esc(r.id)+"\" title=\""+esc(full)+"\"><div class=\"mr1\"><span class=\"mn\">"+lg(r)+""+rwl(r,esc(full),"mnt")+"<span class=\"mpl\">"+(r.plan==="Direct"?"Dir":"Reg")+"</span>"+staleChip(r)+"</span><span class=\"mv mnv\">"+(r.nav!=null?r.nav.toFixed(4):"\u2013")+"</span></div><div class=\"mr2\"><span class=\"mlb\">1D <b class=\"val "+cls(d1)+"\">"+(d1!=null?fmtPct(d1):"\u2013")+"</b></span>"+qh+ch+""+aumBox(r)+""+rk+"</div><span class=\"mx\" data-rm=\""+esc(r.id)+"\" role=\"button\" tabindex=\"0\" aria-label=\"Remove from saved\">\u00d7</span></div>"}).join("")+"</div>";
     if(mine.length>5)h+="<button type=\"button\" class=\"mmore\" data-mm=\"1\" aria-expanded=\""+(S.mineAll?"true":"false")+"\">"+(S.mineAll?"Show fewer":"Show all "+mine.length+" saved funds")+"</button>";
     h+="<button type=\"button\" class=\"btn msh\" data-msh=\"1\">Share my list as picture</button>";
   }
@@ -3684,7 +3693,7 @@ function planCmp(r){var tw=twinOf(r);if(!tw)return "";
   rows.push(["Expense ratio",fr&&fr.er?esc(fr.er):"–",fd&&fd.er?esc(fd.er):"–",""]);
   rows.push([gl("psd"),pf(R,"sd",1),pf(D,"sd",1),""],[gl("pdd"),pf(R,"dd",1),pf(D,"dd",1),""],[gl("pso"),pf(R,"sortino"),pf(D,"sortino"),""],[gl("psh"),pf(R,"sharpe"),pf(D,"sharpe"),""]);
   rows.push(["Quartile, last month","<span id=\"pcqR\">…</span>","<span id=\"pcqD\">…</span>",""]);
-  return "<details class=\"more\" id=\"pcmp\"><summary>Regular and Direct plan side by side</summary><div class=\"rdscroll\"><table class=\"rdt\" style=\"width:100%;table-layout:fixed\"><colgroup><col style=\"width:31%\"><col style=\"width:23%\"><col style=\"width:23%\"><col style=\"width:23%\"></colgroup><thead><tr><th></th><th>Regular</th><th>Direct</th><th>Gap</th></tr></thead><tbody>"
+  return "<details class=\"more\" id=\"pcmp\"><summary>Regular and Direct plan side by side</summary><div class=\"rdscroll\" tabindex=\"0\" role=\"region\" aria-label=\"Table, scrolls sideways\"><table class=\"rdt\" style=\"width:100%;table-layout:fixed\"><colgroup><col style=\"width:31%\"><col style=\"width:23%\"><col style=\"width:23%\"><col style=\"width:23%\"></colgroup><thead><tr><th></th><th>Regular</th><th>Direct</th><th>Gap</th></tr></thead><tbody>"
    +rows.map(function(x){return "<tr><td>"+x[0]+"</td><td>"+x[1]+"</td><td>"+x[2]+"</td><td>"+x[3]+"</td></tr>"}).join("")+"</tbody></table></div><div class=\"note\">Both plans hold the same portfolio. The gap in returns is mostly the lower expense ratio of the Direct plan. Direct plans are ranked among Direct plans only. Gap = Direct minus Regular, in % points for returns. "+(hid?"Periods with no data yet are left out. ":"")+"NAV date: "+esc(R.navDate||"–")+". This is the one place both plans show together. "+(fr&&fd?"":"A factsheet row is not loaded yet for one of the plans, so its expense ratio shows a dash. ")+"</div></details>"}
 async function fillPlanQ(r){var tw=twinOf(r);if(!tw)return;
   if(!S.monthly){loadMonthly();for(var i=0;i<30&&!S.monthly;i++)await new Promise(function(f){setTimeout(f,300)})}
@@ -3824,7 +3833,7 @@ async function renderFund(id){
         var cm=chartMulti(series,gi?{pts:gp,label:series[gi].label}:null);
         var rowsH=function(){return ""};
         box.innerHTML=cm.svg+(cm.gsvg?"<div class=\"gaph\"><b>Fund minus "+esc(series[gi].label)+"</b> in % points. Green: fund ahead. Red: fund behind.</div>"+cm.gsvg:"")
-         +"<div class=\"rdscroll\"><div id=\"rd\" class=\"rdout\"></div></div><div class=\"rdh\">Period statistics</div><div class=\"rdscroll\"><table class=\"rdt\"><thead><tr><th>Line</th><th title=\"Last day's % change since the start\">Change</th><th title=\"Best % change on any day\">High</th><th title=\"Worst % change on any day\">Low</th><th title=\"Biggest drop from an earlier high, as % of that high\">Max fall</th></tr></thead><tbody>"
+         +"<div class=\"rdscroll\" tabindex=\"0\" role=\"region\" aria-label=\"Table, scrolls sideways\"><div id=\"rd\" class=\"rdout\"></div></div><div class=\"rdh\">Period statistics</div><div class=\"rdscroll\" tabindex=\"0\" role=\"region\" aria-label=\"Table, scrolls sideways\"><table class=\"rdt\"><thead><tr><th>Line</th><th title=\"Last day's % change since the start\">Change</th><th title=\"Best % change on any day\">High</th><th title=\"Worst % change on any day\">Low</th><th title=\"Biggest drop from an earlier high, as % of that high\">Max fall</th></tr></thead><tbody>"
          +series.map(function(x,i){var t=cm.stats[i];return "<tr><td><span class=\"sw\" style=\"background:"+x.color+"\"></span>"+esc(x.label)+"</td><td>"+fmtPct(t.end)+"</td><td>"+fmtPct(t.hi[1])+"</td><td>"+fmtPct(t.lo[1])+"</td><td>"+fmtPct(t.mdd)+"</td></tr>"}).join("")+"</tbody></table></div>";
         var svg=$("svg"),gsv=$("gsvg"),cur=$("cur"),gcur=$("gcur"),rd=$("rd");
         function readout(t,pin){var dt=new Date(t),h="<div class=\"rdh\">"+(pin?"On ":"Latest: ")+dt.getUTCDate()+" "+MON[dt.getUTCMonth()]+" "+dt.getUTCFullYear()+"</div><table class=\"rdt\"><thead><tr><th>Line</th><th>Since start</th><th>Fund − line</th></tr></thead><tbody>";
@@ -4313,6 +4322,8 @@ async function shareMine(btn){
   if(!rows.length)return;var nd=shND(S.rows[0]);
   var cap="My SIF watchlist. Past data, NAV as on "+nd+". See every SIF at "+SH.URL+"\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.";
   shareCard([],btn,{file:"SIF-Radar-My-watchlist.jpg",cap:cap,draw:function(c,W,H){shDrawScr(c,W,H,{title:"My SIF watchlist",sub:rows.length+(rows.length===1?" fund":" funds")+" I am tracking. "+(S.plan||"Regular")+" Plan, Growth Option.",groups:[{name:"",rows:rows}],grouped:false,per:"3M",perShort:"3M",key:null,hold:false,hmap:{},nd:nd,bmRows:null,bmNote:""})}})}
+/* a plain tap on a fund name opens the page without a reload; Ctrl, Cmd or middle click opens a new tab as usual */
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.rwl");if(!a||(e.target.closest("[data-sv],[data-g],[data-cmp],[data-rm]")))return;if(e.ctrlKey||e.metaKey||e.shiftKey||e.button){e.stopPropagation();return}e.preventDefault();e.stopPropagation();openDetail(a.dataset.rid)},true);
 /* the star on every fund row and in search: runs first, so the row or result underneath is not opened */
 (function(){
   function hit(e){return e.target&&e.target.closest?e.target.closest("[data-sv]"):null}
@@ -4645,7 +4656,7 @@ function bind(){
   $("bells").onclick=function(ev){var c=ev.target.closest("circle");if(c){var r=S.rows.find(function(x){return x.id===c.dataset.id});if(r)$("bellTip").textContent=shortName(r.name)+" · "+PERIODS[S.qp][0]+" "+fmtPct(r.ret[S.qp])}};
   $("nfoList").addEventListener("click",function(ev){var c=ev.target.closest("[data-id]");if(c)openDetail(c.dataset.id)});
   $("mine").addEventListener("click",function(ev){var sh=ev.target.closest("[data-msh]");if(sh){shareMine(sh);return}var mm=ev.target.closest("[data-mm]");if(mm){S.mineAll=!S.mineAll;renderMine();return}var x=ev.target.closest("[data-rm]");if(x){ev.stopPropagation();var a=svGet(),i=a.indexOf(x.dataset.rm);if(i>=0){a.splice(i,1);svSet(a)}renderMine();return}var c=ev.target.closest("[data-id]");if(c)openDetail(c.dataset.id)});
-  $("mine").addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){var c=ev.target.closest(".mchip[data-id]");if(c&&ev.target===c){ev.preventDefault();openDetail(c.dataset.id)}}});
+  $("mine").addEventListener("keydown",function(ev){if(ev.key==="Enter"||ev.key===" "){var c=ev.target.closest("[data-rm]");if(c){ev.preventDefault();c.click()}}});
   (function(){var t=$("toTop"),on=false;window.addEventListener("scroll",function(){var n=window.scrollY>700;if(n!==on){on=n;t.classList.toggle("show",n)}},{passive:true});t.onclick=function(){window.scrollTo({top:0,behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"})}})();
   $("topland").onclick=function(ev){var b=ev.target.closest(".tli[data-id]");if(b)openDetail(b.dataset.id)};
   $("fom").onclick=function(ev){var b=ev.target.closest(".fom[data-id]");if(b)openDetail(b.dataset.id)};

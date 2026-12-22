@@ -75,7 +75,7 @@ page(
 <p>SEBI issued the framework in a circular dated 27 February 2025. News reports say it applied from 1 April 2025, and the first SIFs followed after that. <span class="tag">VERIFIED: SEBI circular; start date from news reports</span></p>"""),
         ("The strategy types", """
 <p>SEBI's circular lists these strategy types. A fund house can run only one strategy in each category. Unhedged short exposure is capped at 25% of net assets.</p>
-<div class="tw tx"><table><thead><tr><th>Group</th><th>Strategy</th><th>What the rule says</th></tr></thead><tbody>
+<div class="tw tx" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table><thead><tr><th>Group</th><th>Strategy</th><th>What the rule says</th></tr></thead><tbody>
 <tr><td>Equity</td><td>Equity Long-Short</td><td>At least 80% in equity</td></tr>
 <tr><td>Equity</td><td>Equity Ex-Top 100 Long-Short</td><td>At least 65% in stocks outside the top 100 by market cap</td></tr>
 <tr><td>Equity</td><td>Sector Rotation Long-Short</td><td>At least 80% in a maximum of 4 sectors</td></tr>
@@ -118,7 +118,7 @@ page(
 <p>A SIF is a mutual fund product with a ₹10 lakh minimum that can take limited short positions. A regular mutual fund has a low ticket and tight rules. PMS manages a portfolio in your own name from ₹50 lakh. An AIF is a privately pooled fund from ₹1 crore.</p>"""),
         ("Side-by-side table", """
 <p class="sw">Swipe the table sideways to see all columns.</p>
-<div class="tw tx wide"><table><thead><tr><th>Point</th><th>Regular mutual fund</th><th>SIF</th><th>PMS</th><th>AIF</th></tr></thead><tbody>
+<div class="tw tx wide" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table><thead><tr><th>Point</th><th>Regular mutual fund</th><th>SIF</th><th>PMS</th><th>AIF</th></tr></thead><tbody>
 <tr><td>Minimum investment</td><td>Low, set by each scheme</td><td>₹10 lakh at PAN level (accredited investors exempt)</td><td>₹50 lakh</td><td>₹1 crore per scheme (accredited investors exempt)</td></tr>
 <tr><td>How you hold it</td><td>Units of a pooled fund</td><td>Units of a pooled strategy</td><td>An individually managed portfolio</td><td>Units of a privately pooled fund</td></tr>
 <tr><td>Unhedged short positions</td><td>Not taken</td><td>Allowed, up to 25% of net assets</td><td>Depends on the PMS rules and your agreement</td><td>Depends on the AIF category and its terms</td></tr>
@@ -165,7 +165,7 @@ page(
 <p>Accredited investors are exempt from the ₹10 lakh minimum. Who qualifies is decided by SEBI's separate accredited investor framework, not by the SIF rules. SEBI's SIF FAQ does not list the criteria, so check the current criteria with an accreditation agency.</p>"""),
         ("If your value falls below ₹10 lakh", """
 <p>SEBI treats two cases differently. <span class="tag">VERIFIED: SEBI FAQ A10, A11</span></p>
-<div class="tw tx"><table><thead><tr><th>Case</th><th>What causes it</th><th>What happens</th></tr></thead><tbody>
+<div class="tw tx" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table><thead><tr><th>Case</th><th>What causes it</th><th>What happens</th></tr></thead><tbody>
 <tr><td>Passive breach</td><td>NAV falls and your value drops below ₹10 lakh</td><td>No forced redemption. While you are below ₹10 lakh you can only redeem your whole holding.</td></tr>
 <tr><td>Active breach</td><td>Your own transaction, such as a redemption, takes you below ₹10 lakh</td><td>Units are frozen for debits. You get 30 calendar days to restore ₹10 lakh. Otherwise units are redeemed automatically at NAV on the next business day after day 30.</td></tr>
 </tbody></table></div>
@@ -199,7 +199,7 @@ page(
 <li>The rate depends on whether the strategy counts as <strong>equity-oriented</strong> (around 65% or more in equity; the exact test is in the Income-tax Act) or not.</li>
 <li>The holding period matters. For equity-oriented funds the line is 12 months.</li></ul>"""),
         ("Rates reported by explainers", """
-<div class="tw tx"><table><thead><tr><th>Type of SIF strategy</th><th>Sold within 12 months</th><th>Sold after 12 months</th></tr></thead><tbody>
+<div class="tw tx" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table><thead><tr><th>Type of SIF strategy</th><th>Sold within 12 months</th><th>Sold after 12 months</th></tr></thead><tbody>
 <tr><td>Equity-oriented</td><td>Short-term capital gains at 20%</td><td>Long-term capital gains at 12.5% on gains above ₹1.25 lakh in the year</td></tr>
 <tr><td>Debt-oriented</td><td>Taxed at your income-tax slab rate</td><td>Taxed at your income-tax slab rate</td></tr>
 <tr><td>Hybrid</td><td colspan="2">Depends on how much the strategy holds in equity. The fund's document states the treatment.</td></tr>

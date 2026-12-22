@@ -1,6 +1,6 @@
 import sys,json,time
 from playwright.sync_api import sync_playwright
-ROUTES=["home","screener","compare","ranking","sif-labs","fund-personality","find-my-sif","what-if","fall-cushion","pain-meter","sif-news","nfo","feedback","is-sif-for-me"]
+ROUTES=["home","screener","compare","performance","sif-labs","fund-personality","find-my-sif","what-if","fall-cushion","pain-meter","sif-news","nfo","feedback","is-sif-for-me","mixlab","live-strategies","fund-houses","about","learn/what-is-sif","fund/altiva-hybrid-long-short-fund"]
 import os
 BASE=os.environ.get("AUDIT_BASE","http://localhost:8765/")
 OUT=os.environ.get("AUDIT_OUT","/tmp/sifradar_audit")
@@ -41,12 +41,12 @@ def run(engine,profiles,outf,theme="dark",shots=()):
             kw=dict(p.devices[spec]) if isinstance(spec,str) else dict(viewport={"width":spec[0],"height":spec[1]},device_scale_factor=spec[2] if len(spec)>2 else 1,is_mobile=spec[3] if len(spec)>3 else False,has_touch=spec[3] if len(spec)>3 else False)
             if engine=="firefox":kw.pop("is_mobile",None)
             c=b.new_context(**kw)
-            c.add_init_script("try{localStorage.setItem('sifTheme','%s');localStorage.setItem('sifSaved',JSON.stringify(['SIF-122','SIF-150','SIF-154']));localStorage.setItem('sifshort',JSON.stringify(['SIF-122','SIF-150','SIF-154']))}catch(e){}"%theme)
+            c.add_init_script("try{localStorage.setItem('sifHint',1);localStorage.setItem('sifTheme','%s');localStorage.setItem('sifSaved',JSON.stringify(['SIF-122','SIF-150','SIF-154']));localStorage.setItem('sifshort',JSON.stringify(['SIF-122','SIF-150','SIF-154']))}catch(e){}"%theme)
             pg=c.new_page();errs=[];bad=[]
             pg.on("pageerror",lambda e:errs.append(str(e)[:120]))
             pg.on("console",lambda m:errs.append("console:"+m.text[:100]) if m.type=="error" and "favicon" not in m.text and "Failed to load resource" not in m.text else None)
             pg.on("response",lambda r:bad.append(str(r.status)+" "+r.url[-50:]) if r.status>=400 and "accounts.google" not in r.url else None)
-            for rt in ROUTES+["fundwin"]:
+            for rt in ROUTES:
                 try:
                     if rt=="fundwin":
                         pg.goto(BASE+"screener/");pg.wait_for_timeout(2500)
