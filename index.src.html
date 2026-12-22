@@ -4,13 +4,13 @@
 <link rel="preload" href="/data/slow.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="/data/news.json" as="fetch" crossorigin="anonymous">
 <link rel="preload" href="/img/sapling-growth.webp" as="image">
-<title>SIF Radar | Learn. Analyse. Invest.</title>
-<meta name="description" content="Daily NAV, returns, monthly quartile ranking and industry AUM for every SIF in India, in one place.">
-<link rel="canonical" href="https://www.sifradar.in/home/">
+<title>SIF Radar | Specialised Investment Funds: NAV, returns, ranking</title>
+<meta name="description" content="Specialised Investment Funds (SIFs) in India in one place: daily NAV, returns, monthly quartile ranking, risk, fund comparison and industry AUM.">
+<link rel="canonical" href="https://www.sifradar.in/">
 <meta property="og:title" content="SIF Radar | Learn. Analyse. Invest."><meta property="og:site_name" content="SIF Radar"><meta property="og:image" content="https://www.sifradar.in/img/og.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="SIF Radar: every SIF in India, tracked daily"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://www.sifradar.in/img/og.jpg">
 <meta property="og:description" content="Daily NAV, returns, monthly quartile ranking and industry AUM for every SIF in India, in one place.">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://www.sifradar.in/home/">
+<meta property="og:url" content="https://www.sifradar.in/">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'self'; object-src 'none'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0b6e6e">
@@ -81,7 +81,7 @@ select,input[type=search]{border:1px solid var(--line);background:var(--surface)
 .status[hidden]{display:none!important}
 .status{position:fixed;z-index:70;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top,0px) + 12px);margin:0;max-width:min(92vw,520px);box-shadow:0 8px 24px rgba(10,30,35,.18)}
 .view[hidden]{display:none!important}
-h2.t{font:600 20px var(--serif);margin:24px 0 6px}
+:is(h1,h2).t{font:600 20px var(--serif);margin:24px 0 6px}
 p.lead{color:var(--muted);font-size:13px;margin:0 0 10px;max-width:70ch}
 .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;-webkit-overflow-scrolling:touch}
 .card{flex:0 0 min(86%,340px);scroll-snap-align:start;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;min-width:0}
@@ -230,7 +230,7 @@ select,input[type=search]{border:1px solid var(--bd);border-radius:8px;min-heigh
 .card,.cell,.scroll,.chartbox,.cbox,.fnd .q,.pick,.panel .cell{border-radius:8px;border-color:var(--line);box-shadow:none}
 .card{padding:20px}
 .card h3{font:600 13px var(--sans);letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
-h2.t{font:600 22px var(--sans);margin:40px 0 8px;letter-spacing:0}
+:is(h1,h2).t{font:600 22px var(--sans);margin:40px 0 8px;letter-spacing:0}
 h1{font:600 34px/1.2 var(--sans);letter-spacing:-.01em}
 .lead{font-size:14px;color:var(--muted)}
 .row{border-top:1px solid var(--line2)}
@@ -300,7 +300,7 @@ footer{background:var(--soft);border-top:1px solid var(--line);margin-top:48px;p
 @media (prefers-reduced-motion:no-preference){.rail{scroll-behavior:smooth}}
 
 /* SIF Radar v2 look: pale green paper, serif headings, grouped segment control, ruled stat strip, 14px cards with category top rule */
-h1,h2.t,.hero-h,.statv,.panel h2,.fom .fn,.pick .n,.cbox .big{font-family:var(--serif);font-weight:700;letter-spacing:-.2px}
+h1,:is(h1,h2).t,.hero-h,.statv,.panel h2,.fom .fn,.pick .n,.cbox .big{font-family:var(--serif);font-weight:700;letter-spacing:-.2px}
 h1,.hero-h{line-height:1.12}
 header.hdr{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--surface);padding:0 16px;margin:0 -16px;border-bottom:1px solid var(--line)}
 .hdr-logo{font-family:var(--serif);font-weight:700;font-size:19px}
@@ -384,7 +384,7 @@ header.hdr .btn{min-height:40px}
 .rdrd{font-size:12px;color:var(--muted)}
 .rdrh{font-size:14.5px;line-height:1.35;font-weight:600;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sechead{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:34px 0 4px;padding-top:6px}
-.sechead h2.t{margin:0}
+.sechead :is(h1,h2).t{margin:0}
 @media (max-width:900px){
   .hero-sec{grid-template-columns:1fr;gap:22px;padding:22px 0 18px}
   .hero-h{font-size:34px}
@@ -422,7 +422,7 @@ footer{max-width:none;background:transparent;border-top:1px solid var(--line);bo
 .lq-head .cta{margin:0}.lq-head .asof{margin:10px 0 0;font-size:12.5px}
 .lq-ind .grid{gap:8px;margin:6px 0 0}.lq-ind .cell{padding:6px 10px}.lq-ind .cell .val{font-size:18px}
 .lq-ind .chartbox{padding:4px;margin-top:6px;border:0}
-.lq-ind h2.t,.lq .radh h2{font-size:19px;margin:0}
+.lq-ind :is(h1,h2).t,.lq .radh h2{font-size:19px;margin:0}
 .lq-top,.lq-news{padding:0}.lq-top>div,.lq-news>div{height:100%}
 .lq .radar{margin:0;border:0;border-radius:0;background:transparent;cursor:default;height:100%;display:flex;flex-direction:column;padding:16px 20px;box-shadow:none}
 .lq .radh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
@@ -749,7 +749,7 @@ html.mm .lq-news .radh{flex-direction:row;justify-content:space-between;align-it
 details.hd{margin:0 0 6px}
 details.hd>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;min-height:40px}
 details.hd>summary::-webkit-details-marker{display:none}
-details.hd>summary h2{margin:0}
+details.hd>summary :is(h1,h2){margin:0}
 details.hd>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 6px 3px 0;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);transition:transform .15s}
 details.hd[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
 details.hd>.lead{margin:2px 0 10px}
@@ -818,7 +818,7 @@ html.mm .instm .row .btn{flex:1;min-height:46px}
 .nchip button{border:0;background:none;color:var(--accent);font:inherit;font-weight:600;min-height:36px;padding:0 6px;cursor:pointer;white-space:nowrap}
 /* saved funds on top of Home (17 Dec 2026): one fund per row, the name on one line, at most 5 rows shown, the same on phone, tablet, laptop and desktop */
 .mine.top{margin:4px 0 14px;padding:10px 12px 12px}
-.mine.top h2.t{margin:0 0 4px}
+.mine.top :is(h1,h2).t{margin:0 0 4px}
 .mine.top .mgrid{display:flex;flex-direction:column;grid-template-columns:none;gap:6px}
 .mine.top .mchip{flex-direction:column;align-items:stretch;gap:4px;min-height:0;padding:7px 30px 7px 10px;border:1px solid var(--line);border-radius:8px}
 .mine.top .mchip .mr1{display:flex;align-items:center;gap:8px;min-width:0}
@@ -974,12 +974,12 @@ html.mm .hdr-bar .hdr-meta #stUw{font-size:1em}
 html.mm #stUw .dt{display:none}
 /* ===== calm look, 16 Dec 2026: white page, clean sans headings, more white space, flat hairline cards, one solid main button per section (colours use the existing tokens, so dark mode follows) ===== */
 :root{--bg:#ffffff;--surface:#ffffff;--soft:#f5f7f7;--line:#e5e8ea;--line2:#e5e8ea;--bd:#e5e8ea;--accent-s:#eef6f5}
-h1,h2.t,.hero-h,.panel h2,.usp .ut{font-family:var(--sans);font-weight:600;letter-spacing:-.02em}
+h1,:is(h1,h2).t,.hero-h,.panel h2,.usp .ut{font-family:var(--sans);font-weight:600;letter-spacing:-.02em}
 .hero-h{font-size:clamp(32px,6.4vw,54px)!important;line-height:1.12;margin:0 0 16px}
 .hero-p{font-size:clamp(16px,2.2vw,19px);line-height:1.6;max-width:56ch}
 .eyebrow{font-size:12.5px;font-weight:600;letter-spacing:.1em}
-h2.t{font-size:28px;line-height:1.2;margin:40px 0 12px}
-html.mm h2.t{font-size:23px;margin:30px 0 10px}
+:is(h1,h2).t{font-size:28px;line-height:1.2;margin:40px 0 12px}
+html.mm :is(h1,h2).t{font-size:23px;margin:30px 0 10px}
 .lead,.view>p.note,.note{line-height:1.6}
 .lead{max-width:68ch;color:var(--muted)}
 .land{gap:24px;padding:24px 0 12px}
@@ -1234,8 +1234,8 @@ html body{font-family:var(--font-body);font-size:var(--fs-body);font-weight:var(
 html body button,html body input,html body select,html body textarea{font-family:var(--font-body)}
 /* headings */
 html body .hero-h,html body .lq-head .hero-h{font-family:var(--font-editorial);color:var(--headline);text-wrap:pretty;font-size:var(--fs-hero)!important;font-weight:var(--w-med);line-height:var(--lh-hero);letter-spacing:var(--ls-hero)}
-html body h1,html body h2.t,html.mm h2.t,html.mm details.hd>summary h2.t{font-family:var(--font-editorial);color:var(--headline);text-wrap:balance;font-size:var(--fs-h1);font-weight:var(--w-med);line-height:var(--lh-h1);letter-spacing:var(--ls-h1)}
-html body .xplore h2,html body .sec h2,html body section>h2:not(.t),html body .panel h2,html body .lq h2,html body #v-boards h2.t,html.mm #v-boards h2.t,html body .view h2.t~h2.t,html.mm .labstrip h2.t{font-family:var(--font-editorial);color:var(--headline);font-size:var(--fs-h2);font-weight:var(--w-med);line-height:var(--lh-h2);letter-spacing:var(--ls-h2)}
+html body h1,html body :is(h1,h2).t,html.mm :is(h1,h2).t,html.mm details.hd>summary :is(h1,h2).t{font-family:var(--font-editorial);color:var(--headline);text-wrap:balance;font-size:var(--fs-h1);font-weight:var(--w-med);line-height:var(--lh-h1);letter-spacing:var(--ls-h1)}
+html body .xplore h2,html body .sec h2,html body section>h2:not(.t),html body .panel h2,html body .lq h2,html body #v-boards :is(h1,h2).t,html.mm #v-boards :is(h1,h2).t,html body .view :is(h1,h2).t~:is(h1,h2).t,html.mm .labstrip :is(h1,h2).t{font-family:var(--font-editorial);color:var(--headline);font-size:var(--fs-h2);font-weight:var(--w-med);line-height:var(--lh-h2);letter-spacing:var(--ls-h2)}
 html body .panel h2{font-size:var(--fs-h2)}
 html body h3,html body .nwd,html body .card h3,html body .cmpch-h b{font-family:var(--font-ui);font-size:var(--fs-h3);font-weight:var(--w-semi);line-height:var(--lh-h2);letter-spacing:0;text-transform:none}
 html body h4,html body .ft-col h4,html body .legal-b h4,html body .legal-b h3{font-family:var(--font-ui);font-size:var(--fs-h4);font-weight:var(--w-semi);line-height:var(--lh-h4)}
@@ -1370,9 +1370,9 @@ html.mm .lq-news .nwsw:active .nwst{animation-play-state:paused!important}
 
 /* ===== Home and page tops (22 Dec 2026) ===== */
 /* every page headline starts right below the scrolling line */
-html body main>.view:not(#v-boards)>h2.t:first-child,html body main>.view>img+h2.t,html body main>.view>.labstrip:first-child,html body main>.view>details.hd:first-child,html body main>.view>img+details.hd,html body main>.view>.ldr:first-child,html body main>.view>.pgbar:first-child{margin-top:var(--gap-top)}
-html body .view>.labstrip h2.t,html body .ldr:first-child .radh h2.t{margin-top:0;font-size:var(--fs-h1)}
-details.hd>summary,html.mm details.hd>summary{min-height:0;padding-block:0}html.mm details.hd>summary h2.t{margin:0}
+html body main>.view:not(#v-boards)>:is(h1,h2).t:first-child,html body main>.view>img+:is(h1,h2).t,html body main>.view>.labstrip:first-child,html body main>.view>details.hd:first-child,html body main>.view>img+details.hd,html body main>.view>.ldr:first-child,html body main>.view>.pgbar:first-child{margin-top:var(--gap-top)}
+html body .view>.labstrip :is(h1,h2).t,html body .ldr:first-child .radh :is(h1,h2).t{margin-top:0;font-size:var(--fs-h1)}
+details.hd>summary,html.mm details.hd>summary{min-height:0;padding-block:0}html.mm details.hd>summary :is(h1,h2).t{margin:0}
 .gpa{margin:4px 0 10px}
 html body .land{padding-top:var(--gap-top)}
 html body .lq-head{padding-top:0;display:block;background:transparent;border:0;height:auto;overflow:visible}
@@ -1381,7 +1381,7 @@ html body .lq-head .htag{margin:0 0 12px;font-family:var(--font-editorial);font-
 html body .lq-head .htag span:last-child{color:inherit}
 html body .lq-head .hero-p{font-size:var(--fs-body);line-height:var(--lh-body);max-width:850px;margin:0 0 18px;display:block;-webkit-line-clamp:unset;overflow:visible;color:var(--muted)}
 html body .lq-head .cta{max-width:520px}
-html body .land .lq h2.t,html.mm .land .lq h2.t{margin:0 0 6px}
+html body .land .lq :is(h1,h2).t,html.mm .land .lq :is(h1,h2).t{margin:0 0 6px}
 .celb{font:inherit;color:inherit;text-align:left;cursor:pointer;appearance:none;width:100%}.celb:hover,.celb:focus-visible{border-color:var(--accent)!important;outline:none}
 .celb em{display:block;font-style:normal;font-weight:600;font-size:12px;line-height:1.4;color:var(--accent)}
 @media (min-width:1100px){
@@ -1550,7 +1550,7 @@ html body main a.rwl,html body main a.rwl:hover{color:inherit!important}html bod
 html body footer.ft{position:relative;margin-top:56px;padding:0;border:0;border-radius:0;background:var(--panel);color:var(--muted)}.ft-w{display:block;width:100%;height:78px;background:var(--bg)}.ft-wf{fill:var(--panel)}.ft-wl{fill:none;stroke:var(--bright);stroke-width:2}:root[data-theme="dark"] .ft-wl{filter:drop-shadow(0 3px 9px rgba(70,201,189,.7))}
 .ft-in{padding:6px max(20px,env(safe-area-inset-left,0px)) 26px}.ft-top{display:flex;gap:28px;align-items:center;justify-content:space-between;padding-bottom:22px;border-bottom:1px solid var(--rule)}.ft-id{display:flex;align-items:center;gap:14px;color:var(--bright)}.ft-id span{font-size:14px;color:var(--muted)}html body .ft-logo{margin:0;font-size:28px;line-height:1.1;color:var(--headline)}html body .ft-brand p{max-width:56ch;margin:14px 0;font-size:14.5px;line-height:1.6;text-align:left;color:var(--ink)}
 html body .ft-badges{display:flex;flex-wrap:wrap;gap:10px}html body .ft-badges span{display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border:1px solid var(--rule);font-size:13px;background:var(--surface)}.ft-badges .i{color:var(--bright)}html body .ft-arn{flex:none;margin:0;padding:10px 0 10px 28px;border-left:1px solid var(--rule);font-size:14px;line-height:1.5;color:var(--muted)}.ft-arn b{display:block;margin:6px 0;color:var(--ink)}
-html body .ft-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px 28px;padding:24px 0}html body .ft-col{display:flex!important;gap:2px}html body .ft-col h4{font-size:13px;letter-spacing:.06em;margin-bottom:6px;color:var(--ink)}html body .ft-col a,html body .ft-col button{padding:8px 0;font-size:14px;line-height:1.45;color:var(--ink)}html body .ft-res a{color:var(--bright)}
+html body .ft-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:24px 28px;padding:24px 0}html body .ft-col{display:flex!important;gap:2px}html body .ft-col h4{font-size:13px;letter-spacing:.06em;margin-bottom:6px;color:var(--ink)}html body .ft-col a,html body .ft-col button{padding:8px 0;font-size:14px;line-height:1.45;color:var(--ink)}html body .ft-res a{color:var(--bright)}
 html body .ft-risk{display:flex;align-items:center;gap:16px;padding:16px 18px;border:1px solid var(--rule);border-radius:12px;background:var(--surface);font-size:13.5px;line-height:1.6;color:var(--ink)}.ft-risk span{padding-right:16px;border-right:1px solid var(--rule);color:var(--bright);line-height:0}.ft-risk p{margin:0}html body .ft-base{border:0;padding:16px 0 0}
 @media (max-width:720px){.ft-top{flex-direction:column;align-items:stretch;gap:0}html body .ft-arn{border:0;padding:0}.ft-arn br{display:none}html body .ft-arn b{margin:2px 0}html body .ft-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ft-w{height:54px}.ft-risk{align-items:flex-start!important}}
 html body footer.ft{background:var(--panel)!important}html body .ft-brand p{text-align:left!important;hyphens:manual;-webkit-hyphens:manual}html.mm body footer.ft{padding-bottom:calc(var(--bn-h) + 12px)}
@@ -1577,7 +1577,7 @@ html body #tbl[data-tab="s2"] .n{text-align:right}html body #tbl[data-tab="s2"] 
 .s2n{display:flex;align-items:center;gap:12px}.s2n b{display:block;font-size:15px;line-height:1.4;font-weight:500;color:var(--ink)}.s2k{display:flex;align-items:center;gap:4px}html body .s2k .cmpb{min-height:32px;margin:0;padding:0;border:0;background:none;color:var(--bright);font-size:12.5px;font-weight:500}html body .s2k .fstar{width:32px;height:32px;font-size:18px}.s2b{display:flex;gap:10px;flex-wrap:wrap;margin:16px 0 8px}
 @media (max-width:1023px){html body #tbl[data-tab="s2"] .wd{display:none}}
 @media (max-width:720px){.s2g{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 14px}.s2a{justify-content:space-between;gap:12px}html body #s2Go{flex:1 1 55%}html body .sctabs button{flex:1 0 auto;padding:0 9px;font-size:12.5px}html body #tbl[data-tab="s2"]{table-layout:fixed}html body #tbl[data-tab="s2"] :is(th,td):nth-child(2){width:72px}html body #tbl[data-tab="s2"] :is(th,td):nth-child(4){width:70px}html body #tbl[data-tab="s2"] :is(th,td):last-child{width:48px}html body #tbl[data-tab="s2"] :is(th,td){padding:12px 4px;overflow-wrap:anywhere}html body #tbl[data-tab="s2"] th{font-size:12.5px;padding:8px 5px}.s2n{gap:9px}.s2n .fmg{width:36px;height:36px}.s2n .fmg img.lg{width:27px;height:27px}.s2n b{font-size:14px}html body #tbl[data-tab="s2"] td.c{font-size:13px;width:78px}#tbl[data-tab="s2"] td.mono{font-size:14px}}
-.fmH{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:14px 0 6px;padding:20px 22px;min-height:150px;border-radius:16px;overflow:hidden;background:linear-gradient(100deg,#e9f6f4,#c9ebe6)}:root[data-theme="dark"] .fmH{background:linear-gradient(100deg,#07161b,#0b3f42)}.fmH>div{position:relative;z-index:1;max-width:56%;align-self:center}html body .fmH h2.t{margin:0}.fmH .lead{margin:6px 0 0}.fmA{position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:none}.fmA .s1{fill:#0b6e6e;opacity:.45}.fmA .s2{fill:#0b5a5c}.fmA .tw{fill:#fffdf4}.fmA .tb{fill:#0b6e6e}:root[data-theme="dark"] .fmA .s1{fill:#0f5a5a}:root[data-theme="dark"] .fmA .s2{fill:#07282c}:root[data-theme="dark"] .fmA .tb{fill:#1c8f88}:root:not([data-theme="dark"]) .fmA path[fill]{opacity:.9}
+.fmH{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:14px 0 6px;padding:20px 22px;min-height:150px;border-radius:16px;overflow:hidden;background:linear-gradient(100deg,#e9f6f4,#c9ebe6)}:root[data-theme="dark"] .fmH{background:linear-gradient(100deg,#07161b,#0b3f42)}.fmH>div{position:relative;z-index:1;max-width:56%;align-self:center}html body .fmH :is(h1,h2).t{margin:0}.fmH .lead{margin:6px 0 0}.fmA{position:absolute;right:0;bottom:0;height:100%;width:auto;max-width:none}.fmA .s1{fill:#0b6e6e;opacity:.45}.fmA .s2{fill:#0b5a5c}.fmA .tw{fill:#fffdf4}.fmA .tb{fill:#0b6e6e}:root[data-theme="dark"] .fmA .s1{fill:#0f5a5a}:root[data-theme="dark"] .fmA .s2{fill:#07282c}:root[data-theme="dark"] .fmA .tb{fill:#1c8f88}:root:not([data-theme="dark"]) .fmA path[fill]{opacity:.9}
 .fmS{display:flex;align-items:center;gap:16px;max-width:760px;margin:18px auto 14px}.fmP{flex:1;display:flex;align-items:center;justify-content:space-between;position:relative}.fmP::before{content:"";position:absolute;left:8px;right:8px;height:2px;background:var(--rule)}.fmP i{position:relative;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;background:var(--accent-s);border:2px solid var(--bg);font:600 14px var(--font-data);color:var(--ink)}.fmP .on{background:var(--accent);color:var(--on-acc);box-shadow:0 0 0 3px var(--accent-s)}.fmP .dn{background:var(--bright);color:var(--on-acc);opacity:.65}.fmS b{font-size:14px;font-weight:500;white-space:nowrap;color:var(--muted)}
 .fmC{max-width:760px;margin:0 auto;padding:24px 22px;border:1px solid var(--rule);border-radius:18px;background:var(--panel)}html body .fmC h3,html body .fmHd{margin:0;font-family:var(--font-editorial);font-weight:500;font-size:var(--fs-h2);line-height:1.25;color:var(--headline);outline:none}.fmC p{margin:6px 0 0;color:var(--muted);font-size:15px}.fmC [role=radiogroup]{display:grid;gap:10px;margin-top:18px}
 .fmO{display:grid;grid-template-columns:52px minmax(0,1fr) 26px;gap:16px;align-items:center;width:100%;padding:11px 16px 11px 12px;border:1.5px solid var(--rule);border-radius:14px;background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;font:inherit}.fmO:hover{border-color:var(--bright)}.fmO[aria-checked="true"]{border-color:var(--bright);background:var(--accent-s)}.fmO:focus-visible{outline:2px solid var(--bright);outline-offset:2px}.fmI{display:flex;align-items:center;justify-content:center;width:52px;height:52px;border-radius:12px;background:var(--accent-s);color:var(--bright)}.fmO[aria-checked="true"] .fmI{background:var(--accent);color:var(--on-acc)}.fmT b{display:block;font-size:16px;line-height:1.35;font-weight:500}.fmT small{display:block;margin-top:2px;font-size:13.5px;color:var(--muted)}.fmR{width:24px;height:24px;border:2px solid var(--muted);border-radius:50%}.fmO[aria-checked="true"] .fmR{border-color:var(--bright);background:radial-gradient(circle,var(--bright) 45%,transparent 50%)}
@@ -1585,7 +1585,7 @@ html body #tbl[data-tab="s2"] .n{text-align:right}html body #tbl[data-tab="s2"] 
 /* ===== SIF Lab tool pages and Industry AUM (22 Dec 2026) ===== */
 html body .lq-head .hero-p{text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto}
 .lbH .lead{text-wrap:balance}
-@media (max-width:720px){html body .fmH.lbH{min-height:0}html body .fmH.lbH>div{max-width:none;width:100%}html body .fmH.lbH h2.t{max-width:58%;min-height:78px;margin:0 0 10px;display:flex;align-items:center}.fmH.lbH .fmA{height:112px;width:56%;top:0;bottom:auto}.fmH.lbH .fmA :is(.s1,.s2){display:none}
+@media (max-width:720px){html body .fmH.lbH{min-height:0}html body .fmH.lbH>div{max-width:none;width:100%}html body .fmH.lbH :is(h1,h2).t{max-width:58%;min-height:78px;margin:0 0 10px;display:flex;align-items:center}.fmH.lbH .fmA{height:112px;width:56%;top:0;bottom:auto}.fmH.lbH .fmA :is(.s1,.s2){display:none}
  html.mm .lq-head .htag{margin:0 0 8px}html body .lq-head .hero-p{margin:0 0 12px}html.mm .lq-head .hero-h{margin-bottom:6px}html.mm .lq-head{display:flex;flex-direction:column}html.mm .lq-head .cta{order:1;margin:4px 0 14px}html.mm .lq-head .hero-p{order:2;margin:0}}
 .fmA .cn{fill:#c98a12}.fmA .ct,.fmA .yl{fill:#ffd05a}.fmA .ik{fill:none;stroke:#1d2f33;stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.fmA .ra,.fmA .rl,.fmA .ml,.fmA .ln{fill:none;stroke:#0b6e6e;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.fmA .ml,.fmA .ln{stroke-width:3;opacity:.7}.fmA .ln{stroke:#fffdf4}.fmA .rl{stroke:#d9534a}.fmA .y2{stroke:#c98a12}.fmA .g1,.fmA .g2,.fmA .g3{fill:none;stroke-width:15}.fmA .g1{stroke:#3aa876}.fmA .g2{stroke:#ffd05a}.fmA .g3{stroke:#d9534a}.fmA .nd{stroke:#1d2f33;stroke-width:6;stroke-linecap:round}.fmA .bn{stroke:#fffdf4;stroke-width:6;stroke-linecap:round}.fmA .b1{fill:#5b8fe0}.fmA .b2{fill:#a37ad8}:root[data-theme="dark"] .fmA :is(.ra,.ml){stroke:#46c9bd}:root[data-theme="dark"] .fmA .y2{stroke:#ffd05a}:root[data-theme="dark"] .fmA .nd{stroke:#e8f1f0}.fmA :is(.ra,.rl,.ml,.ln,.g1,.g2,.g3,.nd,.bn,.ik,.cn,.ct,.yl)[class]{fill-opacity:1}
 .hw3{margin:12px 0 16px}.hw3 b{display:block;font-size:14px;font-weight:600;color:var(--ink)}.hw3 ol{list-style:none;counter-reset:h;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 22px;margin:8px 0 0;padding:0}.hw3 li{counter-increment:h;display:grid;grid-template-columns:26px minmax(0,1fr);gap:10px;font-size:14px;line-height:1.45;color:var(--muted)}.hw3 li::before{content:counter(h);display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--accent-s);color:var(--bright);font:600 13px var(--font-data)}
@@ -1608,7 +1608,7 @@ html main{min-height:100vh}
 html main>.view{padding-top:.05px}
 html:not(.mm) #ind:empty{min-height:560px}html:not(.mm) #topland:empty{min-height:420px}html:not(.mm) #newsHome:empty{min-height:300px}
 html.mm #ind:empty{min-height:680px}html.mm #topland:empty{min-height:640px}html.mm #newsHome:empty{min-height:300px}
-html.ld main .view>*:not(h2.t:first-of-type){visibility:hidden}
+html.ld main .view>*:not(:is(h1,h2).t:first-of-type){visibility:hidden}
 html.mm .tick{min-height:var(--tick-h,26px)}
 /* phones: the ? and WhatsApp buttons slide away while scrolling down, back on scrolling up */
 html.mm #chatDock,html.mm .wafab{transition:transform .25s ease,opacity .25s ease}
@@ -1621,7 +1621,7 @@ html.mm.fab-away #chatDock,html.mm.fab-away .wafab{transform:translateX(140%);op
 <div class="wrap">
   <header class="hdr">
     <div class="hdr-bar" id="hdrBar"></div>
-    <a class="hdr-logo" href="#" id="logo"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--accent)"><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="6.5"/><path d="M15 15 L24 8"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/></svg><span class="hdr-nm"><span class="hdr-name">SIF Radar</span><small class="hdr-tag">Learn. Analyse. Invest.</small></span></a>
+    <a class="hdr-logo" href="/" id="logo"><svg width="30" height="30" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true" style="color:var(--accent)"><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="6.5"/><path d="M15 15 L24 8"/><circle cx="15" cy="15" r="1.6" fill="currentColor"/></svg><span class="hdr-nm"><span class="hdr-name">SIF Radar</span><small class="hdr-tag">Learn. Analyse. Invest.</small></span></a>
     <form role="search" class="hdr-search" onsubmit="return false">
       <label for="topq" class="sr">Search schemes</label>
       <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true" class="sico"><circle cx="8" cy="8" r="5.5"/><path d="M12.5 12.5L16 16"/></svg>
@@ -1777,7 +1777,8 @@ html.mm.fab-away #chatDock,html.mm.fab-away .wafab{transform:translateX(140%);op
     <div class="ft-top"><div class="ft-brand"><div class="ft-id"><svg class="ft-lg" width="54" height="54" viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="15" cy="15" r="12"/><circle cx="15" cy="15" r="6.5"/><path d="M15 15L24 8"/><circle cx="15" cy="15" r="1.7" fill="currentColor"/></svg><div><div class="ft-logo">SIF Radar</div><span>Learn. Analyse. Invest.</span></div></div><p>India’s independent platform for Specialised Investment Funds: performance, risk, ranking and research.</p><p class="ft-badges"><span><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-6M10 20V9M16 20v-9M22 20V4"/></svg>Daily NAV data (AMFI)</span><span><svg class="i" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="9" cy="6" rx="6" ry="2.5"/><path d="M3 6v9c0 1.4 2.7 2.5 6 2.5M15 6v4M3 10.5C3 11.9 5.7 13 9 13"/><ellipse cx="16" cy="13" rx="5" ry="2.2"/><path d="M11 13v5.5c0 1.2 2.2 2.2 5 2.2s5-1 5-2.2V13"/></svg>Industry data (AMFI)</span></p><div class="ft-soc"><span class="ft-so" role="img" aria-label="LinkedIn" title="LinkedIn, link coming soon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M4.5 3a2 2 0 110 4 2 2 0 010-4zM3 9h3.2v12H3zM8.6 9h3v1.7c.6-1.1 1.9-2 3.7-2 3.6 0 4.4 2.3 4.4 5.3V21h-3.2v-6.2c0-1.5 0-3.2-2-3.2s-2.6 1.5-2.6 3.1V21H8.6z"/></svg></span><span class="ft-so" role="img" aria-label="YouTube" title="YouTube, link coming soon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path fill-rule="evenodd" d="M12 5c4 0 6.700.2 8 .5 1 .3 1.700 1 2 2 .3 1.300.5 2.700.5 4.500s-.2 3.200-.5 4.500c-.3 1-1 1.700-2 2-1.300.3-4 .5-8 .5s-6.700-.2-8-.5c-1-.3-1.700-1-2-2-.3-1.300-.5-2.700-.5-4.500s.2-3.200.5-4.500c.3-1 1-1.700 2-2C5.300 5.200 8 5 12 5zM10 8.700v6.600l5.700-3.300z"/></svg></span><span class="ft-so" role="img" aria-label="X" title="X, link coming soon"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M3 3h5.600l4.300 5.900L18 3h2.500l-6.500 7.500L21.500 21H16l-4.700-6.400L5.700 21H3.200l7-8zm3.700 1.900L16.900 19h1.300L8 4.900z"/></svg></span></div></div>
       <p class="ft-arn">Mutual Fund and <br>SIF Distributor<b>Deep Pocket Fintech Pvt Ltd</b>ARN-281808</p></div>
     <div class="ft-grid">
-      <nav class="ft-col" aria-label="Explore"><h4>Explore</h4><button type="button" data-go="screen">SIF Screener</button><button type="button" data-go="short">Compare funds</button><button type="button" data-go="quart">Performance</button><button type="button" data-go="find">Find My SIF</button><button type="button" data-go="mixlab">MIXLAB</button><button type="button" data-go="labs">SIF Lab</button><button type="button" data-go="nfo">NFO</button><button type="button" data-go="news">SIF News</button></nav>
+      <nav class="ft-col" aria-label="Explore"><h4>Explore</h4><a href="/funds/">All SIFs, A to Z</a><a href="/screener/" data-go="screen">SIF Screener</a><a href="/compare/" data-go="short">Compare funds</a><a href="/performance/" data-go="quart">Performance</a><a href="/industry-aum/" data-go="aum">Industry AUM</a><a href="/live-strategies/" data-go="strats">Live strategies</a><a href="/fund-houses/" data-go="houses">Fund houses</a><a href="/nfo/" data-go="nfo">NFO</a><a href="/sif-news/" data-go="news">SIF News</a></nav>
+      <nav class="ft-col" aria-label="SIF Lab"><h4>SIF Lab</h4><a href="/sif-labs/" data-go="labs">All tools</a><a href="/find-my-sif/" data-go="find">Find My SIF</a><a href="/mixlab/" data-go="mixlab">MIXLAB</a><a href="/what-if/" data-go="whatif">What if</a><a href="/fall-cushion/" data-go="cush">Fall Cushion</a><a href="/pain-meter/" data-go="pain">Pain Meter</a><a href="/fund-personality/" data-go="persona">Fund Personality</a></nav>
       <nav class="ft-col" aria-label="Learn"><h4>Learn</h4><button type="button" data-jump="learn">Learn about SIFs</button><button type="button" data-jump="faq">Frequently asked questions</button><a href="/learn/">SIF guides</a><a href="/how-we-calculate/">How we calculate</a><a href="/about/">About</a></nav>
       <nav class="ft-col ft-res" aria-label="Resources"><h4>Resources</h4><a href="https://www.sebi.gov.in/sebi_data/faqfiles/sep-2026/1790074512985.pdf" target="_blank" rel="noopener noreferrer">SEBI SIF FAQ ↗</a><a href="https://www.sebi.gov.in" target="_blank" rel="noopener noreferrer">SEBI ↗</a><a href="https://www.amfiindia.com" target="_blank" rel="noopener noreferrer">AMFI ↗</a><a href="https://www.amfiindia.com/sif/sif-monthly" target="_blank" rel="noopener noreferrer">AMFI SIF monthly report ↗</a><a href="https://scores.sebi.gov.in" target="_blank" rel="noopener noreferrer">SEBI SCORES ↗</a></nav>
       <nav class="ft-col" aria-label="Legal"><h4>Legal</h4><button type="button" data-legal="terms">Terms of Use</button><button type="button" data-legal="privacy">Privacy Policy</button><button type="button" data-legal="disclaimer">Disclaimer</button><button type="button" data-legal="houses">SIF brands and fund houses</button><button type="button" data-go="feedback">Feedback and grievances</button></nav>
@@ -3006,7 +3007,7 @@ function chatInit(){
   $("chatReset").onclick=chatRender;
   /* only the red X closes the window; going on to Find My SIF from the result also puts it away */
   $("chatLog").addEventListener("click",function(ev){if(ev.target.closest("[data-go]"))chatOpen(false)});
-  if(S.openChat){S.openChat=0;try{history.replaceState({},"",BASE+"/home/")}catch(e){}chatOpen(true)}
+  if(S.openChat){S.openChat=0;try{history.replaceState({},"",BASE+"/")}catch(e){}chatOpen(true)}
 }
 /* track record meter, diversifier */
 function ageInfo(r){
@@ -3563,7 +3564,7 @@ function hdrPlace(){
   svSync();metaSoon();
 }
 /* headings with a long intro: heading only, arrow opens the explanation */
-function foldLeads(ids){ids.forEach(function(id){var v=$(id);if(!v)return;[].slice.call(v.querySelectorAll("h2.t")).forEach(function(h){
+function foldLeads(ids){ids.forEach(function(id){var v=$(id);if(!v)return;[].slice.call(v.querySelectorAll(":is(h1,h2).t")).forEach(function(h){
   var n=h.nextElementSibling;if(!n||!n.classList.contains("lead"))return;
   var d=document.createElement("details");d.className="hd";var sm=document.createElement("summary");h.parentNode.insertBefore(d,h);sm.appendChild(h);d.appendChild(sm);d.appendChild(n);
   sm.addEventListener("click",function(){d.dataset.u="1"})})})}
@@ -3580,14 +3581,16 @@ function ngToggle(g){if(g.classList.contains("open")&&g.dataset.click==="1"){ngC
 function goTo(t,id){ngClose();menuOpen(false);
   var go=function(){var e=$(id);if(e){e.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}};
   if(S.tab!==t){setTab(t);setTimeout(go,120)}else go()}
+/* page titles for the browser tab and Google; scripts/sync_routes.py copies the same titles into each page file */
+var PTT={"boards": "SIF Radar | Specialised Investment Funds: NAV, returns, ranking", "quart": "SIF Performance: monthly quartile ranking of every SIF | SIF Radar", "screen": "SIF screener: filter every SIF by category, return and risk | SIF Radar", "labs": "SIF Lab: simple tools to understand SIFs | SIF Radar", "cush": "Fall Cushion: how much SIFs fall when markets fall | SIF Radar", "pain": "₹10 lakh Pain Meter: the worst dip of every SIF | SIF Radar", "persona": "Fund Personality: return and risk of every SIF | SIF Radar", "find": "Find My SIF: see which SIF strategies fit your style | SIF Radar", "news": "SIF news today: SEBI, AMFI and fund house updates | SIF Radar", "nfo": "SIF NFO: new SIF fund offers open now | SIF Radar", "whatif": "What if I had invested in a SIF? Past value calculator | SIF Radar", "short": "Compare SIFs side by side: returns, risk and rank | SIF Radar", "feedback": "Feedback and suggestions | SIF Radar", "strats": "Live SIF strategies in India: full list | SIF Radar", "houses": "SIF fund houses in India: AMCs with a live SIF | SIF Radar", "aum": "SIF industry AUM: monthly size, inflow and fund houses | SIF Radar"};
 var PGT={quart:"SIF Performance: monthly ranking",screen:"SIF Screener",labs:"SIF Lab",cush:"Fall Cushion",pain:"\u20b910 lakh Pain Meter",persona:"Fund Personality",find:"Find My SIF",news:"SIF News",nfo:"SIF NFOs",whatif:"What if I had invested?",short:"Compare SIFs",feedback:"Feedback",strats:"Live SIF strategies",houses:"SIF fund houses",aum:"SIF industry AUM"};
 function setTab(t,noPush){
   document.documentElement.removeAttribute("data-rt");
   if(t==="mixlab"){track("view","mixlab");location.href=BASE+"/mixlab/";return}
   menuOpen(false);ngClose();;sfSheet(false);S.prevTab=S.tab;S.tab=t;track("view",t);
-  if(!noPush){try{var u=BASE+"/"+ROUTES[t]+"/";if(location.pathname!==u){keepY();history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
+  if(!noPush){try{var u=BASE+(t==="boards"?"/":"/"+ROUTES[t]+"/");if(location.pathname!==u){keepY();history.pushState({t:t},"",u);window.scrollTo(0,0)}}catch(e){}}
   if(t!=="boards")chatOpen(false);
-  if(ROUTES[t])setMeta(PGT[t]?PGT[t]+" | SIF Radar":"SIF Radar | Learn. Analyse. Invest.","/"+ROUTES[t]+"/");
+  if(ROUTES[t])setMeta(PTT[t],t==="boards"?"/":"/"+ROUTES[t]+"/");
   [].forEach.call($("tabs").querySelectorAll("[data-t]"),function(b){b.setAttribute("aria-pressed",(b.dataset.t===t&&!b.dataset.jump)?"true":"false")});[].forEach.call(document.querySelectorAll("#bnav [data-t]"),function(b){b.setAttribute("aria-pressed",(b.dataset.t===t||(b.dataset.t==="labs"&&/^(find|whatif|cush|pain|persona)$/.test(t)))?"true":"false")});[].forEach.call($("tabs").querySelectorAll(".ng"),function(g){g.classList.toggle("on",!!g.querySelector("[aria-pressed=true]"))});
   ["boards","fund","quart","screen","labs","find","whatif","cush","pain","persona","news","nfo","short","feedback","strats","houses","aum"].forEach(function(v){$("v-"+v).hidden=(v!==t)});if(t==="nfo")loadNfo().then(renderNfo);if(t==="houses")loadNfo().then(function(){if(S.tab==="houses")gpRender()});
   [].forEach.call(document.querySelectorAll("#tabs [data-href]"),function(b){b.setAttribute("aria-pressed",t==="fund"&&location.pathname.replace(/\/*$/,"/")===BASE+b.dataset.href?"true":"false")});
@@ -4401,7 +4404,7 @@ function bind(){
     document.addEventListener("click",function(e){if(!box.hidden&&!inp.parentNode.contains(e.target))close()});
   })();
   $("logo").onclick=function(ev){ev.preventDefault();setTab("boards")};
-  document.addEventListener("click",function(ev){var a=ev.target.closest("[data-href]");if(a){location.href=BASE+a.dataset.href;return}var g=ev.target.closest("[data-go]");if(g)setTab(g.dataset.go)});
+  document.addEventListener("click",function(ev){var a=ev.target.closest("[data-href]");if(a){location.href=BASE+a.dataset.href;return}var g=ev.target.closest("[data-go]");if(!g)return;if(g.tagName==="A"){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault()}setTab(g.dataset.go)});
   $("lead").addEventListener("click",function(ev){var b=ev.target.closest("[data-ls]");if(b){S.ldSort=b.dataset.ls;renderLeader();return}if(ev.target.closest("[data-lall]")){S.ldAll=!S.ldAll;renderLeader();return}var o=ev.target.closest("[data-open]");if(o)openDetail(o.dataset.open)});
   $("fQ").oninput=function(){S.fQ=this.value.trim().toLowerCase();S.sortPick=0;renderScreen()};
   $("sfTabs").onclick=function(ev){var b=ev.target.closest("[data-st]");if(b)sfTab(b.dataset.st)};
@@ -4431,7 +4434,7 @@ function bind(){
   $("topland").onclick=function(ev){var b=ev.target.closest(".fmr[data-id]");if(b)openDetail(b.dataset.id)};
 }
 bind();bindX();
-(function(){var t=routeTab();chatInit();if(!t){try{history.replaceState({},"",BASE+"/home/")}catch(e){}t="boards"}S.vf=t==="fund"?location.pathname:null;setTab(t,true);if(S.rows.length)fundBoot();
+(function(){var t=routeTab();chatInit();if(!t){try{history.replaceState({},"",BASE+"/")}catch(e){}t="boards"}S.vf=t==="fund"?location.pathname:null;setTab(t,true);if(S.rows.length)fundBoot();
   try{history.scrollRestoration="manual"}catch(e){}
   window.addEventListener("popstate",function(ev){var y=ev.state&&ev.state.y||0,k=routeTab()||"boards";
     if(k==="fund"&&isFundPath()){var r=fundByPath(location.pathname);if(r)openDetail(r.id,true);else location.reload()}

@@ -28,7 +28,7 @@ def main():
     url = B.SITE + "/mixlab/"
     title = "MIXLAB: mix 2 or 3 SIFs and test the result | SIF Radar"
     desc = "Choose two or three Specialised Investment Funds, set the split and see how the combined portfolio would have behaved on past data. Hypothetical, for education only."
-    ld = B.breadcrumb_ld([("SIF Radar", B.SITE + "/home/"), ("MIXLAB", url)])
+    ld = B.breadcrumb_ld([("SIF Radar", B.SITE + "/"), ("MIXLAB", url)])
     page = B.put_in_shell(B.split_shell(), title, desc, url, ld, "@@MX@@")
     page = page.replace('<div class="fp">@@MX@@</div>', '<div class="mxp">' + inner.replace("\\", "\\") + "</div>")
     B.write(os.path.join(B.ROOT, "mixlab", "index.html"), page)
