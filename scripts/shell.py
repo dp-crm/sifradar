@@ -70,7 +70,7 @@ def get_shell():
             os.remove(os.path.join(ASSETS, f))
     _write(mp, json.dumps(man, indent=1) + "\n")
     # replace later one first so the earlier offsets stay valid
-    parts = sorted([(st, '<link rel="stylesheet" href="/assets/%s">' % cn), (sc, '<script src="/assets/%s"></script>' % jn)],
+    parts = sorted([(st, '<link rel="preload" href="/assets/%s" as="script"><link rel="stylesheet" href="/assets/%s">' % (jn, cn)), (sc, '<script src="/assets/%s"></script>' % jn)],
                    key=lambda x: x[0].start(), reverse=True)
     slim = t
     for m, rep in parts:

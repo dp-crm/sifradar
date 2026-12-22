@@ -20,7 +20,7 @@ PERIODS = [(7, "1 Day"), (8, "1 Week"), (9, "1 Month"), (10, "3 Months"), (11, "
            (17, "7 Years (CAGR)"), (18, "10 Years (CAGR)")]
 # Existing app routes, kept exactly as sync_routes.py lists them (sitemap order of the live file).
 APP_ROUTES = ["home", "performance", "screener", "find-my-sif", "is-sif-for-me", "sif-news", "nfo", "live-strategies",
-              "fund-houses", "what-if", "compare", "feedback", "sif-labs", "fall-cushion", "pain-meter",
+              "fund-houses", "industry-aum", "what-if", "compare", "feedback", "sif-labs", "fall-cushion", "pain-meter",
               "fund-personality", "mixlab"]
 
 
@@ -287,3 +287,8 @@ def main():
 
 if __name__ == "__main__":
     main()
+    try:  # link picture of /industry-aum/; a problem here never stops the fund pages
+        import build_aum_card
+        build_aum_card.main()
+    except Exception as e:
+        print("industry AUM link picture not rebuilt:", e)
