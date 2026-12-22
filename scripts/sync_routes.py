@@ -11,7 +11,8 @@ def split(t):
     i=t.index('<meta name="theme-color"'); i=t.index('\n',i)+1; return t[:i],t[i:]
 root=shell.ROOT
 head,body=shell.get_shell()
-gen=MARK+head+body
+home_body=shell.only(body,'boards')   # each page keeps only its own section, see shell.waiting()
+gen=MARK+head+home_body
 open(os.path.join(root,'index.html'),'w',encoding='utf-8').write(gen)
 open(os.path.join(root,'404.html'),'w',encoding='utf-8').write(gen.replace('<link rel="canonical" href="https://www.sifradar.in/">','<meta name="robots" content="noindex">',1))
 src=open(os.path.join(root,'index.src.html'),encoding='utf-8').read()
@@ -20,7 +21,7 @@ def titled(h,title):
     e=html.escape(title); h=re.sub(r'<title>.*?</title>',lambda m:'<title>'+e+'</title>',h,count=1,flags=re.S)
     return re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m.group(1)+e,h,count=1)
 for d in ROUTES:
-    f=os.path.join(root,d,'index.html'); rhead=split(open(f,encoding='utf-8').read())[0]; k=TAB.get(d); rhead=titled(rhead,PTT[k]) if k else rhead; open(f,'w',encoding='utf-8').write(rhead+(body if d in ('home','is-sif-for-me') else shell.one_h1(body,k)))
+    f=os.path.join(root,d,'index.html'); rhead=split(open(f,encoding='utf-8').read())[0]; k=TAB.get(d); rhead=titled(rhead,PTT[k]) if k else rhead; open(f,'w',encoding='utf-8').write(rhead+(home_body if d in ('home','is-sif-for-me') else shell.only(shell.one_h1(body,k),k)))
 print('synced',len(ROUTES),'routes')
 # fund pages and the /funds/ hub reuse the same shell, so rebuild them here too
 subprocess.check_call([sys.executable, os.path.join(root,'scripts','build_fund_pages.py')])

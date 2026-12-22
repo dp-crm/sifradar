@@ -44,6 +44,50 @@ def _hash(s):
     return hashlib.sha1(s.encode("utf-8")).hexdigest()[:10]
 
 
+def spans(m):
+    """[(name, start, end)] of each app section in the text of <main>. Sections may hold inner <section> tags."""
+    out, depth, at = [], 0, None
+    for x in re.finditer(r"<section\b[^>]*>|</section>", m):
+        if x.group(0)[1] == "/":
+            depth -= 1
+            if depth == 0:
+                out.append((at[0], at[1], x.end()))
+        else:
+            if depth == 0:
+                n = re.search(r'class="view[^"]*" id="v-(\w+)"', x.group(0))
+                if not n:
+                    raise SystemExit("unexpected section directly inside <main>: " + x.group(0))
+                at = (n.group(1), x.start())
+            depth += 1
+    if depth:
+        raise SystemExit("unbalanced <section> tags inside <main>")
+    return out
+
+
+def views(t):
+    m = t[t.index("<main>"):t.index("</main>")]
+    return {n: m[i:j] for n, i, j in spans(m)}
+
+
+def waiting(t):
+    """The sections the app keeps in memory until they are opened. All start hidden; the home headline is not an <h1> here."""
+    v = views(t)
+    v.pop("fund")
+    v = {k: (x if re.match(r"<section[^>]* hidden", x) else x.replace("<section ", "<section hidden ", 1)) for k, x in v.items()}
+    v["boards"] = re.sub(r'<h1 class="hero-h">(.*?)</h1>', r'<div class="hero-h">\1</div>', v["boards"], count=1, flags=re.S)
+    return v
+
+
+def only(body, tab):
+    """Leaves one section (plus the empty fund section) in a page, so that Google does not read the same hidden text on every page."""
+    i, j = body.index("<main>"), body.index("</main>")
+    m = body[i:j]
+    for n, a, b in reversed(spans(m)):
+        if n not in (tab, "fund"):
+            m = m[:a] + m[b:].lstrip()
+    return body[:i] + m + body[j:]
+
+
 def get_shell():
     t = load_source()
     st = [m for m in re.finditer(r"<style[^>]*>(.*?)</style>", t, re.S) if len(m.group(1)) > BIG]
@@ -52,6 +96,7 @@ def get_shell():
         raise SystemExit("expected exactly one big <style> and one big <script> in index.src.html, found %d and %d" % (len(st), len(sc)))
     st, sc = st[0], sc[0]
     css, js = st.group(1), sc.group(1)
+    js = js.replace("var VH={},", "var VH=%s," % json.dumps(waiting(t), ensure_ascii=False, sort_keys=True).replace("</", "<\\/"), 1)
     cn, jn = "app.%s.css" % _hash(css), "app.%s.js" % _hash(js)
     for name, body in ((cn, css), (jn, js)):
         p = os.path.join(ASSETS, name)

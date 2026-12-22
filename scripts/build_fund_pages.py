@@ -207,6 +207,120 @@ def facts_html(f):
             + '</tbody></table></div><p class="note">From the AMC factsheet and scheme documents. A line is left out when the document does not give it.</p>')
 
 
+def tab_rows(fname, tab):
+    try:
+        return json.load(open(os.path.join(ROOT, "data", fname), encoding="utf-8"))["sheets"][tab]
+    except (OSError, KeyError, ValueError):
+        return []
+
+
+RANK, RISK = defaultdict(list), {}
+for _r in tab_rows("slow.json", "Ranking")[1:]:   # Sd_Id, name, category, month, month-end NAV, return, rank, peers, quartile
+    RANK[_r[0]].append(_r)
+for _v in RANK.values():
+    _v.sort(key=lambda r: r[3])
+for _r in tab_rows("data.json", "Risk Metrics")[1:]:   # 7 volatility, 8 worst fall, 9 peak, 10 trough, 12 recovered, 13 best day, 14 worst day, 17 positive months
+    RISK[_r[0]] = _r
+QNAME = {"Q1": "top group (Q1)", "Q2": "upper-middle group (Q2)", "Q3": "lower-middle group (Q3)", "Q4": "bottom group (Q4)"}
+
+
+def mon(k):
+    return datetime.strptime(k, "%Y-%m").strftime("%b %Y")
+
+
+def day(x):
+    """'30 Nov 2026' only when the sheet holds a plain date."""
+    return x if re.match(r"^\d{1,2} [A-Z][a-z]{2,8} \d{4}$", x or "") else ""
+
+
+def nice_stock(n):
+    if n.upper() != n:
+        return n
+    keep = {"ITC", "HDFC", "ICICI", "SBI", "LIC", "NTPC", "ONGC", "TCS", "HCL", "UPL", "MRF", "DLF", "JSW", "BSE", "NHPC", "NMDC", "GAIL", "ITD", "CG", "REC", "TVS", "ABB", "PI", "UTI", "BEML", "HPCL", "BPCL", "IRB", "JK", "KEI", "PNB", "IDFC", "AU", "RBL", "NLC", "SJVN", "CESC", "ACC", "GMR", "IDBI", "PB", "FSN", "MCX", "CDSL", "NSDL", "HFCL", "L&T", "M&M"}
+    return " ".join(w if w in keep or not w.isalpha() else w.lower() if i and w in ("OF", "AND", "THE") else w.capitalize() for i, w in enumerate(n.split(" ")))
+
+
+def aum_txt(v):
+    return "₹%s crore" % inr(v["aumCr"])
+
+
+def fund_qa(f, asof):
+    """[(question, answer html)] from our own data files. A question is left out when its data is missing; nothing is estimated."""
+    n, R, D = f["name"], f["pl"]["Regular"], f["pl"]["Direct"]
+    a, b = FS.get(R[0]) or {}, FS.get(D[0]) or {}
+    v, q = a or b, []
+    N = esc(n)
+    q.append(("What is the NAV of %s today?" % n, "<p>The latest NAV is ₹%s for the Regular plan and ₹%s for the Direct plan, both Growth option, dated %s. The fund house publishes the NAV after the market closes, and this page shows it the next morning.</p>" % (fmt_nav(num(R[5])), fmt_nav(num(D[5])), esc(R[4]))))
+    per = [(lab.lower().replace(" (cagr)", " a year (CAGR)"), num(R[i])) for i, lab in PERIODS if i >= 9 and num(R[i]) is not None]
+    since = num(R[20])
+    if since is not None and R[19] and R[19] != R[4]:
+        t = "<p>Regular plan, up to %s: " % esc(R[4]) + "".join("%s over %s, " % (fmt_pct(x), lab) for lab, x in per) + "%s%s since the first NAV on %s." % ("and " if per else "", fmt_pct(since), esc(R[19]))
+        if num(D[20]) is not None:
+            t += " The Direct plan is at %s since its first NAV." % fmt_pct(num(D[20]))
+        q.append(("What returns has it given so far?", t + " Past returns do not indicate future returns.</p>"))
+    rk = [r for r in RANK.get(R[0], []) if num(r[5]) is not None][-12:]
+    if rk:
+        last = rk[-1]
+        t = "<p>In %s the Regular plan returned %s" % (mon(last[3]), fmt_pct(num(last[5])))
+        t += " and ranked %s of %s funds in its category, in the %s." % (esc(last[6]), esc(last[7]), QNAME[last[8]]) if last[6] and last[8] in QNAME else ". It has no rank for that month."
+        t += '</p><div class="tw"><table><thead><tr><th>Month</th><th>Return</th><th>Rank</th><th>Quartile</th></tr></thead><tbody>'
+        t += "".join('<tr><td>%s</td><td class="n %s">%s</td><td class="n">%s</td><td>%s</td></tr>' % (mon(r[3]), cls(num(r[5])), fmt_pct(num(r[5])), esc("%s of %s" % (r[6], r[7]) if r[6] else "–"), esc(r[8] or "–")) for r in reversed(rk))
+        q.append(("How did it do month by month?", t + '</tbody></table></div><p>A rank needs enough funds with a full month. See <a href="/performance/">all funds, month by month</a>.</p>'))
+    x = RISK.get(R[0]) or []
+    if len(x) > 14 and num(x[8]) is not None:
+        t = "<p>Its worst fall so far was %.2f%%, from %s to %s." % (abs(num(x[8])), esc(x[9]), esc(x[10])) if num(x[8]) < 0 and x[9] and x[10] else "<p>Its NAV has not fallen below an earlier peak so far."
+        if num(x[8]) < 0 and x[12] in ("Yes", "No"):
+            t += " It has %s." % ("since recovered to its earlier peak" if x[12] == "Yes" else "not yet returned to its earlier peak")
+        if num(x[13]) is not None and num(x[14]) is not None:
+            t += " Its best day was %s and its worst day %s." % (fmt_pct(num(x[13])), fmt_pct(num(x[14])))
+        if num(x[7]) is not None:
+            t += " Volatility is %.2f%% a year." % num(x[7])
+        if re.match(r"^Level [1-5]$", v.get("band") or ""):
+            t += " The fund house places it in risk band %s, on a scale from 1 (lowest) to 5 (highest)." % v["band"]
+        q.append(("How much has it fallen, and how risky is it?", t + ' These are past figures for the Regular plan up to %s; a larger fall is always possible.</p>' % esc(x[5])))
+    mix = [(lab, v[k]) for k, lab in (("eq", "equity"), ("debt", "debt"), ("com", "commodities"), ("cash", "cash and similar"), ("der", "derivatives (net)")) if v.get(k) is not None]
+    cap = [(lab, v[k]) for k, lab in (("lc", "large cap"), ("mc", "mid cap"), ("sc", "small cap")) if v.get(k) is not None]
+    if v.get("month") and (mix or v.get("top")):
+        t = "<p>From the %s factsheet%s." % (esc(v["month"]), " (as on %s)" % day(v.get("asOn")) if day(v.get("asOn")) else "")
+        if mix:
+            t += " Asset mix: " + ", ".join("%s %s%%" % (lab, ("%.2f" % p).rstrip("0").rstrip(".").replace("-", "−")) for lab, p in mix) + "."
+        if len(cap) == 3:
+            t += " Shares by size: " + ", ".join("%s %s%%" % (lab, ("%.2f" % p).rstrip("0").rstrip(".")) for lab, p in cap) + "."
+        t += "</p>"
+        if v.get("top"):
+            t += "<p>Largest shareholdings:</p><ol>" + "".join("<li>%s, %.2f%%</li>" % (esc(nice_stock(m)), p) for m, p in v["top"]) + "</ol>"
+        q.append(("What does %s hold?" % n, t))
+    if v.get("aumCr") is not None and v.get("month"):
+        q.append(("What is its AUM?", "<p>%s, from the %s factsheet of the fund house. The next figure comes with the next monthly factsheet. See <a href=\"/industry-aum/\">AUM of all fund houses</a>.</p>" % (aum_txt(v), esc(v["month"]))))
+    if a.get("er") and b.get("er"):
+        q.append(("What is the expense ratio?", "<p>The base expense ratio is %s for the Regular plan and %s for the Direct plan, as given by the fund house. It is already taken out of the NAV every day.</p>" % (esc(a["er"]), esc(b["er"]))))
+    if v.get("mgr"):
+        q.append(("Who manages the fund?", "<p>%s.</p>" % esc(v["mgr"].rstrip(". "))))
+    t = "<p>SEBI's rule is ₹10 lakh per PAN across all strategies of the same SIF. Accredited investors are exempt."
+    if v.get("sip") and "not stated" not in v["sip"]:
+        t += " SIP, as printed by the fund house: %s." % esc(v["sip"].rstrip(". "))
+    q.append(("What is the minimum investment?", t + ' Read <a href="/learn/sif-minimum-investment-10-lakh/">how the ₹10 lakh rule works</a> and <a href="/learn/sif-taxation/">how SIFs are taxed</a>.</p>'))
+    return q
+
+
+def peer_table(f, funds):
+    """The funds of the same category, by name. Facts side by side; no order of merit."""
+    group = sorted([g for g in funds if g["cat"] == f["cat"]], key=lambda g: g["name"].lower())
+    if len(group) < 2:
+        return ""
+    months = [(FS.get(g["pl"]["Regular"][0]) or {}).get("month") for g in group]
+    main_m = max(set(m for m in months if m), key=months.count) if any(months) else ""
+    h = '<h2>Compare with other %ss</h2><div class="tw hub" tabindex="0" role="region" aria-label="Table, scrolls sideways"><table><thead><tr><th>Fund</th><th>NAV</th><th>1 month</th><th>3 months</th><th>6 months</th><th>AUM (₹ Cr)</th><th>Expense ratio</th></tr></thead><tbody>' % esc(short_cat(f["cat"]))
+    for g in group:
+        r = g["pl"]["Regular"]
+        v = FS.get(r[0]) or {}
+        me = g["slug"] == f["slug"]
+        aum = "–" if v.get("aumCr") is None else inr(v["aumCr"]) + ("" if v.get("month") == main_m else "<br><small>%s</small>" % esc(v.get("month") or ""))
+        h += '<tr><td>%s%s</td><td class="n">%s</td>' % ("<b>%s</b>" % esc(g["name"]) if me else '<a href="/fund/%s/">%s</a>' % (g["slug"], esc(g["name"])), "" if r[4] == f["pl"]["Regular"][4] else "<br><small>NAV of %s</small>" % esc(r[4]), fmt_nav(num(r[5])))
+        h += "".join('<td class="n %s">%s</td>' % (cls(num(r[i])), fmt_pct(num(r[i]))) for i in (9, 10, 11)) + '<td class="n">%s</td><td class="n">%s</td></tr>' % (aum, esc(v.get("er") or "–"))
+    return h + '</tbody></table></div><p class="note">Regular plan, Growth option. Listed by name, not by merit.%s Expense ratio is the base expense ratio. A dash means that the figure is not available yet.</p>' % (" AUM is from the %s factsheets unless another month is shown." % esc(main_m) if main_m else "")
+
+
 def make_head(head, title, desc, url, ld):
     def sub(pat, rep):
         nonlocal head
@@ -226,6 +340,7 @@ def put_in_shell(shl, title, desc, url, ld, inner):
     head, body = shl
     import shell as _sh
     body = _sh.one_h1(body)   # the fund or guide name is the one main heading
+    body = _sh.only(body, "fund")
     marker = '<section class="view" id="v-fund" hidden></section>'
     if body.count(marker) != 1:
         raise SystemExit("v-fund container not found in index.html")
@@ -259,20 +374,18 @@ def fund_inner(f, funds, asof):
     h += ('<div class="btns"><a class="btn btn-g" href="/compare/">Compare funds</a>'
           '<a class="btn btn-g" href="/performance/">Monthly ranking</a></div>')
     h += '<p class="note">New to SIFs? Read <a href="/learn/what-is-sif/">what a SIF is</a> and <a href="/learn/how-to-read-sif-nav/">how to read a SIF NAV</a>.</p>'
-    h += '<div id="fpMore" data-p="/fund/%s/"><h2>About this page</h2>' % f["slug"]
-    h += ('<p>%s is offered by %s under SEBI\'s Specialised Investment Fund framework. Category: %s. SIF Radar lists the Regular and '
-          'Direct plans (Growth option) and updates the NAV when the fund house publishes it. Scheme IDs on SIF Radar: %s (Regular) and %s (Direct). '
-          'NAV is as published by the fund house; returns are calculated by SIF Radar from published NAVs. Latest NAV on this page: %s.</p>'
-          % (esc(f["name"]), esc(f["house"]), esc(f["cat"]), esc(reg[0]), esc(dire[0]), esc(asof)))
+    qa = fund_qa(f, asof)
+    h += '<div id="fpMore" data-p="/fund/%s/">' % f["slug"]
+    h += '<h2>Questions about %s</h2><div class="faq fpq">' % esc(f["name"])
+    h += "".join('<details%s><summary>%s</summary>%s</details>' % (" open" if i == 0 else "", esc(q), x) for i, (q, x) in enumerate(qa)) + '</div>'
+    h += peer_table(f, funds)
     same_house = [g for g in funds if g["house"] == f["house"] and g["slug"] != f["slug"]]
-    same_cat = [g for g in funds if g["cat"] == f["cat"] and g["slug"] != f["slug"]]
     bn = brand_name(f["house"])
     h += '<h2>More from %s</h2><ul class="l">' % esc(bn)
     h += "".join('<li><a href="/fund/%s/">%s</a></li>' % (g["slug"], esc(g["name"])) for g in same_house)
     h += '<li><a href="/fund-houses/#%s">All about %s: AUM, strategies and official website</a></li></ul>' % (slugify(bn), esc(bn))
-    if same_cat:
-        h += '<h2>Other funds in %s</h2><ul class="l">' % esc(short_cat(f["cat"]))
-        h += "".join('<li><a href="/fund/%s/">%s</a></li>' % (g["slug"], esc(g["name"])) for g in same_cat) + '</ul>'
+    h += ('<h2>Sources</h2><p>NAV: published by %s through AMFI. Returns, ranks and risk figures: calculated by SIF Radar from those NAVs (<a href="/how-we-calculate/">how we calculate</a>). '
+          'AUM, expense ratio, holdings and fund managers: the fund house\'s factsheet and scheme documents. Scheme IDs: %s (Regular) and %s (Direct).</p>' % (esc(AMC.get(f["house"], f["house"])), esc(reg[0]), esc(dire[0])))
     h += '<p class="note"><a href="/funds/">SIF NAV today: all SIF funds in one list</a></p></div>'
     return h
 
