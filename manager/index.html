@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="en"><head><script>(function(){if(window.top!==window.self){var ok=false;try{ok=window.top.location.origin===window.self.location.origin}catch(e){}if(!ok){document.documentElement.style.display="none";try{window.top.location=window.self.location.href}catch(e){}}}})()</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="theme-color" content="#0b6e6e">
+<link rel="icon" href="../admin/icon-192.png"><link rel="apple-touch-icon" href="../admin/icon-180.png">
+<script>(function(){try{var t=localStorage.getItem("sifTheme");if(t==="dark"||t==="light")document.documentElement.setAttribute("data-theme",t)}catch(e){}})()</script>
+<title>SIF Radar file manager</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; object-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<style>
+@font-face{font-family:Manrope;font-weight:200 800;font-display:swap;src:url(../fonts/manrope-latin-wght-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(../fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(../fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+:root{color-scheme:light;--bg:#f5f7f7;--surface:#fff;--ink:#14282a;--muted:#566362;--line:#e5e8ea;--soft:#eef6f5;--accent:#0b6e6e;--accent-d:#084f4f;--good:#0f7a49;--bad:#b3382c;--warn:#8a5a00;--okb:#ddf0e5;--warnb:#f7ecd2;--badb:#f7dedb;--onacc:#fff;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a1616;--surface:#112121;--ink:#e8f1f0;--muted:#94abae;--line:#244040;--soft:#112f30;--accent:#46c9bd;--accent-d:#8ee0d8;--good:#44d69a;--bad:#ff7d73;--warn:#f1c76a;--okb:#173226;--warnb:#33291a;--badb:#3a2220;--onacc:#031a1a}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a1616;--surface:#112121;--ink:#e8f1f0;--muted:#94abae;--line:#244040;--soft:#112f30;--accent:#46c9bd;--accent-d:#8ee0d8;--good:#44d69a;--bad:#ff7d73;--warn:#f1c76a;--okb:#173226;--warnb:#33291a;--badb:#3a2220;--onacc:#031a1a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:14px/1.5 Manrope,"Segoe UI",system-ui,-apple-system,Helvetica,Arial,sans-serif;min-height:100vh}
+button{font:inherit;color:inherit;cursor:pointer}
+.num,.card b,td.n{font-family:var(--mono);font-variant-numeric:tabular-nums}
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:max(24px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(24px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+#lock[hidden],#app[hidden]{display:none}
+.lk{width:100%;max-width:360px;text-align:center}
+.lk img{width:72px;height:72px;border-radius:16px}
+.lk h1{font-size:21px;margin:14px 0 4px}.lk p{margin:0 0 16px;color:var(--muted)}
+.lk input{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;min-height:46px;padding:0 12px;margin-bottom:10px}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--surface);color:var(--accent);border-radius:10px;min-height:44px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.p{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.btn[disabled]{opacity:.5;cursor:default}
+.lk .btn{width:100%}
+.msg{padding:10px 12px;border-radius:10px;background:var(--soft);margin:10px 0;text-align:left}
+.msg.bad{background:var(--badb);color:var(--bad)}
+.top{position:sticky;top:0;z-index:20;background:#0b6e6e;color:#fff;padding:calc(env(safe-area-inset-top,0px) + 12px) max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px));display:flex;align-items:center;gap:10px}
+.top .t{flex:1;min-width:0}.top h1{font-size:18px;line-height:1.25;margin:0;font-weight:800}.top .s{font-size:12px;opacity:.88;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{width:44px;height:44px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.ib svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ib.spin svg{animation:sp .8s linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.ib.spin svg{animation:none}}
+main{max-width:760px;margin:0 auto;padding:6px max(16px,env(safe-area-inset-right,0px)) calc(92px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+h2{font-size:15px;margin:22px 0 8px;font-weight:800}
+.muted{color:var(--muted);font-size:12px}
+p.muted{margin:6px 0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+@media (max-width:639px){.grid>.card:last-child:nth-child(odd){grid-column:1/-1}}
+@media (min-width:640px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px;min-width:0}
+.card small{display:block;color:var(--muted);font-size:12px}
+.card b{display:block;font-size:19px;line-height:1.25;margin-top:2px;font-weight:500;overflow-wrap:anywhere}
+.card .sub{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.list{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:2px 12px}
+.li{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);min-width:0}
+.li:last-child{border-bottom:0}.li>div{min-width:0;overflow-wrap:anywhere}.li .r{flex:none;text-align:right}
+.li a{color:var(--accent)}
+.chip{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+.ok{background:var(--okb);color:var(--good)}.warn{background:var(--warnb);color:var(--warn)}.bad{background:var(--badb);color:var(--bad)}.neu{background:var(--soft);color:var(--muted)}
+.banner{border-radius:12px;padding:12px 14px;margin:12px 0 0;border:1px solid var(--line)}
+.banner.ok{background:var(--okb);color:var(--good)}.banner.warn{background:var(--warnb);color:var(--warn)}.banner.bad{background:var(--badb);color:var(--bad)}
+.banner b{font-size:16px}.banner ul{margin:6px 0 0;padding-left:18px;color:var(--ink)}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:7px 4px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top;overflow-wrap:anywhere}th{color:var(--muted);font-weight:700;font-size:12px}td.n,th.n{text-align:right}
+tr:last-child td{border-bottom:0}
+.scroll{overflow-x:auto}
+svg text{fill:var(--muted);font:10px Manrope,system-ui,sans-serif}
+.leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
+.pg[hidden]{display:none}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs button{border:0;background:none;color:var(--muted);min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;border-radius:10px}
+.tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[aria-current="page"]{color:var(--accent);background:var(--soft)}
+.tabs button:focus-visible,.ib:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.red{color:var(--bad)}
+.sw{display:flex;gap:10px;flex-wrap:wrap}
+details.fold{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:10px}
+details.fold>summary{min-height:44px;padding:10px 12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
+details.fold>summary::-webkit-details-marker{display:none}
+details.fold>summary::after{content:"";flex:none;width:8px;height:8px;border-right:2px solid var(--muted);border-bottom:2px solid var(--muted);transform:rotate(45deg);margin:-4px 4px 0 0}
+details.fold>summary>span:last-of-type{margin-left:auto}
+details.fold[open]>summary::after{transform:rotate(225deg);margin-top:4px}
+details.fold .list{border:0;border-top:1px solid var(--line);border-radius:0 0 12px 12px}
+.li .num{white-space:nowrap}
+.msg>summary{min-height:40px;display:flex;align-items:center;cursor:pointer}.msg>summary::after{content:"Show";margin-left:auto;color:var(--accent);font-size:12px;font-weight:700}.msg[open]>summary::after{content:"Hide"}
+
+.mon{display:flex;align-items:center;gap:8px;margin-top:12px}.mon b{flex:1;text-align:center;font-size:17px}.mon .btn{min-width:48px;padding:0}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);border-radius:12px;padding:4px;margin-top:12px}
+.seg button{border:0;background:none;border-radius:9px;min-height:44px;font-weight:700;font-size:13px;color:var(--muted);padding:4px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.14)}
+.file{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}.file .btn{min-height:40px;padding:0 12px;font-size:13px}
+.row{padding:12px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.row .h{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.row .h>span:first-child{min-width:0;overflow-wrap:anywhere;font-weight:600}
+.row .chip{flex:none}
+.chk{display:flex;align-items:center;gap:8px;min-height:44px;font-weight:600}.chk input{width:20px;height:20px;accent-color:var(--accent)}
+dialog{border:0;border-radius:16px;padding:0;width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);background:var(--surface);color:var(--ink);overflow:auto}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+.dh{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}.dh h2{margin:0;font-size:17px}
+.x{width:44px;height:44px;border-radius:12px;border:0;background:var(--bad);color:var(--onacc);font-size:22px;line-height:1;flex:none}
+.db{padding:14px 16px 18px}.db label{display:block;font-weight:700;margin:12px 0 4px}.db label:first-child{margin-top:0}
+.db select,.db input[type=file]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:46px;padding:9px 10px}
+.db .btn{width:100%;margin-top:14px}
+.bar{margin-top:8px}
+</style></head><body>
+<div id="lock" hidden><div class="lk">
+  <img src="../admin/icon-192.png" alt="" width="72" height="72">
+  <h1>File manager</h1><p>Private. Enter the manager password.</p>
+  <input id="key" type="password" placeholder="Password" autocomplete="current-password" aria-label="Manager password">
+  <button type="button" class="btn p" id="go">Sign in</button>
+  <div id="lmsg" class="msg" role="alert" hidden></div>
+</div></div>
+<div id="app" hidden>
+<header class="top">
+  <div class="t"><h1>SIF Radar files</h1><div class="s" id="stamp">Loading…</div></div>
+  <button type="button" class="ib" id="rf" aria-label="Refresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  <button type="button" class="ib" id="th" aria-label="Switch light or dark"></button>
+  <button type="button" class="ib" id="lo" aria-label="Sign out"><svg viewBox="0 0 24 24"><path d="M9 4H5v16h4"/><path d="M14 8l4 4-4 4"/><path d="M18 12H9"/></svg></button>
+</header>
+<main id="main"></main>
+</div>
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt"></h2><button type="button" class="x" id="dx" aria-label="Close">×</button></div><div class="db" id="dbody"></div></dialog>
+<script>
+(function(){
+"use strict";
+var $=function(i){return document.getElementById(i)};
+function esc(x){return String(x==null?"":x).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+var SUN='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',MOON='<svg viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg>';
+function isDark(){var d=document.documentElement.getAttribute("data-theme");return d==="dark"||(d!=="light"&&matchMedia("(prefers-color-scheme: dark)").matches)}
+function themeUi(){$("th").innerHTML=isDark()?SUN:MOON}
+$("th").onclick=function(){var n=isDark()?"light":"dark";document.documentElement.setAttribute("data-theme",n);try{localStorage.setItem("sifTheme",n)}catch(e){}themeUi()};themeUi();
+
+var MN=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],FIRST="2025-10";
+var TOK="",EP=null,H=[],L=null,M="",TAB="fact",PEND=false,BUSY=false,NOTE="",OPEN={};
+function istM(){return new Date(Date.now()+19800000).toISOString().slice(0,7)}
+function addM(m,n){var y=+m.slice(0,4),k=+m.slice(5)-1+n;y+=Math.floor(k/12);k=((k%12)+12)%12;return y+"-"+("0"+(k+1)).slice(-2)}
+function mName(m){return MN[+m.slice(5)-1]+" "+m.slice(0,4)}
+function chip(k,t){return '<span class="chip '+k+'">'+esc(t)+'</span>'}
+var ERR={auth:"Your sign-in has ended. Sign in again.",key:"The password was not accepted.",locked:"Too many wrong passwords. Try again in 15 minutes.",off:"The file manager is switched off. Ask the admin.",nopass:"No password is set yet. The admin sets it in the admin app, Manager tab.",noupload:"Uploading is switched off by the admin.",noreplace:"Replacing files is switched off by the admin.",type:"Only PDF, Excel (xlsx, xls), CSV or ZIP files can be uploaded.",content:"This file is damaged, or its name does not match what is inside it. Download it again from the fund house and retry.",empty:"This file is empty.",big:"This file is too large.",month:"Choose a valid month.",covers:"Choose what the file covers.",busy:"Another upload is being saved. Try again in a minute.",limit:"The upload limit for today is reached. Continue tomorrow.",exists:"A file is already there for this. Use Replace.",file:"This file could not be opened.",net:"Could not reach the server. Check your connection and try again.",old:"The file manager is not switched on in Apps Script yet. Ask the admin to update it."};
+function eText(r){return ERR[r&&r.error]||"Something went wrong. Try again."}
+async function api(o){
+  try{
+    if(!EP){var j=await (await fetch("../feedback-config.json",{cache:"no-cache"})).json();EP=j.url}
+    var t=await (await fetch(EP,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({sifManager:1,t:TOK},o)),cache:"no-store"})).text();
+    try{return JSON.parse(t)}catch(e){return {ok:false,error:"old"}}
+  }catch(e){return {ok:false,error:"net"}}
+}
+function gone(r){if(r&&(r.error==="auth"||r.error==="off")){signOut(eText(r));return true}return false}
+
+/* ---------- sign in: only a random pass that ends after 6 hours is kept, for this browser tab. The password is never kept. ---------- */
+function keep(t){TOK=t;try{t?sessionStorage.setItem("sifMgr",t):sessionStorage.removeItem("sifMgr")}catch(e){}}
+function signOut(m){keep("");L=null;if($("dlg").open)$("dlg").close();$("app").hidden=true;$("lock").hidden=false;$("key").value="";$("lmsg").hidden=!m;$("lmsg").className="msg bad";$("lmsg").textContent=m||""}
+async function signIn(){
+  var p=$("key").value,b=$("lmsg");b.hidden=false;if(!p){b.className="msg bad";b.textContent="Type the password first.";return}
+  b.className="msg";b.textContent="Checking…";$("go").disabled=true;var r=await api({a:"login",p:p});$("go").disabled=false;
+  if(r.ok){keep(r.t);enter()}else{b.className="msg bad";b.textContent=eText(r)}
+}
+$("go").onclick=signIn;$("key").addEventListener("keydown",function(e){if(e.key==="Enter")signIn()});
+$("lo").onclick=function(){api({a:"out"});signOut("")};
+
+/* ---------- the list of SIF brands and strategies comes from the website's own data file, so a new fund appears by itself ---------- */
+function brand(s){s=String(s||"").replace(/(sif) SIF$/i,"$1");return s.replace(/^[A-Z]{4,}(?= )/,function(w){return w.charAt(0)+w.slice(1).toLowerCase()})}
+function nice(n){n=String(n).replace(/\s*-?\s*(Regular|Direct)?\s*(Plan)?\s*-?\s*Growth.*$/i,"").replace(/Ex-\s+Top/,"Ex-Top").replace(/Long\s*-?\s*Short/i,"Long-Short").trim();return n===n.toUpperCase()?n.split(" ").map(function(w){return /SIF$/.test(w)?w:w.toLowerCase().replace(/(^|-)([a-z])/g,function(m,a,b){return a+b.toUpperCase()})}).join(" "):n}
+function nk(x){return String(x).toLowerCase().replace(/[^a-z0-9]/g,"")}
+function bk(x){return nk(x).replace(/sif$/,"")||nk(x)}
+var MI={};MN.forEach(function(m,i){MI[m]=("0"+(i+1)).slice(-2)});
+async function loadFunds(){
+  if(H.length)return;
+  var j=await (await fetch("../data/data.json",{cache:"no-cache"})).json(),R=j.sheets.Returns,fi=R[0].indexOf("First NAV Date"),hs={},by={};
+  try{((await (await fetch("../data/slow.json",{cache:"no-cache"})).json()).sheets["SIF Houses"]||[]).slice(1).forEach(function(r){hs[r[0]]=r[1]})}catch(e){}
+  R.slice(1).forEach(function(r){
+    var b=brand(r[2]),h=by[b]||(by[b]={n:b,house:hs[r[2]]||"",s:{}}),n=nice(r[1]),k=nk(n),d=/^\d+-([A-Z][a-z]{2})-(\d{4})$/.exec(r[fi]||""),f=d?d[2]+"-"+MI[d[1]]:FIRST;
+    var s=h.s[k]||(h.s[k]={n:n,k:k,from:f});if(f<s.from)s.from=f});
+  H=Object.keys(by).sort(function(a,b){return a.toLowerCase()<b.toLowerCase()?-1:1}).map(function(k){var h=by[k];h.s=Object.keys(h.s).map(function(x){return h.s[x]}).sort(function(a,b){return a.n<b.n?-1:1});return h});
+}
+
+/* ---------- which file covers which strategy ---------- */
+function filesOf(h,kind){return L.files.filter(function(f){return f.kind===kind&&bk(f.sif)===bk(h.n)})}
+function isAll(f){return /^all schemes$/i.test(f.covers)}
+function covering(h,s,kind){var a=filesOf(h,kind);return a.filter(function(f){return !isAll(f)&&nk(f.covers)===s.k})[0]||a.filter(isAll)[0]||null}
+function dueOf(h){return TAB==="doc"?h.s:h.s.filter(function(s){return s.from<=M})}
+function hasOne(h,s){return TAB==="doc"?covering(h,s,"doc"):covering(h,s,"fact")||covering(h,s,"port")}
+function st(f){return !f?chip("warn","Pending"):f.status==="Processed"?chip("ok","Processed"):f.status==="Problem"?chip("bad","Problem"):chip("ok","Uploaded")}
+function fileBox(f){
+  var pdf=/\.pdf$/i.test(f.name);
+  return '<div class="muted">'+esc(f.name)+'<br>'+(f.at?"Uploaded "+esc(f.at)+" IST, ":"")+(f.kb>=1024?(f.kb/1024).toFixed(1)+" MB":f.kb+" KB")+'</div>'+(f.status==="Problem"&&f.note?'<div class="msg bad">'+esc(f.note)+'</div>':"")
+   +'<div class="file"><button type="button" class="btn" data-get="'+esc(f.id)+'">'+(pdf?"View":"Download")+'</button>'+(L.replace&&L.upload?'<button type="button" class="btn" data-rep="'+esc(f.id)+'">Replace</button>':"")+'</div>'}
+
+/* ---------- page ---------- */
+function render(){
+  if(!L){$("main").innerHTML='<div class="card" style="margin-top:12px"><small>Loading the files…</small></div>';return}
+  var h="",cur=istM();
+  if(NOTE)h+='<div class="msg" role="status" style="background:var(--okb);color:var(--good)">'+esc(NOTE)+'</div>';
+  h+='<div class="seg" role="group" aria-label="File type">'+[["fact","Factsheets"],["doc","Scheme documents"],["ter","Expense ratio"]].map(function(t){return '<button type="button" data-tab="'+t[0]+'" aria-pressed="'+(TAB===t[0])+'">'+t[1]+'</button>'}).join("")+'</div>';
+  if(TAB!=="doc")h+='<div class="mon"><button type="button" class="btn" data-mon="-1" aria-label="Earlier month"'+(M<=FIRST?" disabled":"")+'>‹</button><b>'+mName(M)+'</b><button type="button" class="btn" data-mon="1" aria-label="Later month"'+(M>=cur?" disabled":"")+'>›</button></div>';
+  else h+='<p class="muted">One file per scheme is enough (ISID, KIM or summary document). Replace it only when the fund house issues a new one.</p>';
+  if(!L.upload)h+='<div class="msg">Uploading is switched off by the admin. You can still view files.</div>';
+  if(TAB==="ter"){
+    var t=L.files.filter(function(f){return f.kind==="ter"})[0];
+    h+='<div class="list" style="margin-top:12px"><div class="row"><div class="h"><span>Expense ratio file, '+mName(M)+'</span>'+st(t)+'</div><div class="muted">One Excel for all schemes, with the last date of the month in it.</div>'+(t?fileBox(t):L.upload?'<div class="file"><button type="button" class="btn p" data-up="ter">Upload file</button></div>':"")+'</div></div>';
+    $("main").innerHTML=h;return}
+  var tot=0,done=0,prob=0;H.forEach(function(x){dueOf(x).forEach(function(s){tot++;var f=hasOne(x,s);if(f){done++;if(f.status==="Problem")prob++}})});
+  h+='<div class="card" style="margin-top:12px"><small>'+(TAB==="doc"?"Schemes with a document":"Schemes covered for "+mName(M))+'</small><b>'+done+' of '+tot+'</b><div class="bar"><i style="width:'+(tot?Math.round(100*done/tot):0)+'%"></i></div><span class="sub">'+(done===tot?"Everything is uploaded.":(tot-done)+" still pending")+(prob?". "+prob+" with a problem, please replace.":"")+'</span></div>';
+  h+='<label class="chk"><input type="checkbox" id="pend"'+(PEND?" checked":"")+'> Show only pending</label>';
+  var shown=0;
+  H.forEach(function(x,i){
+    var due=dueOf(x);if(!due.length)return;
+    var c=due.filter(function(s){return hasOne(x,s)}).length,pb=due.some(function(s){var f=hasOne(x,s);return f&&f.status==="Problem"});if(PEND&&c===due.length&&!pb)return;shown++;
+    var all=TAB==="doc"?[]:filesOf(x,"fact").concat(filesOf(x,"port")).filter(isAll),b="";
+    all.forEach(function(f){b+='<div class="row"><div class="h"><span>'+(f.kind==="port"?"Portfolio, all schemes":"One file for all schemes")+'</span>'+st(f)+'</div>'+fileBox(f)+'</div>'});
+    due.forEach(function(s){
+      var own=(TAB==="doc"?filesOf(x,"doc"):filesOf(x,"fact").concat(filesOf(x,"port"))).filter(function(f){return !isAll(f)&&nk(f.covers)===s.k}),any=hasOne(x,s);
+      b+='<div class="row"><div class="h"><span>'+esc(s.n)+'</span>'+(own.length||!any?st(own[0]||null):chip("ok","Covered"))+'</div>'+own.map(fileBox).join("")+(!any&&L.upload?'<div class="file"><button type="button" class="btn" data-up="'+(TAB==="doc"?"doc":"fact")+'" data-h="'+i+'" data-s="'+esc(s.k)+'">Upload</button></div>':"")+'</div>'});
+    if(TAB!=="doc"&&L.upload)b+='<div class="row"><div class="file" style="margin-top:0"><button type="button" class="btn p" data-up="fact" data-h="'+i+'">'+(c||all.length?"Upload another file":due.length>1?"Upload one file for all "+due.length+" schemes":"Upload file")+'</button></div></div>';
+    h+='<details class="fold" data-fold="'+esc(x.n)+'"'+(OPEN[x.n]?" open":"")+'><summary><span>'+esc(x.n)+(x.house?'<br><span class="muted" style="font-weight:400">'+esc(x.house)+'</span>':"")+'</span><span>'+(pb?chip("bad","Problem"):c===due.length?chip("ok",c+" of "+due.length):chip("warn",c+" of "+due.length))+'</span></summary><div class="list">'+b+'</div></details>';
+  });
+  if(!shown)h+='<div class="msg" style="background:var(--okb);color:var(--good)">Nothing is pending here.</div>';
+  $("main").innerHTML=h;
+}
+$("main").addEventListener("toggle",function(e){var k=e.target.dataset&&e.target.dataset.fold;if(k)OPEN[k]=e.target.open},true);
+$("main").addEventListener("change",function(e){if(e.target.id==="pend"){PEND=e.target.checked;render()}});
+$("main").addEventListener("click",function(e){
+  var b=e.target.closest("button");if(!b||b.disabled)return;var d=b.dataset;
+  if(d.tab){TAB=d.tab;NOTE="";render()}
+  else if(d.mon){M=addM(M,+d.mon);L=null;NOTE="";load()}
+  else if(d.up)upBox(d.up,d.h!=null?H[+d.h]:null,d.s||"",null);
+  else if(d.rep){var f=L.files.filter(function(x){return x.id===d.rep})[0],h=H.filter(function(x){return bk(x.n)===bk(f.sif)})[0];upBox(f.kind,h||{n:f.sif,s:[]},"",f)}
+  else if(d.get)getFile(d.get,b);
+});
+async function load(){
+  if(BUSY)return;BUSY=true;$("rf").classList.add("spin");render();var want=M;
+  try{await loadFunds();var r=await api({a:"list",m:M});
+    if(r.ok){if(want===M)L=r;$("stamp").textContent=(r.who==="admin"?"Opened by admin. ":"")+"Updated "+new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"});render()}
+    else if(!gone(r))$("main").innerHTML='<div class="msg bad" style="margin-top:12px">'+esc(eText(r))+'</div>'}
+  catch(e){$("main").innerHTML='<div class="msg bad" style="margin-top:12px">The fund list could not be loaded. Refresh to try again.</div>'}
+  BUSY=false;$("rf").classList.remove("spin");if(want!==M)load();
+}
+$("rf").onclick=function(){NOTE="";load()};
+
+/* ---------- upload box ---------- */
+var UPING=false;
+function box(t,h){$("dt").textContent=t;$("dbody").innerHTML=h;if(!$("dlg").open)$("dlg").showModal()}
+$("dx").onclick=function(){if(!UPING)$("dlg").close()};
+$("dlg").addEventListener("cancel",function(e){if(UPING)e.preventDefault()});
+$("dlg").addEventListener("close",function(){$("dbody").innerHTML=""});
+function upBox(kind,h,sk,old){
+  var due=h?h.s.filter(function(s){return kind==="doc"||s.from<=M}):[],o="";
+  if(old)o='<div class="msg">Replaces <b>'+esc(old.name)+'</b>. The old file is kept in the Replaced files folder.</div>';
+  else if(kind==="ter")o='<div class="muted">For '+mName(M)+', all schemes in one file.</div>';
+  else{
+    o='<label for="ucov">This file covers</label><select id="ucov">'+(kind!=="doc"&&due.length>1?'<option value="All schemes">All '+due.length+' schemes of '+esc(h.n)+'</option>':"")+due.map(function(s){return '<option value="'+esc(s.n)+'"'+(s.k===sk?" selected":"")+'>'+esc(s.n)+'</option>'}).join("")+'</select>';
+    if(kind!=="doc")o+='<label for="ukind">Type</label><select id="ukind"><option value="fact">Monthly factsheet</option><option value="port">Monthly portfolio (holdings file)</option></select>';
+  }
+  o+='<label for="ufile">Choose the file</label><input type="file" id="ufile" accept=".pdf,.xlsx,.xls,.csv,.zip,application/pdf"><p class="muted">PDF, Excel, CSV or ZIP, up to '+L.maxMb+' MB. The name is set for you.</p><div id="umsg" class="msg" role="alert" hidden></div><button type="button" class="btn p" id="ugo">'+(old?"Replace file":"Upload")+'</button>';
+  box((old?"Replace: ":"Upload: ")+(kind==="ter"?"Expense ratio, "+mName(M):h.n+(kind==="doc"?" document":", "+mName(M))),o);
+  $("ugo").onclick=async function(){
+    var f=$("ufile").files[0],m=$("umsg"),say=function(k,t){m.hidden=false;m.className="msg"+(k?" bad":"");m.textContent=t};
+    if(!f){say(1,"Choose a file first.");return}
+    if(!/\.(pdf|xlsx|xls|csv|zip)$/i.test(f.name)){say(1,ERR.type);return}
+    if(f.size>L.maxMb*1048576){say(1,"This file is "+(f.size/1048576).toFixed(1)+" MB. The limit is "+L.maxMb+" MB.");return}
+    var q={a:"upload",kind:old?old.kind:$("ukind")?$("ukind").value:kind,m:kind==="doc"?"":M,sif:old?old.sif:h?h.n:"",covers:old?old.covers:$("ucov")?$("ucov").value:"All schemes",name:f.name,replace:old?1:0};
+    UPING=true;$("ugo").disabled=true;$("ufile").disabled=true;$("dx").style.visibility="hidden";say(0,"Uploading "+(f.size/1048576).toFixed(1)+" MB. Keep this page open…");
+    var r;try{q.data=await b64(f);r=await api(q)}catch(e){r={ok:false,error:"file"}}
+    UPING=false;$("dx").style.visibility="";
+    if(r.ok){$("dlg").close();NOTE="Saved: "+r.name;if(h&&h.n)OPEN[h.n]=true;await load();window.scrollTo(0,0);return}
+    if(gone(r))return;
+    $("ugo").disabled=false;$("ufile").disabled=false;say(1,eText(r)+(r.error==="exists"?" Now there: "+r.name:"")+(r.error==="net"?" The file may still have been saved, so refresh before you upload again.":""));
+  };
+}
+function b64(f){return new Promise(function(ok,no){var r=new FileReader();r.onload=function(){ok(String(r.result).split(",")[1]||"")};r.onerror=no;r.readAsDataURL(f)})}
+
+/* ---------- view or download ---------- */
+var URLS=[];
+async function getFile(id,b){
+  var f=L.files.filter(function(x){return x.id===id})[0],t=b.textContent;b.disabled=true;b.textContent="Opening…";
+  var r=await api({a:"get",id:id});b.disabled=false;b.textContent=t;
+  if(!r.ok){if(!gone(r))box("File",'<div class="msg bad">'+esc(eText(r))+'</div>');return}
+  var s=atob(r.data),u=new Uint8Array(s.length);for(var i=0;i<s.length;i++)u[i]=s.charCodeAt(i);
+  var pdf=/\.pdf$/i.test(r.name);URLS.forEach(function(x){URL.revokeObjectURL(x)});
+  var url=URL.createObjectURL(new Blob([u],{type:pdf?"application/pdf":"application/octet-stream"}));URLS=[url];
+  box("File ready",'<p class="muted" style="margin-top:0">'+esc(r.name)+'</p>'+(pdf?'<a class="btn p" target="_blank" rel="noopener" href="'+url+'">Open PDF</a>':"")+'<a class="btn'+(pdf?"":" p")+'" download="'+esc(r.name)+'" href="'+url+'">Save a copy</a>');
+}
+
+function enter(){$("lock").hidden=true;$("app").hidden=false;if(!M){M=addM(istM(),-1)}load()}
+(function boot(){
+  /* opened from the admin app: the admin's own pass is handed over once, so no password is needed */
+  var t="";try{t=sessionStorage.getItem("sifMgrAdmin")||"";sessionStorage.removeItem("sifMgrAdmin");if(!t)t=sessionStorage.getItem("sifMgr")||""}catch(e){}
+  if(t){if(window.top===window.self)keep(t);else TOK=t;enter()}else signOut("");
+})();
+})();
+</script></body></html>

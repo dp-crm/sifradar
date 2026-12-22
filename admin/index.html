@@ -66,13 +66,18 @@ svg text{fill:var(--muted);font:10px Manrope,system-ui,sans-serif}
 .leg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-top:6px}.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
 .bar{height:8px;border-radius:99px;background:var(--soft);overflow:hidden;margin:6px 0 2px}.bar i{display:block;height:100%;background:var(--accent);border-radius:99px}
 .pg[hidden]{display:none}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(5,1fr);padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
 .tabs button{border:0;background:none;color:var(--muted);min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:700;border-radius:10px}
 .tabs button svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tabs button[aria-current="page"]{color:var(--accent);background:var(--soft)}
 .tabs button:focus-visible,.ib:focus-visible,.btn:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .red{color:var(--bad)}
 .sw{display:flex;gap:10px;flex-wrap:wrap}
+.sw input{flex:1 1 100%;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:46px;padding:0 12px;min-width:0}
+#mf{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top,0px)}#mf[hidden]{display:none}
+#mf .mb{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px 8px 16px;border-bottom:1px solid var(--line);font-weight:700}
+#mf .mb button{min-height:44px;border:0;border-radius:12px;background:var(--bad);color:var(--onacc);font-weight:700;padding:0 16px}
+#mf iframe{flex:1;border:0;width:100%}
 details.fold{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:10px}
 details.fold>summary{min-height:44px;padding:10px 12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;list-style:none}
 details.fold>summary::-webkit-details-marker{display:none}
@@ -102,14 +107,17 @@ details.fold .list{border:0;border-top:1px solid var(--line);border-radius:0 0 1
   <section class="pg" id="p-dash"></section>
   <section class="pg" id="p-web" hidden></section>
   <section class="pg" id="p-analytics" hidden></section>
+  <section class="pg" id="p-manager" hidden></section>
   <section class="pg" id="p-more" hidden></section>
 </main>
 <nav class="tabs" aria-label="Sections">
   <button type="button" data-t="dash"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>Dash</button>
   <button type="button" data-t="web"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.6 2.6 3.9 5.6 3.9 9s-1.3 6.4-3.9 9c-2.6-2.6-3.9-5.6-3.9-9S9.4 5.6 12 3z"/></svg>Web</button>
   <button type="button" data-t="analytics"><svg viewBox="0 0 24 24"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-7"/><path d="M22 20H2"/></svg>Analytics</button>
+  <button type="button" data-t="manager"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2.5h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M12 16v-5M9.8 13.2 12 11l2.2 2.2"/></svg>Manager</button>
   <button type="button" data-t="more"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</button>
 </nav>
+<div id="mf" hidden><div class="mb"><span>Manager page</span><button type="button" id="mfx">Close</button></div></div>
 </div>
 
 <script>
@@ -146,7 +154,7 @@ themeUi();
 /* ---------- login: the key stays on this device for the rest of the day (India time) ---------- */
 function loadKey(){try{var o=JSON.parse(localStorage.getItem("sifAdm")||"null");if(o&&o.k&&o.d===ist())return o.k;localStorage.removeItem("sifAdm")}catch(e){}return ""}
 function saveKey(k){try{localStorage.setItem("sifAdm",JSON.stringify({k:k,d:ist()}))}catch(e){}}
-function logout(){try{localStorage.removeItem("sifAdm");sessionStorage.removeItem("sifAdminK")}catch(e){}KEY="";V=null;showLock("")}
+function logout(){try{localStorage.removeItem("sifAdm");sessionStorage.removeItem("sifAdminK")}catch(e){}KEY="";V=null;MG=null;var mf=$("mf").querySelector("iframe");if(mf)mf.remove();$("mf").hidden=true;document.body.style.overflow="";showLock("")}
 function showLock(m){$("app").hidden=true;$("lock").hidden=false;$("key").value="";var b=$("lmsg");b.hidden=!m;b.className="msg bad";b.textContent=m||""}
 function errText(r){var e=r&&r.error;return e==="locked"?"Too many wrong keys. Try again in 15 minutes.":e==="nokey"?"ADMIN_KEY is not set in the Apps Script project settings.":e==="key"?"The key was not accepted.":e==="net"?"Could not reach Apps Script. Check your connection.":e==="nojson"?"Apps Script did not return visitor data. Check that the analytics file is deployed.":e==="old"?"Update 11_Analytics.gs in Apps Script and redeploy first.":e==="nourl"?"No Apps Script address in feedback-config.json.":"Something went wrong ("+(e||"unknown")+")."}
 async function unlock(){
@@ -392,6 +400,36 @@ function renderAnalytics(){
   $("p-analytics").innerHTML=h;
 }
 
+/* ---------- Manager: every control of www.sifradar.in/manager/ ---------- */
+var MG=null,MGE="";
+async function mgCall(a,x){var r=await api(a,x);if(r&&(r.error==="key"||r.error==="locked")){logout();return null}if(r&&r.ok)MG=r;return r}
+async function loadMgr(){var r=await mgCall("mgstate");MGE=r&&!r.ok?(r.error==="action"?"Paste 11_Analytics.gs version 5 in Apps Script and deploy a new version first.":errText(r)):"";if(TAB==="manager")renderMgr()}
+function mgTog(k,l,sub){var on=MG[k];return li("<b>"+l+"</b>",'<button type="button" class="btn" data-mg="'+k+'" aria-pressed="'+on+'">'+(on?"Switch off":"Switch on")+'</button>',(on?chip("ok","on"):chip("bad","off"))+" "+sub)}
+function renderMgr(msg,bad){
+  if(document.activeElement&&/^mgp/.test(document.activeElement.id)&&!msg)return;   /* do not wipe a password while it is being typed */
+  var h="",p=$("p-manager");
+  if(msg)h+='<div class="msg'+(bad?" bad":"")+'" role="status">'+esc(msg)+'</div>';
+  if(!MG){p.innerHTML=h+'<div class="msg'+(MGE?" bad":"")+'">'+esc(MGE||"Loading the manager page controls…")+'</div>';return}
+  h+='<div class="grid">'+card("Waiting for Claude",MG.waiting,"uploaded, not read yet")+card("Processed",MG.processed,"copied to the sheet")+card("With a problem",MG.problem,MG.problem?"needs a new file":"none",MG.problem?["bad","check"]:null)+card("Last sign-in",MG.loginAt?MG.loginAt.slice(5):"none",MG.locked?"":"by the manager",MG.locked?["bad","locked 15 min"]:null)+'</div>';
+  h+='<div class="sw" style="margin-top:12px"><button type="button" class="btn p" id="mgo">Open the manager page</button></div>';
+  h+='<h2>Password</h2><div class="list">'+li("Manager password",MG.set?chip("ok","set"):chip("bad","not set"),MG.passAt?"Last changed "+esc(MG.passAt)+" IST":"The manager cannot sign in until you set one.")+'<div class="li"><div class="sw" style="width:100%"><input id="mgp1" type="password" autocomplete="new-password" placeholder="New password, 10 or more characters" aria-label="New manager password"><input id="mgp2" type="password" autocomplete="new-password" placeholder="Type it again" aria-label="Repeat the password"><button type="button" class="btn" id="mgs">'+(MG.set?"Change password":"Set password")+'</button></div></div></div><p class="muted">Changing it signs everyone out. Only a scrambled form is stored, so nobody can read it back.</p>';
+  h+='<h2>What the manager can do</h2><div class="list">'+mgTog("on","Manager page","Off blocks sign-in and signs the manager out.")+mgTog("upload","Upload files","Off leaves viewing only.")+mgTog("replace","Replace files","Old files are always kept in Drive.")+'<div class="li"><div class="sw"><button type="button" class="btn" id="mgx">Sign out everyone</button></div></div></div>';
+  h+='<h2>Latest uploads</h2><div class="list">'+(MG.recent.length?MG.recent.map(function(r){return li(esc(r.name),chip(r.status==="Problem"?"bad":r.status==="Processed"?"ok":"neu",r.status),esc(r.at)+" IST"+(r.note?"<br>"+esc(r.note):""))}).join(""):'<div class="li"><span class="muted">Nothing uploaded yet.</span></div>')+'</div>';
+  h+='<h2>Links</h2><div class="list">'+li('<a href="https://drive.google.com/drive/folders/10W064iSdZBIdRbpmiRChArN62Qbm_d7M" target="_blank" rel="noopener noreferrer">Factsheet folder in Drive</a>','<span class="muted">open</span>')+li("For the manager",'',"www.sifradar.in/manager/")+'</div>';
+  p.innerHTML=h;
+  $("mgo").onclick=openMgr;
+  $("mgs").onclick=async function(){var a=$("mgp1").value,b=$("mgp2").value;if(a.length<10){mgSay("Use 10 or more characters.",1);return}if(a!==b){mgSay("The two passwords are not the same.",1);return}this.disabled=true;var r=await mgCall("mgpass",{p:a});document.activeElement.blur();if(r)renderMgr(r.ok?"Password saved. Give it to the manager yourself.":errText(r),!r.ok)};
+  $("mgx").onclick=async function(){this.disabled=true;var r=await mgCall("mgout");if(r)renderMgr(r.ok?"Everyone is signed out.":errText(r),!r.ok)};
+  p.querySelectorAll("[data-mg]").forEach(function(b){b.onclick=async function(){b.disabled=true;var x={};x[b.dataset.mg]=MG[b.dataset.mg]?0:1;var r=await mgCall("mgset",x);if(r)renderMgr(r.ok?"Saved.":errText(r),!r.ok)}});
+}
+function mgSay(t){var o=$("mgsay");if(!o){o=document.createElement("div");o.id="mgsay";o.className="msg bad";o.setAttribute("role","alert");$("mgs").parentNode.appendChild(o)}o.textContent=t}
+async function openMgr(){
+  var b=$("mgo");b.disabled=true;var r=await api("mgtoken");b.disabled=false;if(!r||!r.ok){renderMgr(errText(r),1);return}
+  try{sessionStorage.setItem("sifMgrAdmin",r.t)}catch(e){}
+  var f=document.createElement("iframe");f.src="../manager/";f.title="Manager page";$("mf").appendChild(f);$("mf").hidden=false;document.body.style.overflow="hidden";$("mfx").focus();
+}
+$("mfx").onclick=function(){var f=$("mf").querySelector("iframe");if(f)f.remove();$("mf").hidden=true;document.body.style.overflow="";loadMgr()};
+
 /* ---------- More ---------- */
 function ownerOn(){try{return localStorage.getItem("sifOwner")==="1"}catch(e){return false}}
 var DRV="https://drive.google.com/drive/search?q=";
@@ -410,7 +448,7 @@ function renderMore(msg){
   if(!v2)h+='<p class="muted">Needs the new 11_Analytics.gs in Apps Script.</p>';
   if(!standalone())h+='<h2>Install as an app</h2><div class="list"><div class="li"><div>On iPhone: open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>. It opens full screen with its own icon. On Android Chrome: menu, then <b>Install app</b>.</div></div></div>';
   LINKS.forEach(function(g){h+='<h2>'+esc(g[0])+'</h2><div class="list">'+g[1].map(function(x){return li('<a href="'+esc(x[1])+'" target="_blank" rel="noopener noreferrer">'+esc(x[0])+'</a>','<span class="muted">open</span>')}).join("")+'</div>'});
-  h+='<h2>Account</h2><div class="list"><div class="li"><div class="sw"><button type="button" class="btn" id="lo">Log out</button></div></div></div><p class="muted">The key stays on this device until midnight India time, then it is asked again. Log out clears it now. Admin app version 2, 22 Dec 2026.</p>';
+  h+='<h2>Account</h2><div class="list"><div class="li"><div class="sw"><button type="button" class="btn" id="lo">Log out</button></div></div></div><p class="muted">The key stays on this device until midnight India time, then it is asked again. Log out clears it now. Admin app version 3, 22 Dec 2026.</p>';
   $("p-more").innerHTML=h;
   $("own").onclick=function(){try{if(ownerOn())localStorage.removeItem("sifOwner");else localStorage.setItem("sifOwner","1")}catch(e){}renderMore()};
   $("lo").onclick=logout;
@@ -419,14 +457,14 @@ function renderMore(msg){
 async function setFrom(d){var r=await api("setfrom",{d:d});if(r&&r.ok){await loadStats();paintAll();renderMore(d?"Done. Numbers now count from "+r.countFrom+".":"Done. All records are counted again.")}else renderMore("Could not change it: "+errText(r))}
 
 /* ---------- control ---------- */
-function paint(){renderDash();if(TAB==="web")renderWeb();if(TAB==="analytics")renderAnalytics();if(TAB==="more")renderMore()}
+function paint(){renderDash();if(TAB==="web")renderWeb();if(TAB==="analytics")renderAnalytics();if(TAB==="manager")renderMgr();if(TAB==="more")renderMore()}
 function paintAll(){renderDash();if(WEB||TAB==="web")renderWeb();renderAnalytics();if(TAB==="more")renderMore();$("stamp").textContent="Updated "+new Date().toLocaleTimeString("en-IN",{hour:"2-digit",minute:"2-digit"})}
 async function loadStats(){var r=await api("stats");if(r&&r.ok){V=r;return true}if(r&&(r.error==="key"||r.error==="locked"||r.error==="nokey")){logout();return false}return true}
 async function refresh(){
   if(BUSY)return;BUSY=true;$("rf").classList.add("spin");
   try{
     var jobs=[loadPublic().then(function(d){D=d}),loadStats()];
-    if(TAB==="web"||WEB)jobs.push(runWeb());
+    if(TAB==="web"||WEB)jobs.push(runWeb());if(TAB==="manager"||MG)jobs.push(loadMgr());
     await Promise.all(jobs);
     if(!KEY){BUSY=false;$("rf").classList.remove("spin");return}
     paintAll();
@@ -434,12 +472,13 @@ async function refresh(){
   BUSY=false;$("rf").classList.remove("spin");
 }
 function setTab(t){
-  if(["dash","web","analytics","more"].indexOf(t)<0)t="dash";TAB=t;
-  ["dash","web","analytics","more"].forEach(function(x){$("p-"+x).hidden=x!==t});
+  if(["dash","web","analytics","manager","more"].indexOf(t)<0)t="dash";TAB=t;
+  ["dash","web","analytics","manager","more"].forEach(function(x){$("p-"+x).hidden=x!==t});
   document.querySelectorAll(".tabs button").forEach(function(b){if(b.dataset.t===t)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current")});
   try{history.replaceState(null,"","#"+t)}catch(e){}
   window.scrollTo(0,0);
   if(t==="web"&&!WEB){renderWeb();runWeb().then(function(){if(TAB==="web")renderWeb()})}
+  if(t==="manager"&&!MG)loadMgr();
   paint();
 }
 document.querySelectorAll(".tabs button").forEach(function(b){b.onclick=function(){setTab(b.dataset.t)}});
