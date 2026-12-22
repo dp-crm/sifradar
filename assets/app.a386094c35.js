@@ -1556,7 +1556,7 @@ function svToggle(id){id=inPlan(id);var a=svGet(),i=a.indexOf(id);
     var ph=document.documentElement.classList.contains("mm");
     cmpToast(told?"Saved. Find it on Home under Your saved funds.":"Saved on this "+(ph?"phone":"device")+" only. If you clear browser data, it will be erased.",5000,function(){var b=svGet(),k=b.indexOf(id);if(k>=0){b.splice(k,1);svSet(b);renderMine();svSync()}});
     if(a.length===1){var ch=$("svChip");if(ch){ch.classList.remove("pulse");void ch.offsetWidth;ch.classList.add("pulse")}}
-    if(!told){try{localStorage.setItem("sifSvTold","1")}catch(e){}if(ph)setTimeout(function(){if(window.sifInst&&svGet().length)window.sifInst()},5600)}
+    if(!told){try{localStorage.setItem("sifSvTold","1")}catch(e){}}
   }
   return i<0}
 function seenState(){
@@ -1736,7 +1736,7 @@ function fbSubmit(){
     });
   }).catch(function(){btn.disabled=false;fbStat("Could not send. Please check your connection and try again.",true)});
 }
-function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();if(seg==="is-sif-for-me"){S.openChat=1;return "boards"}if(seg==="shortlist")return "short";if(seg==="ranking")return "quart";if(/\/(fund\/[^\/]+|funds|learn(?:\/[^\/]+)?|about|mixlab|how-we-calculate|sif-expense-ratio)$/.test(location.pathname.replace(/\/+$/,"")))return "fund";for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
+function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();if(seg==="is-sif-for-me"){S.openChat=1;return "boards"}if(seg==="shortlist")return "short";if(seg==="ranking")return "quart";if(/\/(fund\/[^\/]+|funds|learn(?:\/[^\/]+)?|about|mixlab|how-we-calculate|sif-expense-ratio|sif-glossary)$/.test(location.pathname.replace(/\/+$/,"")))return "fund";for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
 /* phones: put Menu, logo, plan switch, theme button (and the menu list) into the sticky bar; restore on bigger screens */
 var HP={on:false,items:[]};
 function metaFit(){
@@ -2622,6 +2622,12 @@ function bind(){
     document.addEventListener("click",function(e){if(!box.hidden&&!inp.parentNode.contains(e.target))close()});
   })();
   $("logo").onclick=function(ev){ev.preventDefault();setTab("boards")};
+  /* Glossary: letter buttons and links to one word (/sif-glossary/#risk-band). No history entry, so Back still leaves the page. */
+  (function(){
+    function go(id,add){var e=/^[a-z0-9-]+$/.test(id)&&document.getElementById(id);if(!e||!e.closest("#v-fund"))return false;var hd=document.querySelector("header"),p=hd?getComputedStyle(hd).position:"",o=Math.max(p==="sticky"||p==="fixed"?hd.offsetHeight:0,64);window.scrollTo(0,e.getBoundingClientRect().top+window.scrollY-o-14);if(add)try{history.replaceState(history.state,"","#"+id)}catch(x){}return true}
+    document.addEventListener("click",function(ev){var a=ev.target.closest(".glz a");if(a&&go(a.getAttribute("href").slice(1),1))ev.preventDefault()});
+    if(document.querySelector(".glz")&&location.hash.length>1)setTimeout(function(){go(location.hash.slice(1))},300);
+  })();
   /* Expense ratio page: tap a heading to sort every category table (blank values stay last); the Q and C tags follow the plan switch */
   (function(){
     function tg(){[].forEach.call(document.querySelectorAll(".ertg"),function(e){e.hidden=e.dataset.p!==S.plan})}
@@ -2698,25 +2704,31 @@ bind();bindX();
   function on(){if(bar){bar.remove();bar=null}if(offT){clearInterval(offT);offT=null}}
   window.addEventListener("offline",off);window.addEventListener("online",on);if(navigator.onLine===false)off();
   var dp=null,ib=document.getElementById("installBtn");
-  /* phones: "Add to Home Screen" card, from the second visit, once a month at most */
-  var visits=0;try{visits=+localStorage.getItem("sifVisits")||0;if(!sessionStorage.getItem("sifSess")){visits++;localStorage.setItem("sifVisits",String(visits));sessionStorage.setItem("sifSess","1")}}catch(e){}
-  function instShow(f){try{
-    var de=document.documentElement;if(!de.classList.contains("mm")||(f!==true&&visits<2)||document.getElementById("instCard"))return;
-    if((window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true)return;
-    if(Date.now()-(+localStorage.getItem("sifInstNo")||0)<2592e6)return;
-    var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-    var c=document.createElement("div");c.id="instCard";c.className="instm";c.setAttribute("role","dialog");c.setAttribute("aria-modal","true");c.setAttribute("aria-label","Add SIF Radar to your home screen");
-    var msg=dp?"Add it to your home screen. It opens like an app, with no address bar.":ios?"Tap the Share button in Safari, then choose Add to Home Screen.":"Open the browser menu (three dots, top right), then choose Add to Home screen. If you opened this from WhatsApp, first tap the menu there and choose Open in Chrome.";
-    c.innerHTML='<div class="ib"></div><div class="is"><h3>'+(f===true?'Keep your saved funds one tap away':'Open SIF Radar like an app')+'</h3><p>'+msg+'</p><div class="row">'+(dp?'<button type="button" class="btn instgo" id="instGo">Add</button>':'')+'<button type="button" class="btn" id="instNo">'+(dp?"Not now":"Got it")+'</button></div></div>';
-    document.body.appendChild(c);
-    function shut(){try{localStorage.setItem("sifInstNo",String(Date.now()))}catch(e){}c.remove()}
-    document.getElementById("instNo").onclick=shut;c.firstChild.onclick=shut;
-    var g=document.getElementById("instGo");if(g)g.onclick=function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;c.remove()})};
-  }catch(e){}}
-  window.sifInst=function(){instShow(true)};
-  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(ib)ib.hidden=false;instShow()});
-  window.addEventListener("appinstalled",function(){track("install","");dp=null;if(ib)ib.hidden=true;var ic=document.getElementById("instCard");if(ic)ic.remove()});
-  window.addEventListener("load",function(){setTimeout(instShow,2500)});
+  /* phones: small "add to home screen" card on the 2nd visit, then on the 5th, 10th, 15th... A new visit starts after 30 minutes away. Never twice on one day, never inside the installed app, never again once installed. */
+  var visits=0,isNew=false;try{var vn=Date.now(),vt=+localStorage.getItem("sifVisitT")||0;visits=+localStorage.getItem("sifVisits")||0;if(vn-vt>18e5||!visits){visits++;isNew=true;localStorage.setItem("sifVisits",String(visits))}localStorage.setItem("sifVisitT",String(vn));
+    document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")try{localStorage.setItem("sifVisitT",String(Date.now()))}catch(e){}})}catch(e){}
+  function instDue(){try{return isNew&&(visits===2||(visits>0&&visits%5===0))&&!localStorage.getItem("sifInstOk")&&localStorage.getItem("sifInstDay")!==new Date().toDateString()}catch(e){return false}}
+  function instApp(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
+  function instBusy(){var a=document.activeElement,t=a&&a.tagName;return document.visibilityState!=="visible"||t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||getComputedStyle(document.body).overflow==="hidden"||[].some.call(document.querySelectorAll('[role="dialog"],[aria-modal="true"]'),function(e){return e.id!=="instCard"&&e.offsetHeight>0&&getComputedStyle(e).visibility!=="hidden"})}
+  function instOk(){try{localStorage.setItem("sifInstOk","1")}catch(e){}var c=document.getElementById("instCard");if(c)c.remove()}
+  function instShow(){try{
+    if(!document.documentElement.classList.contains("mm")||document.getElementById("instCard")||!instDue()||instApp())return true;
+    if(instBusy())return false;
+    var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|Instagram|LinkedInApp|WhatsApp|; wv\)/i.test(ua);
+    var up='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
+    var st=dp?null:inapp?["Open the menu here and choose <b>Open in "+(ios?"Safari":"Chrome")+"</b>.","There, "+(ios?"tap <b>Share</b> "+up+", then <b>Add to Home Screen</b>.":"tap the three dots, then <b>Add to Home screen</b>.")]
+      :ios?["Tap <b>Share</b> "+up+". If you do not see it, tap the three dots first.","Scroll down and tap <b>Add to Home Screen</b>.","Tap <b>Add</b>."]
+      :["Tap the three dots at the top right.","Tap <b>Add to Home screen</b> or <b>Install app</b>."];
+    var c=document.createElement("div");c.id="instCard";c.className="instn";c.setAttribute("role","region");c.setAttribute("aria-label","Add SIF Radar to your home screen");
+    c.innerHTML='<button type="button" class="instx" aria-label="Close">\u2715</button><div class="insth"><img src="'+BASE+'/icons/icon-192.png" alt="" width="40" height="40"><div><b>Keep SIF Radar on your home screen</b><span>Opens in one tap, like an app. Nothing to download from a store.</span></div></div>'+(st?'<ol>'+st.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>':'')+'<div class="instb"><button type="button" class="btn" data-i="no">Later</button><button type="button" class="btn instgo" data-i="'+(dp?'go">Install':'ok">I have added it')+'</button></div>';
+    document.body.appendChild(c);try{localStorage.setItem("sifInstDay",new Date().toDateString())}catch(e){}
+    c.onclick=function(ev){var b=ev.target.closest("button");if(!b)return;if(b.dataset.i==="ok")return instOk();if(b.dataset.i==="go"&&dp){var p=dp;dp=null;p.prompt();p.userChoice.then(function(){c.remove()},function(){c.remove()});return}c.remove()};
+    return true;
+  }catch(e){return true}}
+  window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(ib)ib.hidden=false;try{localStorage.removeItem("sifInstOk")}catch(x){}});
+  window.addEventListener("appinstalled",function(){track("install","");dp=null;if(ib)ib.hidden=true;instOk()});
+  /* wait until the person has had time to read; if something else is open, try again a little later, then leave it for the next due visit */
+  if(instDue())(function go(n){setTimeout(function(){if(!instShow()&&n<6)go(n+1)},n?10000:15000)})(0);
   if(ib)ib.addEventListener("click",function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;ib.hidden=true})});
   document.addEventListener("keydown",function(e){
     if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey)return;
