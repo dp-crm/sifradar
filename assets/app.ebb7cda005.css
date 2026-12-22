@@ -972,7 +972,7 @@ html.mm .hdr-bar .hdr-tag{font-size:9px}
 @media (max-width:375px){html.mm .hdr-bar .hdr-logo{font-size:17px;gap:5px}html.mm .hdr-bar .hdr-logo svg{width:26px;height:26px}html.mm .hdr-bar .hdr-tag{font-size:8px}}
 @media (max-width:339px){html.mm .hdr-bar .hdr-logo{font-size:0;gap:0}html.mm .hdr-bar .hdr-logo svg{width:28px;height:28px}}
 html.mm .hdr-bar .hdr-meta{font-size:9px;letter-spacing:-.1px}
-html.mm .hdr-bar .hdr-meta #stUw{font-size:8.5px}
+html.mm .hdr-bar .hdr-meta #stUw{font-size:1em}
 html.mm #stUw .dt{display:none}
 /* ===== calm look, 16 Dec 2026: white page, clean sans headings, more white space, flat hairline cards, one solid main button per section (colours use the existing tokens, so dark mode follows) ===== */
 :root{--bg:#ffffff;--surface:#ffffff;--soft:#f5f7f7;--line:#e5e8ea;--line2:#e5e8ea;--bd:#e5e8ea;--accent-s:#eef6f5}
@@ -1332,7 +1332,7 @@ html.mm .labnav .ln{width:22px;height:22px;font-size:12px}
 
 html.mm .hdr-bar .hdr-meta{text-align:left;padding-left:3px}
 html.mm .hdr-bar .hdr-meta{font-size:9px;letter-spacing:-.1px}
-html.mm .hdr-bar .hdr-meta #stUw{font-size:8.5px}
+html.mm .hdr-bar .hdr-meta #stUw{font-size:1em}
 html.mm #stUw .dt{display:none}
 html.mm .hdr-bar .hdr-meta #stUw{font-style:normal;display:block;margin:0}
 #stUw{font-style:normal}
@@ -1496,7 +1496,7 @@ html body .fsec-b h2{flex:1 1 auto;margin:0;font-family:var(--font-editorial);fo
 @keyframes lbd{0%,100%{transform:translateY(-5px)}50%{transform:translateY(4px)}}
 @media (max-width:720px){.lbg{grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 12px;margin-top:14px}.lbo{width:124px;height:124px}.lbo svg{padding:12px}.lbd{font-size:12px}}
 @media (prefers-reduced-motion:reduce){.lbo,.lbo .b,.lbo .d,.cb.typing i{animation:none!important}}
-html body .labnav button{min-height:44px;padding:0 14px;font-size:14px}html body .view.lab>.labstrip{margin:10px 0 12px}
+html body .labnav button{min-height:44px;padding:0 14px;font-size:14px}html[data-theme] body .view .labnav{border:0;background:none;padding:0 0 4px;box-shadow:none}html[data-theme] body .view .labnav button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-acc)}@media (max-width:400px){.ch-av{display:none}}html body .view.lab>.labstrip{margin:10px 0 12px}
 .ch-av{flex:none}#chatPanel header>div:first-of-type{flex:1;min-width:0}
 html body #chatPanel{width:min(420px,calc(100vw - 32px));height:min(640px,calc(100dvh - 96px))}html.mm body #chatPanel{width:100%;height:min(640px,calc(100dvh - var(--bn-h) - 90px))}
 html body #chatPanel header,.cb.me{color:var(--on-acc)}:root{--on-acc:#fff}:root[data-theme="dark"]{--on-acc:var(--accent-ink)}
@@ -1508,14 +1508,28 @@ html body .cb{font-size:15px}html body #chatOpts button{min-height:44px;font-siz
 @keyframes cht{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 .cb .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+/* news share and the first-visit hint (22 Dec 2026) */
+html body main .note a:not(.btn),html body main p a:not(.btn),html body main .fp li a:not(.btn),html body main .by a{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.nwr{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--soft)}html body .nwr .nwi{flex:1;min-width:0;border-bottom:0!important}
+html body .nsh.fib{flex:none;border:0;background:none;color:var(--accent);box-shadow:none}html body .nsh.fib:hover{background:var(--accent-s)}
+.nwrow{position:relative}.nwrow .nsh{position:absolute;top:4px;right:2px;z-index:1}html body .nwrow summary{padding-right:52px}
+@media (prefers-reduced-motion:reduce){.nwr.dup{display:none!important}}
+#svHint{position:fixed;z-index:45;left:50%;bottom:24px;transform:translateX(-50%);width:min(430px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border:1px solid var(--accent);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 12px 34px rgba(0,0,0,.35);animation:svhi .35s ease-out}
+html.mm #svHint{bottom:calc(var(--bn-h) + 82px + env(safe-area-inset-bottom,0px))}
+#svHint p{flex:1;margin:0;font-size:14px;line-height:1.45;color:var(--muted)}#svHint b{display:block;font-size:15px;color:var(--ink)}#svHint .hs1{font-size:28px;line-height:1;color:#c9a227}
+#svHint button{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:#c62828;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+@keyframes svhi{from{opacity:0;transform:translate(-50%,12px)}}@keyframes svhp{50%{color:#c9a227;transform:scale(1.25)}}html.svh .fstar{animation:svhp 1.6s ease-in-out 4}
+@media (prefers-reduced-motion:reduce){#svHint,html.svh .fstar{animation:none}}
+
 /* first paint (19 Dec 2026): show the page the address asks for before the script runs, keep the ticker's space, so nothing jumps */
 html[data-rt]:not([data-rt="boards"]) #v-boards{display:none!important}
 html[data-rt="fund"] #v-fund,html[data-rt="quart"] #v-quart,html[data-rt="find"] #v-find,html[data-rt="labs"] #v-labs,html[data-rt="cush"] #v-cush,html[data-rt="pain"] #v-pain,html[data-rt="persona"] #v-persona,html[data-rt="nfo"] #v-nfo,html[data-rt="news"] #v-news,html[data-rt="whatif"] #v-whatif,html[data-rt="strats"] #v-strats,html[data-rt="houses"] #v-houses,html[data-rt="feedback"] #v-feedback,html[data-rt="short"] #v-short,html[data-rt="screen"] #v-screen{display:block!important}
-html.mm .tick[hidden]{display:block!important;visibility:hidden}
-html.mm main{display:flow-root}
+html .tick[hidden]{display:block!important;visibility:hidden}html:not(.mm) .tick{min-height:34px;box-sizing:border-box}
+html main{display:flow-root}
 #staleBar{margin:10px 0 0;padding:9px 12px;border-radius:10px;background:#F7ECD2;color:#5c3c00;font-weight:700;font-size:13px;border:1px solid #e3c98f}
-html.mm main{min-height:100vh}
-html.mm main>.view{padding-top:.05px}
+html main{min-height:100vh}
+html main>.view{padding-top:.05px}
+html:not(.mm) #ind:empty{min-height:560px}html:not(.mm) #topland:empty{min-height:420px}html:not(.mm) #newsHome:empty{min-height:300px}
 html.mm #ind:empty{min-height:680px}html.mm #topland:empty{min-height:640px}html.mm #newsHome:empty{min-height:300px}
 html.ld main .view>*:not(h2.t):not(.labstrip){visibility:hidden}
 html.mm .tick{min-height:var(--tick-h,26px)}

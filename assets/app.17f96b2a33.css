@@ -1508,6 +1508,18 @@ html body .cb{font-size:15px}html body #chatOpts button{min-height:44px;font-siz
 @keyframes cht{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-4px);opacity:1}}
 .cb .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 
+/* news share and the first-visit hint (22 Dec 2026) */
+.nwr{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--soft)}html body .nwr .nwi{flex:1;min-width:0;border-bottom:0!important}
+html body .nsh.fib{flex:none;border:0;background:none;color:var(--accent);box-shadow:none}html body .nsh.fib:hover{background:var(--accent-s)}
+.nwrow{position:relative}.nwrow .nsh{position:absolute;top:4px;right:2px;z-index:1}html body .nwrow summary{padding-right:52px}
+@media (prefers-reduced-motion:reduce){.nwr.dup{display:none!important}}
+#svHint{position:fixed;z-index:45;left:50%;bottom:24px;transform:translateX(-50%);width:min(430px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border:1px solid var(--accent);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 12px 34px rgba(0,0,0,.35);animation:svhi .35s ease-out}
+html.mm #svHint{bottom:calc(var(--bn-h) + 82px + env(safe-area-inset-bottom,0px))}
+#svHint p{flex:1;margin:0;font-size:14px;line-height:1.45;color:var(--muted)}#svHint b{display:block;font-size:15px;color:var(--ink)}#svHint .hs1{font-size:28px;line-height:1;color:#c9a227}
+#svHint button{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:#c62828;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+@keyframes svhi{from{opacity:0;transform:translate(-50%,12px)}}@keyframes svhp{50%{color:#c9a227;transform:scale(1.25)}}html.svh .fstar{animation:svhp 1.6s ease-in-out 4}
+@media (prefers-reduced-motion:reduce){#svHint,html.svh .fstar{animation:none}}
+
 /* first paint (19 Dec 2026): show the page the address asks for before the script runs, keep the ticker's space, so nothing jumps */
 html[data-rt]:not([data-rt="boards"]) #v-boards{display:none!important}
 html[data-rt="fund"] #v-fund,html[data-rt="quart"] #v-quart,html[data-rt="find"] #v-find,html[data-rt="labs"] #v-labs,html[data-rt="cush"] #v-cush,html[data-rt="pain"] #v-pain,html[data-rt="persona"] #v-persona,html[data-rt="nfo"] #v-nfo,html[data-rt="news"] #v-news,html[data-rt="whatif"] #v-whatif,html[data-rt="strats"] #v-strats,html[data-rt="houses"] #v-houses,html[data-rt="feedback"] #v-feedback,html[data-rt="short"] #v-short,html[data-rt="screen"] #v-screen{display:block!important}
