@@ -98,6 +98,7 @@ dialog::backdrop{background:rgba(0,0,0,.55)}
 .db select,.db input[type=email],.db input[type=file]{width:100%;font:inherit;font-size:16px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:10px;min-height:46px;padding:9px 10px}
 .db .btn{width:100%;margin-top:14px}
 .bar{margin-top:8px}
+.chk.one{align-items:flex-start;padding:12px 0;margin:0;border-bottom:1px solid var(--line);font-weight:600}.chk.one .muted{font-weight:400}
 </style></head><body>
 <div id="lock" hidden><div class="lk">
   <img src="../admin/icon-192.png" alt="" width="72" height="72">
@@ -174,6 +175,10 @@ async function loadFunds(){
 function filesOf(h,kind){return L.files.filter(function(f){return f.kind===kind&&bk(f.sif)===bk(h.n)})}
 function isAll(f){return /^all schemes$/i.test(f.covers)}
 function covering(h,s,kind){var a=filesOf(h,kind);return a.filter(function(f){return !isAll(f)&&nk(f.covers)===s.k})[0]||a.filter(isAll)[0]||null}
+/* a SIF that issues one factsheet for all its schemes: the tick is kept on the server and used every month */
+function oneOn(h){if(TAB!=="fact"||!L.one||dueOf(h).length<2)return false;var v=L.one[bk(h.n)];return v==null?filesOf(h,"fact").some(isAll):v===1}
+/* the common file was read, but this scheme was not in it */
+function missed(f,s){return !!(f&&isAll(f)&&f.status==="Processed"&&L.system&&s.ids.some(function(i){var x=L.system[i];return x&&/^problem/i.test(x[0])}))}
 function dueOf(h){return TAB==="doc"?h.s:h.s.filter(function(s){return s.from<=M})}
 function hasOne(h,s){return TAB==="doc"?covering(h,s,"doc"):covering(h,s,"fact")||covering(h,s,"port")}
 function st(f){return !f?chip("warn","Pending"):f.status==="Processed"?chip("ok","Processed"):f.status==="Problem"?chip("bad","Problem"):chip("ok","Uploaded")}
@@ -192,7 +197,7 @@ function dueList(){
   var o={left:0,rows:[],ter:null,docs:0,docsAll:0};
   H.forEach(function(x){
     var a=[],p=[],of=0;
-    x.s.forEach(function(s){o.docsAll++;if(covering(x,s,"doc"))o.docs++;if(s.from>M)return;of++;var f=covering(x,s,"fact")||covering(x,s,"port");if(!f)a.push(s.n);else if(f.status==="Problem")p.push(s.n+(f.note?": "+f.note:""))});
+    x.s.forEach(function(s){o.docsAll++;if(covering(x,s,"doc"))o.docs++;if(s.from>M)return;of++;var f=covering(x,s,"fact")||covering(x,s,"port");if(!f)a.push(s.n);else if(f.status==="Problem")p.push(s.n+(f.note?": "+f.note:""));else if(missed(f,s))p.push(s.n+": not found in the common file, please upload its own file")});
     o.left+=a.length+p.length;if(a.length||p.length)o.rows.push({n:x.n,a:a,p:p,of:of})});
   var t=L.files.filter(function(f){return f.kind==="ter"})[0];o.ter=!t?"pending":t.status==="Problem"?"problem":"done";o.terNote=t&&t.note||"";
   o.all=!o.left&&o.ter==="done";return o}
@@ -232,26 +237,33 @@ function render(){
     var t=L.files.filter(function(f){return f.kind==="ter"})[0];
     h+='<div class="list" style="margin-top:12px"><div class="row"><div class="h"><span>Expense ratio file, '+mName(M)+'</span>'+st(t)+'</div><div class="muted">One Excel for all schemes, with the last date of the month in it.</div>'+(t?fileBox(t):L.upload?'<div class="file"><button type="button" class="btn p" data-up="ter">Upload file</button></div>':"")+'</div></div>';
     $("main").innerHTML=h;return}
-  var tot=0,done=0,prob=0,insys=0;H.forEach(function(x){dueOf(x).forEach(function(s){tot++;if(sysOf(s))insys++;var f=hasOne(x,s);if(f){done++;if(f.status==="Problem")prob++}})});
+  var tot=0,done=0,prob=0,insys=0;H.forEach(function(x){dueOf(x).forEach(function(s){tot++;if(sysOf(s))insys++;var f=hasOne(x,s);if(f){done++;if(f.status==="Problem"||missed(f,s))prob++}})});
   h+='<div class="card" style="margin-top:12px"><small>'+(TAB==="doc"?"Schemes with a document":"Schemes covered for "+mName(M))+'</small><b>'+done+' of '+tot+'</b><div class="bar"><i style="width:'+(tot?Math.round(100*done/tot):0)+'%"></i></div><span class="sub">'+(done===tot?"Everything is uploaded.":(tot-done)+" still pending")+(prob?". "+prob+" with a problem, please replace.":"")+(TAB==="fact"&&L.system?"<br>"+insys+" of "+tot+" updated in the system.":"")+'</span></div>';
   h+='<label class="chk"><input type="checkbox" id="pend"'+(PEND?" checked":"")+'> Show only pending</label>';
   var shown=0;
   H.forEach(function(x,i){
     var due=dueOf(x);if(!due.length)return;
-    var c=due.filter(function(s){return hasOne(x,s)}).length,pb=due.some(function(s){var f=hasOne(x,s);return f&&f.status==="Problem"});if(PEND&&c===due.length&&!pb)return;shown++;
+    var c=due.filter(function(s){return hasOne(x,s)}).length,pb=due.some(function(s){var f=hasOne(x,s);return f&&(f.status==="Problem"||missed(f,s))});if(PEND&&c===due.length&&!pb)return;shown++;
     var all=TAB==="doc"?[]:filesOf(x,"fact").concat(filesOf(x,"port")).filter(isAll),b="";
-    all.forEach(function(f){b+='<div class="row"><div class="h"><span>'+(f.kind==="port"?"Portfolio, all schemes":"One file for all schemes")+'</span>'+st(f)+'</div>'+fileBox(f)+'</div>'});
+    var one=oneOn(x),allF=all.some(function(f){return f.kind==="fact"});
+    if(TAB==="fact"&&L.one&&due.length>1)b+='<label class="chk one"><input type="checkbox" data-one="'+i+'"'+(one?" checked":"")+(L.upload?"":" disabled")+'> <span>One file for all '+due.length+' schemes<br><span class="muted">Remembered for every month.</span></span></label>';
+    all.forEach(function(f){b+='<div class="row"><div class="h"><span>'+(f.kind==="port"?"Portfolio, all schemes":"Factsheet, all schemes")+'</span>'+st(f)+'</div>'+fileBox(f)+'</div>'});
+    if(one&&!allF)b+='<div class="row"><div class="h"><span>Factsheet, all schemes</span>'+chip("warn","Pending")+'</div>'+(L.upload?'<div class="file"><button type="button" class="btn p" data-up="fact" data-h="'+i+'" data-s="*">Upload one file</button></div>':"")+'</div>';
     due.forEach(function(s){
-      var own=(TAB==="doc"?filesOf(x,"doc"):filesOf(x,"fact").concat(filesOf(x,"port"))).filter(function(f){return !isAll(f)&&nk(f.covers)===s.k}),any=hasOne(x,s);
-      b+='<div class="row"><div class="h"><span>'+esc(s.n)+'</span>'+(own.length||!any?st(own[0]||null):chip("ok","Covered"))+'</div>'+sysLine(s)+own.map(fileBox).join("")+(!any&&L.upload?'<div class="file"><button type="button" class="btn" data-up="'+(TAB==="doc"?"doc":"fact")+'" data-h="'+i+'" data-s="'+esc(s.k)+'">Upload</button></div>':"")+'</div>'});
-    if(TAB!=="doc"&&L.upload)b+='<div class="row"><div class="file" style="margin-top:0"><button type="button" class="btn p" data-up="fact" data-h="'+i+'">'+(c||all.length?"Upload another file":due.length>1?"Upload one file for all "+due.length+" schemes":"Upload file")+'</button></div></div>';
+      var own=(TAB==="doc"?filesOf(x,"doc"):filesOf(x,"fact").concat(filesOf(x,"port"))).filter(function(f){return !isAll(f)&&nk(f.covers)===s.k}),any=hasOne(x,s),mi=missed(any,s);
+      b+='<div class="row"><div class="h"><span>'+esc(s.n)+'</span>'+(mi?chip("bad","Not in the file"):own.length?st(own[0]):any?chip("ok","Covered"):one?chip("neu","In the one file"):st(null))+'</div>'+(mi?'<div class="muted">The common file does not have this scheme. Upload its own file.</div>':sysLine(s))+own.map(fileBox).join("")+((mi||(!any&&!one))&&L.upload?'<div class="file"><button type="button" class="btn" data-up="'+(TAB==="doc"?"doc":"fact")+'" data-h="'+i+'" data-s="'+esc(s.k)+'">Upload</button></div>':"")+'</div>'});
+    if(TAB!=="doc"&&L.upload&&(c||all.length))b+='<div class="row"><div class="file" style="margin-top:0"><button type="button" class="btn" data-up="fact" data-h="'+i+'">Upload another file</button></div></div>';
     h+='<details class="fold" data-fold="'+esc(x.n)+'"'+(OPEN[x.n]?" open":"")+'><summary><span>'+esc(x.n)+(x.house?'<br><span class="muted" style="font-weight:400">'+esc(x.house)+'</span>':"")+'</span><span>'+(pb?chip("bad","Problem"):c===due.length?chip("ok",c+" of "+due.length):chip("warn",c+" of "+due.length))+'</span></summary><div class="list">'+b+'</div></details>';
   });
   if(!shown)h+='<div class="msg" style="background:var(--okb);color:var(--good)">Nothing is pending here.</div>';
   $("main").innerHTML=h;
 }
 $("main").addEventListener("toggle",function(e){var k=e.target.dataset&&e.target.dataset.fold;if(k)OPEN[k]=e.target.open},true);
-$("main").addEventListener("change",function(e){if(e.target.id==="pend"){PEND=e.target.checked;render()}});
+$("main").addEventListener("change",function(e){if(e.target.id==="pend"){PEND=e.target.checked;render()}else if(e.target.dataset.one!=null)setOne(H[+e.target.dataset.one],e.target)});
+async function setOne(h,c){
+  var k=bk(h.n),on=c.checked?1:0;OPEN[h.n]=true;c.disabled=true;var r=await api({a:"one",sif:h.n,on:on});if(gone(r))return;
+  if(r.ok){NOTE="";if(L)L.one=r.one}else box("Not saved",'<div class="msg bad" style="margin-top:0">'+esc(eText(r))+'</div>');
+  var y=window.scrollY;render();window.scrollTo(0,y);var n=document.querySelector('[data-one="'+H.indexOf(h)+'"]');if(n)n.focus({preventScroll:true})}
 $("main").addEventListener("click",function(e){
   var b=e.target.closest("button");if(!b||b.disabled)return;var d=b.dataset;
   if(d.tab){TAB=d.tab;NOTE="";render()}
@@ -282,6 +294,7 @@ function upBox(kind,h,sk,old){
   var due=h?h.s.filter(function(s){return kind==="doc"||s.from<=M}):[],o="";
   if(old)o='<div class="msg">Replaces <b>'+esc(old.name)+'</b>. The old file is kept in the Replaced files folder.</div>';
   else if(kind==="ter")o='<div class="muted">For '+mName(M)+', all schemes in one file.</div>';
+  else if(sk==="*")o='<div class="muted">For all '+due.length+' schemes: '+due.map(function(s){return esc(s.n)}).join(", ")+'.</div>';
   else{
     o='<label for="ucov">This file covers</label><select id="ucov">'+(kind!=="doc"&&due.length>1?'<option value="All schemes">All '+due.length+' schemes of '+esc(h.n)+'</option>':"")+due.map(function(s){return '<option value="'+esc(s.n)+'"'+(s.k===sk?" selected":"")+'>'+esc(s.n)+'</option>'}).join("")+'</select>';
     if(kind!=="doc")o+='<label for="ukind">Type</label><select id="ukind"><option value="fact">Monthly factsheet</option><option value="port">Monthly portfolio (holdings file)</option></select>';
