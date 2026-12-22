@@ -607,14 +607,14 @@ async function loadMonthly(){
 function monLabel(k){var p=k.split("-");return MON[+p[1]-1]+" "+p[0].slice(2)}
 /* leaderboard at the top of Ranking: every fund with a consistency rating, best first, with a bar for the 0 to 100 score */
 function renderLeader(){var box=$("lead");if(!box)return;
-  if(!S.monthly){box.innerHTML="<h2 class=\"t\">Consistency leaderboard</h2><div class=\"empty\">Loading the ranking…</div>";return}
+  if(!S.monthly){box.innerHTML="<h2 class=\"t\"><span class=\"hgr\">Fund</span> consistency leaderboard</h2><div class=\"empty\">Loading the ranking…</div>";return}
   var all=peers(),rows=all.map(function(r){return {r:r,c:consOf(r)}}).filter(function(x){return x.c&&x.c.mode});
   var md=S.ldSort||"cons",get={cons:function(x){return x.c.key},r3:function(x){return x.r.ret[3]},r5:function(x){return x.r.ret[5]}}[md];
   rows.sort(function(a,b){var p=get(a),q=get(b);if(p==null&&q==null)return 0;if(p==null)return 1;if(q==null)return -1;return q-p});
   var gold=rows.filter(function(x){return x.c.medal==="gold"}).length,silv=rows.filter(function(x){return x.c.medal==="silver"}).length,top=null;
   rows.forEach(function(x){if(!top||x.c.score>top.c.score)top=x});
   var ck=lastCompleteKey(),cards=[[rows.length+" of "+all.length,"Funds rated","need "+CMIN+" ranked months"],[gold+" · "+silv,"Gold · Silver","12 or more ranked months"],[MON[+ck.slice(5,7)-1]+" "+ck.slice(0,4),"Latest ranked month","month-end NAV to month-end NAV"],[top?String(top.c.score):"–","Highest consistency score",top?shortName(top.r.name):"out of 100"]];
-  var lim=S.ldAll?rows.length:10,h="<div class=\"radh\"><h2 class=\"t\">Consistency leaderboard</h2><div class=\"seg\" role=\"group\" aria-label=\"Sort the leaderboard\">"+[["cons","Consistency"],["r3","3M return"],["r5","12M return"]].map(function(o){return "<button type=\"button\" data-ls=\""+o[0]+"\" aria-pressed=\""+(md===o[0]?"true":"false")+"\">"+o[1]+"</button>"}).join("")+"</div></div>"
+  var lim=S.ldAll?rows.length:10,h="<div class=\"radh\"><h2 class=\"t\"><span class=\"hgr\">Fund</span> consistency leaderboard</h2><div class=\"seg\" role=\"group\" aria-label=\"Sort the leaderboard\">"+[["cons","Consistency"],["r3","3M return"],["r5","12M return"]].map(function(o){return "<button type=\"button\" data-ls=\""+o[0]+"\" aria-pressed=\""+(md===o[0]?"true":"false")+"\">"+o[1]+"</button>"}).join("")+"</div></div>"
    +"<div class=\"ggrid lgs\">"+cards.map(function(x){return "<div class=\"gc\"><b>"+esc(x[0])+"</b><span>"+esc(x[1])+"</span><small>"+esc(x[2])+"</small></div>"}).join("")+"</div>"
    +"<div class=\"lrows\" role=\"list\"><div class=\"lhd\" aria-hidden=\"true\"><span>#</span><span>Fund</span><span>Latest month</span><span>3M</span><span>12M</span><span>Consistency</span></div>";
   rows.slice(0,lim).forEach(function(x,i){var r=x.r,c=x.c,q=latestQ(r),hs=houseOf(r);
@@ -760,7 +760,7 @@ function renderScreen(){
 var LABS=[["find","Find My SIF","Answer three questions and get up to three funds that match, ordered by consistency."],["whatif","What if","See what a past start date would have felt like, rough patches included."],["cush","Fall Cushion","How much each fund fell on the days the market fell."],["pain","₹10 lakh Pain Meter","The worst dip and the recovery time on the minimum ticket."],["persona","Fund Personality","A plain-words profile of each fund: swings, falls and market link."]];
 var LABTABS=["labs","find","whatif","cush","pain","persona"];
 function labStrip(t){[].forEach.call(document.querySelectorAll(".labstrip"),function(el){
-  el.innerHTML="<h2 class=\"t\">SIF Labs</h2><div class=\"seg labnav\" role=\"group\" aria-label=\"SIF Labs\">"+(document.documentElement.classList.contains("mm")?"":"<button type=\"button\" data-go=\"labs\" aria-pressed=\"false\"><span>All tools</span></button>")+LABS.map(function(l,i){return "<button type=\"button\" data-go=\""+l[0]+"\" aria-pressed=\""+(l[0]===t?"true":"false")+"\"><span class=\"ln\">"+(i+1)+"</span><span>"+esc(l[1])+"</span></button>"}).join("")+"</div>";
+  el.innerHTML="<h2 class=\"t\"><span class=\"hgr\">SIF</span> Labs</h2><div class=\"seg labnav\" role=\"group\" aria-label=\"SIF Labs\">"+(document.documentElement.classList.contains("mm")?"":"<button type=\"button\" data-go=\"labs\" aria-pressed=\"false\"><span>All tools</span></button>")+LABS.map(function(l,i){return "<button type=\"button\" data-go=\""+l[0]+"\" aria-pressed=\""+(l[0]===t?"true":"false")+"\"><span class=\"ln\">"+(i+1)+"</span><span>"+esc(l[1])+"</span></button>"}).join("")+"</div>";
   var nv=el.querySelector(".labnav"),on=el.querySelector('[aria-pressed="true"]');if(nv&&on)nv.scrollLeft=Math.max(0,on.offsetLeft-16)})}
 /* SIF Labs hub: one card per tool, each with a small chart drawn from real NAV data of one example fund */
 var LABV={find:"Three questions",whatif:"Past start date",cush:"On market fall days",pain:"₹10 lakh ticket",persona:"Plain-words profile"};
@@ -980,7 +980,7 @@ async function fomCompute(){
 }
 function renderTopLand(){
   var b=$("topland");if(!b)return;
-  var head="<div class=\"radh\"><h2 class=\"t\">Fund of the month"+(S.fom&&S.fom.key?" · "+esc(monLabel(S.fom.key)):"")+"</h2><span class=\"tlsub\">Best fund in each category, on return and four risk checks</span><button type=\"button\" class=\"radmore\" data-go=\"quart\">Full ranking →</button></div>";
+  var head="<div class=\"radh\"><h2 class=\"t\"><span class=\"hgr\">Fund</span> of the month"+(S.fom&&S.fom.key?" · "+esc(monLabel(S.fom.key)):"")+"</h2><span class=\"tlsub\">Best fund in each category, on return and four risk checks</span><button type=\"button\" class=\"radmore\" data-go=\"quart\">Full ranking →</button></div>";
   if(!S.rows.length){b.innerHTML="";return}
   if(!S.fom){b.innerHTML="<div class=\"radar tl\">"+head+"<p class=\"lead\" style=\"margin:8px 0 0\">Working out last month's ranks…</p></div>";return}
   var w=S.fom.cats.filter(function(c){return !c.none&&!c.loss});
@@ -992,7 +992,7 @@ function renderTopLand(){
 function renderFom(){
   var box=$("fom");renderTopLand();
   if(!S.rows.length){box.innerHTML="";return}
-  var head='<h2 class="t" style="margin-top:16px">Fund of the month'+(S.fom&&S.fom.key?' · '+esc(monLabel(S.fom.key)):'')+'</h2><p class="lead">The best fund in each category for the last completed month, judged on return (80%) and four risk checks (5% each): volatility, downside volatility, worst fall and share of positive days. It looks at last month only. The C badge shows the longer track record.</p>';
+  var head='<h2 class="t" style="margin-top:16px"><span class="hgr">Fund</span> of the month'+(S.fom&&S.fom.key?' · '+esc(monLabel(S.fom.key)):'')+'</h2><p class="lead">The best fund in each category for the last completed month, judged on return (80%) and four risk checks (5% each): volatility, downside volatility, worst fall and share of positive days. It looks at last month only. The C badge shows the longer track record.</p>';
   if(!S.fom){
     box.innerHTML=head+emp('hourglass','Working out last month\'s ranks…');
     if(S.monthly&&!S.fomBusy){S.fomBusy=true;fomCompute().then(function(d){S.fom=d||{key:null,cats:[]};S.fomBusy=false;renderFom()}).catch(function(e){S.fomBusy=false;S.fom={key:null,cats:[]};box.innerHTML=head+'<div class="empty">'+esc(errMsg(e))+'</div>'})}
@@ -1105,7 +1105,7 @@ function newsByDate(){var a=S.news.slice();a.sort(function(x,y){var dx=ndate(x),
 function renderNewsHome(){
   var b=$("newsHome");if(!b)return;
   if(S.news==null){b.innerHTML="";return}
-  var head="<div class=\"radh\"><h2 class=\"t\">SIF News</h2><button type=\"button\" class=\"radmore\" data-go=\"news\">All news →</button></div>";
+  var head="<div class=\"radh\"><h2 class=\"t\"><span class=\"hgr\">SIF</span> News</h2><button type=\"button\" class=\"radmore\" data-go=\"news\">All news →</button></div>";
   if(!S.news.length){b.innerHTML="<div class=\"radar nws\">"+head+"<p class=\"lead\" style=\"margin:8px 0 0\">"+(S.newsErr?"The SIF News sheet could not be read.":"No news yet. The top 5 are added each morning.")+"</p></div>";return}
   var items=newsByDate().slice(0,8);
   var li=function(n,dup){
@@ -1530,7 +1530,7 @@ function drawInd(boxId,pre,bare){
   var box=$(boxId);if(!box)return;
   if(S.ind==null){box.innerHTML="";return}
   var d=ind12(),hasA=d.some(function(x){return x.aum!=null}),hasS=d.some(function(x){return x.sch!=null});
-  var head=bare?"":"<img class=\"dd dr s\" src=\""+BASE+"/img/sapling-growth.webp\" width=\"158\" height=\"160\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><h2 class=\"t\">SIF industry: AUM and number of schemes<span class=\"asof2\">"+(function(){var q=null;d.forEach(function(x){if(x.aum!=null)q=x});return q?" · as of "+monLabel(q.k):""})()+"</span></h2>";
+  var head=bare?"":"<img class=\"dd dr s\" src=\""+BASE+"/img/sapling-growth.webp\" width=\"158\" height=\"160\" alt=\"\" loading=\"lazy\" decoding=\"async\" onerror=\"this.remove()\"><h2 class=\"t\"><span class=\"hgr\">SIF</span> industry: AUM and number of schemes<span class=\"asof2\">"+(function(){var q=null;d.forEach(function(x){if(x.aum!=null)q=x});return q?" · as of "+monLabel(q.k):""})()+"</span></h2>";
   if(!d.length||(!hasA&&!hasS)){
     box.innerHTML=head+"<p class=\"lead\">"+(S.indMissing?"The Industry tab is not in the SIF Returns sheet yet. Add Industry.gs to Apps Script and run runIndustryNow once; the chart fills in after that.":"No industry data yet.")+"</p>";return}
   var lastA=null,prevA=null,lastS=null;
@@ -1561,15 +1561,17 @@ function drawInd(boxId,pre,bare){
   var reg=S.rows.filter(function(r){return r.growth&&r.plan==="Regular"&&r.cat}),houses={};reg.forEach(function(r){houses[r.sif]=1});
   var pc=function(v){return v==null?"–":(v>=0?"+":"")+v.toFixed(1)+"%"},cl=function(v){return v==null?"":v>=0?"pos":"neg"};
   var cell=function(l,v,c){return "<div class=\"cell\"><small>"+l+"</small><span class=\"val "+(c||"")+"\">"+v+"</span></div>"};
+  var cellb=function(l,v,k,al){return "<button type=\"button\" class=\"cell celb\" data-gp=\""+k+"\" aria-label=\""+al+"\"><small>"+l+"</small><span class=\"val\">"+v+"</span><em>View list \u203a</em></button>"};
+  var nS=reg.length?String(reg.length):"–",nH=reg.length?String(Object.keys(houses).length):"–";
   var m="<div class=\"grid indcells\">"+
     cell("Industry AUM",lastA?crFmt(lastA.aum):"–")+
+    cellb("Live strategies",nS,"strat",nS+" live strategies, open the list")+
+    cellb("Fund houses",nH,"house",nH+" fund houses, open the list")+
+    cell("AMFI count"+(lastA?" · "+monLabel(lastA.k):""),lastA&&lastA.sch!=null?String(lastA.sch):"–")+
     cell("Month change",pc(mom),cl(mom))+
     cell("Since "+(first&&first!==lastA?monLabel(first.k):"start"),pc(grow),cl(grow))+
     cell("Net inflow",lastA&&lastA.flow!=null?crFmt(lastA.flow):"–")+
-    cell("Avg inflow, 3M",avgFl==null?"–":crFmt(avgFl))+
-    cell("Live strategies · NAV "+(reg.length&&reg[0].navDate?String(reg[0].navDate).slice(0,6).replace("-"," "):""),reg.length?String(reg.length):"–")+
-    cell("SIF houses",reg.length?String(Object.keys(houses).length):"–")+
-    cell("AMFI count"+(lastA?" · "+monLabel(lastA.k):""),lastA&&lastA.sch!=null?String(lastA.sch):"–")+"</div>";
+    cell("Avg inflow, 3M",avgFl==null?"–":crFmt(avgFl))+"</div>";
   box.innerHTML=head+(bare?"":"<p class=\"lead\">"+(function(){var a=ind12().filter(function(x){return x.aum!=null});return a.length?"From "+monLabel(a[0].k)+". ":""})()+"Month-end industry AUM as published by AMFI, and the number of strategies with a Growth NAV in our data (each has a Regular and a Direct plan). Tap a month for its figures.</p>"+m)+
     "<div class=\"chartbox\">"+svg+"<div class=\"tip\" id=\""+pre+"tip\">Tap a month to see its figures.</div></div>"+
     "<p class=\"note\">AUM and net inflow come from the AMFI SIF Monthly Report. A month with no bar has no AUM entered yet. Live strategies is the number of strategies with a Growth NAV (Regular or Direct) on the latest NAV date. AMFI count is the number of operating strategies in AMFI’s monthly report for that month; new launches after that month appear only in the first number.</p>";
@@ -2580,10 +2582,10 @@ function gpSorted(kind){var so=S.gp.sort[kind],l=kind==="strat"?gpStrat():gpHous
 function gpRender(){var k=S.tab==="strats"?"strat":S.tab==="houses"?"house":null;if(!k)return;S.gp.k=k;var b=$("gpB-"+k),t=$("gpT-"+k);if(!b)return;
   if(!S.rows.length){return}
   var l=gpSorted(k);
-  if(k==="strat"){t.textContent=l.length+" live SIF strategies";
+  if(k==="strat"){t.innerHTML=l.length+" live <span class=\"hgr\">SIF</span> strategies";
     var two=window.innerWidth>=1000,h=Math.ceil(l.length/2);
     b.innerHTML=(two?'<div class="gp2">'+gpTbl(k,l.slice(0,h))+gpTbl(k,l.slice(h))+'</div>':gpTbl(k,l))+'<p class="gpnote">One row per strategy ('+S.plan+' Plan, Growth Option). Tap a strategy to open it. Tap a heading to sort.</p>'}
-  else{t.textContent=l.length+" fund houses with a live SIF";b.innerHTML=gpTbl(k,l)+'<p class="gpnote">Strategies = live SIF strategies of that fund house in our list. NFO shows an open or announced new fund offer, from our NFO list (confirm on the fund house site). Tap a fund house name to open its SIF page. Tap a heading to sort.</p>'}}
+  else{t.innerHTML=l.length+" fund houses with a live <span class=\"hgr\">SIF</span>";b.innerHTML=gpTbl(k,l)+'<p class="gpnote">Strategies = live SIF strategies of that fund house in our list. NFO shows an open or announced new fund offer, from our NFO list (confirm on the fund house site). Tap a fund house name to open its SIF page. Tap a heading to sort.</p>'}}
 var GPV={strat:"strats",house:"houses"};
 document.addEventListener("click",function(ev){
   var t=ev.target.closest("[data-gp]");if(t){shPrep();setTab(GPV[t.dataset.gp]);return}

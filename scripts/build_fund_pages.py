@@ -90,10 +90,10 @@ def style_group(c):
 
 CSS = """
 .fp{max-width:860px;margin:0 auto}
-.fp nav.crumb{font-size:12px;color:var(--muted);margin:6px 0 4px}
+.fp nav.crumb{font-size:12px;color:var(--muted);margin:2px 0 12px}
 .fp nav.crumb a{color:var(--muted)}
-.fp h1{font-size:26px;line-height:1.25;margin:6px 0 4px}
-.fp h2{font-size:17px;margin:24px 0 8px}
+.fp h1{margin:var(--gap-top) 0 4px}
+.fp h2{font-family:var(--font-editorial);font-weight:var(--w-med);color:var(--headline);font-size:var(--fs-h2);line-height:var(--lh-h2);margin:24px 0 8px}
 .fp .sub{color:var(--muted);margin:0 0 14px}
 .fp .cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .fp .cd{background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -112,6 +112,14 @@ CSS = """
 .fp .note{font-size:11px;color:var(--muted);margin:8px 0}
 @media(min-width:600px){.fp .cards{grid-template-columns:repeat(4,1fr)}}
 """
+
+
+def green(name):
+    """One brand-green word in a fund headline: the word that says what the fund does."""
+    m = re.search(r'\b(Hybrid|Equity|Sector|Asset|Debt)\b', name, re.I)
+    if not m:
+        return esc(name)
+    return '%s<span class="hgr">%s</span>%s' % (esc(name[:m.start()]), esc(m.group(0)), esc(name[m.end():]))
 
 
 def breadcrumb_ld(items):
@@ -178,8 +186,8 @@ def fund_inner(f, funds, asof):
     reg, dire = f["pl"]["Regular"], f["pl"]["Direct"]
     navr, navd = num(reg[5]), num(dire[5])
     navdate = reg[4]
-    h = '<nav class="crumb"><a href="/home/">SIF Radar</a> › <a href="/funds/">All funds</a> › %s</nav>' % esc(f["name"])
-    h += '<h1>%s</h1><p class="sub">%s · %s</p>' % (esc(f["name"]), esc(f["house"]), esc(short_cat(f["cat"])))
+    h = '<h1>%s</h1><p class="sub">%s · %s</p>' % (green(f["name"]), esc(f["house"]), esc(short_cat(f["cat"])))
+    h += '<nav class="crumb"><a href="/home/">SIF Radar</a> › <a href="/funds/">All funds</a> › %s</nav>' % esc(f["name"])
     h += ('<div class="cards"><div class="cd"><small>Regular Growth NAV</small><div class="v">%s</div></div>'
           '<div class="cd"><small>Direct Growth NAV</small><div class="v">%s</div></div>'
           '<div class="cd"><small>NAV date</small><div class="v">%s</div></div>'
@@ -217,7 +225,7 @@ def fund_inner(f, funds, asof):
 
 
 def hub_inner(funds, asof):
-    h = '<nav class="crumb"><a href="/home/">SIF Radar</a> › All funds</nav><h1>All SIFs in India</h1>'
+    h = '<h1>All <span class="hgr">SIFs</span> in India</h1><nav class="crumb"><a href="/home/">SIF Radar</a> › All funds</nav>'
     h += ('<p class="sub">%d Specialised Investment Funds tracked daily. NAV shown is the Regular Growth plan, as on the date given. '
           'Tap a fund for Regular and Direct NAV and returns.</p>' % len(funds))
     h += '<p class="note">New to SIFs? Start with <a href="/learn/">our guides</a>.</p>'

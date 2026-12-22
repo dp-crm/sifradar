@@ -51,6 +51,12 @@ EXTRA_CSS = """
 PAGES = []
 
 
+def green(h):
+    """One brand-green word in the headline: SIF, wherever it first appears."""
+    m = re.search(r'\bSIFs?\b', h)
+    return esc(h) if not m else '%s<span class="hgr">%s</span>%s' % (esc(h[:m.start()]), m.group(0), esc(h[m.end():]))
+
+
 def page(**kw):
     PAGES.append(kw)
 
@@ -330,8 +336,8 @@ def article_ld(p, url):
 
 
 def guide_inner(p):
-    h = '<nav class="crumb"><a href="/home/">SIF Radar</a> › <a href="/learn/">Guides</a> › %s</nav>' % esc(p["h1"])
-    h += '<h1>%s</h1><p class="sub">%s</p>' % (esc(p["h1"]), esc(p["sub"]))
+    h = '<h1>%s</h1><p class="sub">%s</p>' % (green(p["h1"]), esc(p["sub"]))
+    h += '<nav class="crumb"><a href="/home/">SIF Radar</a> › <a href="/learn/">Guides</a> › %s</nav>' % esc(p["h1"])
     h += '<p class="by">By <a href="/about/">%s</a> · Last reviewed %s</p>' % (AUTHOR, REVIEWED)
     for title, body in p["sections"]:
         h += "<h2>%s</h2>%s" % (esc(title), body.strip())
@@ -347,7 +353,7 @@ def guide_inner(p):
 
 
 def hub_learn_inner():
-    h = '<nav class="crumb"><a href="/home/">SIF Radar</a> › Guides</nav><h1>SIF guides</h1>'
+    h = '<h1><span class="hgr">SIF</span> guides</h1><nav class="crumb"><a href="/home/">SIF Radar</a> › Guides</nav>'
     h += '<p class="sub">Plain answers on Specialised Investment Funds, based on SEBI documents. Start with the first one.</p>'
     h += '<p class="by">By <a href="/about/">%s</a> · Last reviewed %s</p><ul class="hubl">' % (AUTHOR, REVIEWED)
     for p in PAGES:
@@ -358,7 +364,7 @@ def hub_learn_inner():
 
 
 def about_inner():
-    h = '<nav class="crumb"><a href="/home/">SIF Radar</a> › About</nav><h1>About SIF Radar</h1>'
+    h = '<h1>About <span class="hgr">SIF</span> Radar</h1><nav class="crumb"><a href="/home/">SIF Radar</a> › About</nav>'
     h += '<p class="sub">An independent, education-first place to understand every SIF in India.</p>'
     h += ('<h2>What SIF Radar does</h2><p>SIF Radar collects the daily NAV of every Specialised Investment Fund, works out returns and risk, '
           'and ranks each fund against others in its own category every month. It informs. It does not recommend any fund.</p>'

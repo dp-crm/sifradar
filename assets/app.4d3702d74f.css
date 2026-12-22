@@ -746,8 +746,7 @@ details.hd>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 6px
 details.hd[open]>summary::after{transform:rotate(-135deg);margin-bottom:-3px}
 details.hd>.lead{margin:2px 0 10px}
 html.mm details.hd>summary{min-height:44px}
-html.mm details.hd>summary h2{font-size:21px}
-html.mm .view>details.hd:first-child,html.mm .view>img+details.hd{margin-top:0}
+html.mm .view>details.hd:first-child,html.mm .view>img+details.hd{margin-top:var(--gap-top)}
 /* scheme cell: name 1 to 2 lines, rank badge at the end of the name, Add to compare below. Same on Ranking and Screener */
 td:first-child .nmrow{display:block;line-height:1.3}
 td:first-child .nmrow b{display:inline;white-space:normal;overflow-wrap:anywhere}
@@ -948,7 +947,7 @@ html.mm footer{padding-bottom:88px}
 .hdr-logo svg{width:42px;height:42px}
 .hdr-logo{font-size:28px;gap:12px}
 .hdr-tag{font-size:11.5px}
-.hgr{color:var(--accent)}
+.hgr{color:var(--brand-green)}   /* the green word in a headline: always set by hand in the text, never by word position */
 .usp{display:flex;flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 18px;padding:10px 16px;border:1.5px solid var(--accent);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;max-width:100%}
 .usp:hover{box-shadow:0 4px 16px rgba(11,110,110,.2)}
 .usp .uh{display:flex;align-items:center;gap:10px}
@@ -1009,7 +1008,7 @@ th:first-child{background:var(--soft)}
 .htag span+span::before{content:"";}
 .htag span:last-child{color:var(--accent)}
 /* 16 Dec 2026 home sections and grouped menu */
-#explore,#learn,#glance,#top3,#faq,#monthly,#ind{scroll-margin-top:84px}
+#explore,#learn,#top3,#faq,#monthly,#ind{scroll-margin-top:84px}
 .glance{margin:8px 0 28px}.land>.glance{margin:0}
 .glance .t{margin:0 0 14px}
 .ggrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
@@ -1230,24 +1229,29 @@ div.nfoc{cursor:default}
 
 @media (max-width:420px){.fsd{grid-template-columns:96px minmax(0,1fr);gap:6px 10px;font-size:12.5px}}
 footer.ft{border-top:2px solid var(--accent);margin-top:48px}
-/* ===== Typography system (17 Dec 2026): Manrope for the interface, IBM Plex Mono for financial data. Fonts are self-hosted in /fonts. ===== */
+/* ===== Typography system (22 Dec 2026): Source Serif 4 for headlines, Inter for reading and controls, IBM Plex Mono for numbers. All self-hosted in /fonts. Manrope stays only for share pictures until they are redrawn. ===== */
 :root{
-  --font-ui:"Manrope","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  --font-editorial:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --font-body:"Inter","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
   --font-data:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-  --sans:var(--font-ui);--serif:var(--font-ui);--mono:var(--font-data);
-  --w-reg:400;--w-med:500;--w-semi:600;--w-bold:700;--w-xbold:800;
-  --fs-hero:44px;--fs-h1:32px;--fs-h2:24px;--fs-h3:18px;--fs-h4:16px;--fs-body:15px;--fs-nav:14px;--fs-btn:14px;--fs-th:12px;--fs-td:13px;--fs-cap:12px;--fs-label:11px;
-  --lh-hero:1.12;--lh-h1:1.2;--lh-h2:1.3;--lh-h4:1.35;--lh-body:1.65;--lh-long:1.7;--lh-meta:1.4;
-  --ls-hero:-.035em;--ls-h1:-.025em;--ls-h2:-.015em;--ls-upper:.06em;
+  --font-ui:var(--font-body);--sans:var(--font-body);--serif:var(--font-editorial);--mono:var(--font-data);
+  --brand-green:var(--accent);--headline:#000000;
+  --w-reg:400;--w-med:500;--w-semi:600;--w-bold:600;--w-xbold:700;
+  /* one size per kind of text: phone size to desktop size, growing smoothly between 390 and 1280 px */
+  --fs-hero:clamp(34px,27.9px + 1.57vw,48px);--fs-h1:clamp(30px,25.6px + 1.12vw,40px);--fs-h2:clamp(25px,22.8px + .56vw,30px);--fs-h3:clamp(19px,18.1px + .22vw,21px);--fs-h4:clamp(16px,15.6px + .11vw,17px);
+  --fs-body:clamp(15px,14.6px + .11vw,16px);--fs-nav:14px;--fs-btn:14px;--fs-th:clamp(12px,11.6px + .11vw,13px);--fs-td:clamp(13px,12.6px + .11vw,14px);--fs-cap:12px;--fs-label:11px;
+  --lh-hero:1.18;--lh-h1:1.2;--lh-h2:1.25;--lh-h4:1.35;--lh-body:1.65;--lh-long:1.7;--lh-meta:1.4;
+  --ls-hero:-.015em;--ls-h1:-.012em;--ls-h2:-.008em;--ls-upper:.06em;
+  --gap-top:18px;
 }
-html.mm,html.mm:root{--fs-hero:32px;--fs-h1:26px;--fs-h2:21px;--fs-h3:17px;--fs-h4:15px;--fs-body:14px;--fs-td:12px;--fs-cap:11px}
-@media (max-width:640px){:root{--fs-hero:32px;--fs-h1:26px;--fs-h2:21px;--fs-h3:17px;--fs-h4:15px;--fs-body:14px;--fs-td:12px;--fs-cap:11px}}
-html body{font-family:var(--font-ui);font-size:var(--fs-body);font-weight:var(--w-reg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-html body button,html body input,html body select,html body textarea{font-family:var(--font-ui)}
+:root[data-theme="dark"]{--headline:#ffffff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--headline:#ffffff}}
+html body{font-family:var(--font-body);font-size:var(--fs-body);font-weight:var(--w-reg);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+html body button,html body input,html body select,html body textarea{font-family:var(--font-body)}
 /* headings */
-html body .hero-h,html body .lq-head .hero-h{font-family:var(--font-ui);font-size:var(--fs-hero)!important;font-weight:var(--w-bold);line-height:var(--lh-hero);letter-spacing:var(--ls-hero)}
-html body h1,html body h2.t{font-family:var(--font-ui);font-size:var(--fs-h1);font-weight:var(--w-bold);line-height:var(--lh-h1);letter-spacing:var(--ls-h1)}
-html body .xplore h2,html body .sec h2,html body section>h2:not(.t),html body .panel h2,html body .lq h2{font-family:var(--font-ui);font-size:var(--fs-h2);font-weight:var(--w-semi);line-height:var(--lh-h2);letter-spacing:var(--ls-h2)}
+html body .hero-h,html body .lq-head .hero-h{font-family:var(--font-editorial);color:var(--headline);text-wrap:pretty;font-size:var(--fs-hero)!important;font-weight:var(--w-med);line-height:var(--lh-hero);letter-spacing:var(--ls-hero)}
+html body h1,html body h2.t,html.mm h2.t,html.mm details.hd>summary h2.t{font-family:var(--font-editorial);color:var(--headline);text-wrap:balance;font-size:var(--fs-h1);font-weight:var(--w-med);line-height:var(--lh-h1);letter-spacing:var(--ls-h1)}
+html body .xplore h2,html body .sec h2,html body section>h2:not(.t),html body .panel h2,html body .lq h2,html body #v-boards h2.t,html.mm #v-boards h2.t,html body .view h2.t~h2.t,html.mm .labstrip h2.t{font-family:var(--font-editorial);color:var(--headline);font-size:var(--fs-h2);font-weight:var(--w-med);line-height:var(--lh-h2);letter-spacing:var(--ls-h2)}
 html body .panel h2{font-size:var(--fs-h2)}
 html body h3,html body .nwd,html body .card h3,html body .cmpch-h b{font-family:var(--font-ui);font-size:var(--fs-h3);font-weight:var(--w-semi);line-height:var(--lh-h2);letter-spacing:0;text-transform:none}
 html body h4,html body .ft-col h4,html body .legal-b h4,html body .legal-b h3{font-family:var(--font-ui);font-size:var(--fs-h4);font-weight:var(--w-semi);line-height:var(--lh-h4)}
@@ -1338,7 +1342,6 @@ html.mm #offBar{bottom:calc(var(--bn-h) + 12px + env(safe-area-inset-bottom,0px)
 html.mm .labnav{gap:8px;padding-bottom:8px}
 html.mm .labnav button{min-height:50px;padding:0 18px;font-size:16px;gap:8px}
 html.mm .labnav .ln{width:22px;height:22px;font-size:12px}
-html.mm .labstrip h2.t{font-size:var(--fs-h2)}
 
 html.mm .hdr-bar .hdr-meta{text-align:left;padding-left:3px}
 html.mm .hdr-bar .hdr-meta{font-size:9px;letter-spacing:-.1px}
@@ -1386,6 +1389,34 @@ html.mm .lq-news .nwsw:active .nwst{animation-play-state:paused!important}
 .nbox .nws>summary h3{font-size:15px}
 .npick{margin:14px 0 4px;font-size:13px;color:var(--muted)}
 
+/* ===== Home and page tops (22 Dec 2026) ===== */
+/* every page headline starts right below the scrolling line */
+html body main>.view:not(#v-boards)>h2.t:first-child,html body main>.view>img+h2.t,html body main>.view>.labstrip:first-child,html body main>.view>details.hd:first-child,html body main>.view>img+details.hd,html body main>.view>.ldr:first-child,html body main>.view>.pgbar:first-child{margin-top:var(--gap-top)}
+html body .view>.labstrip h2.t,html body .ldr:first-child .radh h2.t{margin-top:0;font-size:var(--fs-h1)}
+html.mm details.hd>summary{min-height:0;padding-block:0}html.mm details.hd>summary h2.t{margin:0}
+.gpa{margin:4px 0 10px}
+html body .land{padding-top:var(--gap-top)}
+html body .lq-head{padding-top:0;display:block;background:transparent;border:0;height:auto;overflow:visible}
+html body .lq-head .hero-h{max-width:850px;margin:0 0 12px}
+html body .lq-head .htag{margin:0 0 12px;font-family:var(--font-editorial);font-weight:var(--w-med);font-size:var(--fs-h3);line-height:1.3;color:var(--headline)}
+html body .lq-head .htag span:last-child{color:inherit}
+html body .lq-head .hero-p{max-width:850px;margin:0 0 18px;display:block;-webkit-line-clamp:unset;overflow:visible;color:var(--muted)}
+html body .lq-head .cta{max-width:520px}
+.celb{font:inherit;color:inherit;text-align:left;cursor:pointer;appearance:none;width:100%}.celb:hover,.celb:focus-visible{border-color:var(--accent)!important;outline:none}
+.celb em{display:block;font-style:normal;font-weight:600;font-size:12px;line-height:1.4;color:var(--accent)}
+@media (min-width:1100px){
+  html body .land{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto;height:auto;gap:24px}
+  html body .lq-head,html body .lq-ind{grid-column:1/-1;grid-row:auto}
+  html body .lq-ind{height:auto;overflow:visible}
+  html body .lq-fom,html body .lq-news{grid-column:auto;grid-row:auto}
+  html body .lq-ind .cell small{white-space:normal}
+  html body .lq-ind .note{font-size:var(--fs-cap)}
+}
+/* footer: both edges straight; long words break with a hyphen so no wide gaps open up on phones */
+.ft-risk,.ft-base,.ft-brand>p:not(.ft-badges):not(.ft-arn){text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto}
+html body .ft-base{display:block;line-height:1.6}.ft-base span{display:inline}
+html body .ft-base span:first-child{display:block;margin-bottom:4px}
+
 /* first paint (19 Dec 2026): show the page the address asks for before the script runs, keep the ticker's space, so nothing jumps */
 html[data-rt]:not([data-rt="boards"]) #v-boards{display:none!important}
 html[data-rt="fund"] #v-fund,html[data-rt="quart"] #v-quart,html[data-rt="find"] #v-find,html[data-rt="labs"] #v-labs,html[data-rt="cush"] #v-cush,html[data-rt="pain"] #v-pain,html[data-rt="persona"] #v-persona,html[data-rt="nfo"] #v-nfo,html[data-rt="news"] #v-news,html[data-rt="whatif"] #v-whatif,html[data-rt="strats"] #v-strats,html[data-rt="houses"] #v-houses,html[data-rt="feedback"] #v-feedback,html[data-rt="short"] #v-short,html[data-rt="screen"] #v-screen{display:block!important}
@@ -1395,7 +1426,6 @@ html.mm main{display:flow-root}
 html.mm main{min-height:100vh}
 html.mm main>.view{padding-top:.05px}
 html.mm #ind:empty{min-height:680px}html.mm #topland:empty{min-height:640px}html.mm #newsHome:empty{min-height:300px}
-@media (max-width:1099px){#glance:empty{min-height:340px}}
 html.ld main .view>*:not(h2.t):not(.labstrip){visibility:hidden}
 html.mm .tick{min-height:var(--tick-h,26px)}
 /* phones: the ? and WhatsApp buttons slide away while scrolling down, back on scrolling up */
