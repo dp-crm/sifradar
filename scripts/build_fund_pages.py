@@ -668,6 +668,176 @@ def aum_head():
     write(path, t)
 
 
+# ---------- main text of five app pages, written into the page file (24 Dec 2026) ----------
+# The app draws the same content again, with its filters and buttons, once the data has loaded. Same classes, so the look does not jump.
+def fday(iso):
+    try:
+        x = datetime.strptime(str(iso)[:10], "%Y-%m-%d")
+        return "%d %s" % (x.day, x.strftime("%b %Y"))
+    except ValueError:
+        return ""
+
+
+def ist_today():
+    from datetime import timedelta
+    return (datetime.utcnow() + timedelta(hours=5, minutes=30)).strftime("%Y-%m-%d")
+
+
+def crs(v):
+    return "₹%s Cr" % inr(v)
+
+
+def read_json(name):
+    try:
+        return json.load(open(os.path.join(ROOT, "data", name), encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def aum_of(f):
+    v = FS.get(f["pl"]["Regular"][0]) or {}
+    return (v.get("aumCr"), v.get("month") or "")
+
+
+def fl(f):
+    return '<a class="rwl" href="/fund/%s/">%s</a>' % (f["slug"], esc(f["name"]))
+
+
+def months_txt(ms):
+    return ", ".join(sorted(set(m for m in ms if m), key=lambda m: datetime.strptime(m, "%b %Y"), reverse=True))
+
+
+def nfo_same(a, b):
+    k = lambda s: re.sub(r"[^a-z0-9]", "", re.sub(r"(?i)\b(fund|sif)\b", "", s).lower())
+    return k(a) == k(b)
+
+
+def nfo_lists(funds):
+    """(open, closed and waiting for the NAV, live) from our NFO list, as on today in India."""
+    op, cl, lv, today = [], [], [], ist_today()
+    for n in read_json("nfo.json").get("nfos", []):
+        live = next((f for f in funds if nfo_same(f["name"], n["name"])), None)
+        (lv if live else op if (n.get("closes") or "") >= today else cl).append((n, live))
+    op.sort(key=lambda x: x[0]["closes"])
+    cl.sort(key=lambda x: x[0].get("closes") or "", reverse=True)
+    return op, cl, lv
+
+
+def txt_houses(funds):
+    by = defaultdict(list)
+    for f in funds:
+        by[f["house"]].append(f)
+    op = nfo_lists(funds)[0]
+    names = sorted(by, key=lambda h: brand_name(h).lower())
+    h = '<p class="lead">Every SIF in India is sold under its own brand name. Find the brand, the mutual fund house behind it, its AUM, live strategies and official website.</p><nav class="brx" aria-label="Go to a SIF brand">'
+    h += "".join('<a href="#%s">%s</a>' % (slugify(brand_name(b)), esc(brand_name(b))) for b in names) + '</nav><div class="brg">'
+    for b in names:
+        L = sorted(by[b], key=lambda f: f["name"].lower())
+        A = [aum_of(f) for f in L]
+        got = [a for a in A if a[0] is not None]
+        house = AMC.get(b, "")
+        nf = [n for n, _ in op if house and (n.get("house") or "").lower() == house.lower()]
+        web = next((v["web"] for v in (FS.get(f["pl"]["Regular"][0]) or {} for f in L) if (v.get("web") or "").startswith("https://")), "")
+        h += '<article class="brc" id="%s"><div class="brh"><div><h2>%s</h2><p>%s</p></div></div>' % (slugify(brand_name(b)), esc(brand_name(b)), esc(house))
+        h += '<dl><div><dt>AUM</dt><dd>%s</dd><dd class="s">%s</dd></div>' % (crs(sum(a[0] for a in got)) if got else "Not printed yet", esc(months_txt(a[1] for a in got)) + " factsheet" + (", %d of %d strategies" % (len(got), len(L)) if len(got) < len(L) else "") if got else "")
+        h += '<div><dt>Live strategies</dt><dd>%d</dd><dd class="s">%s</dd></div></dl>' % (len(L), "NFO: %s, closes %s" % (esc(nf[0]["name"]), fday(nf[0]["closes"])) if nf else "No open NFO in our list")
+        h += '<table><thead><tr><th>Strategy</th><th>NAV</th><th>AUM</th></tr></thead><tbody>'
+        h += "".join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (fl(f), fmt_nav(num(f["pl"]["Regular"][5])), "–" if a[0] is None else crs(a[0])) for f, a in zip(L, A)) + '</tbody></table>'
+        h += ('<a class="brw" href="%s" target="_blank" rel="noopener noreferrer">Official %s website ↗</a>' % (esc(web), esc(brand_name(b))) if web else "") + '</article>'
+    return h + '</div><p class="gpnote">NAV is of the Regular Plan, Growth option. AUM adds up the fund AUM printed in the AMC factsheets of the month shown; a strategy with no printed AUM is not estimated. Brands are listed A to Z. This is not a ranking.</p>'
+
+
+def house_short():
+    return {r[0].strip(): r[2].strip() for r in tab_rows("slow.json", "SIF Houses")[1:] if len(r) > 2 and r[2].strip()}
+
+
+def txt_strats(funds):
+    sh = house_short()
+    h = '<table class="gpt"><colgroup><col style="width:50%"><col style="width:19%"><col style="width:31%"></colgroup><thead><tr><th>Strategy</th><th>Fund house</th><th>Category</th></tr></thead><tbody>'
+    for f in sorted(funds, key=lambda f: f["name"].lower()):
+        h += '<tr><td><span class="gln">%s</span></td><td>%s</td><td>%s</td></tr>' % (fl(f), esc(sh.get(f["house"]) or AMC.get(f["house"], "–")), esc(short_cat(f["cat"])))
+    return h + '</tbody></table><p class="gpnote">One row per strategy (Regular Plan, Growth Option). Tap a strategy to open it.</p>'
+
+
+def txt_aum(funds):
+    m = ind_month()
+    if not m:
+        return ""
+    sh, by, cats = house_short(), defaultdict(list), defaultdict(list)
+    for f in funds:
+        a = aum_of(f)
+        by[sh.get(f["house"]) or f["house"]].append(a)
+        if a[0] is not None:
+            cats[short_cat(f["cat"])].append(a[0])
+    H = sorted(((k, sum(a[0] for a in v if a[0] is not None), sum(a[0] is not None for a in v), v) for k, v in by.items()), key=lambda x: (-x[1], x[0]))
+    tot, n, lab = sum(x[1] for x in H), sum(x[2] for x in H), mon(m[0])
+    cell = lambda a, b, c, k="": '<div><small>%s</small><b class="%s">%s</b><small>%s</small></div>' % (a, k, b, c)
+    h = '<div class="aT">' + cell("Industry AUM", crs(m[1]), lab + ", AMFI") + cell("Change in the month", ("+" if m[4] > 0 else "−" if m[4] < 0 else "") + "%.1f%%" % abs(m[4]), "month-end AUM", cls(m[4]))
+    h += cell("Net inflow", "–" if m[2] is None else crs(m[2]) if m[2] >= 0 else "−" + crs(-m[2]), "in " + lab) + cell("Folios", "–" if m[3] is None else inr(m[3]), "AMFI count") + '</div>'
+    ind = [r for r in tab_rows("slow.json", "Industry")[1:] if num(r[1])][-12:]
+    h += '<div class="aB"><h3>Month by month</h3><table class="gpt"><thead><tr><th>Month</th><th>Month-end AUM</th><th>Net inflow</th></tr></thead><tbody>'
+    h += "".join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (mon(r[0]), crs(num(r[1])), "–" if num(r[2]) is None else crs(num(r[2])) if num(r[2]) >= 0 else "−" + crs(-num(r[2]))) for r in reversed(ind)) + '</tbody></table></div>'
+    h += '<div class="aB"><h3>AUM by fund house</h3><p class="lead">From each fund house\'s own factsheet.</p><table class="gpt"><thead><tr><th>Fund house</th><th>AUM</th><th>Share</th></tr></thead><tbody>'
+    h += "".join('<tr><td>%s</td><td>%s</td><td>%s</td></tr>' % (esc(k), crs(a) if c else "Not printed", "%.1f%%" % (a / tot * 100) if c else "–") for k, a, c, _ in H) + '</tbody></table></div>'
+    h += '<div class="aB"><h3>AUM by category</h3><table class="gpt"><thead><tr><th>Category</th><th>AUM</th><th>Strategies</th></tr></thead><tbody>'
+    h += "".join('<tr><td>%s</td><td>%s</td><td>%d</td></tr>' % (esc(k), crs(sum(v)), len(v)) for k, v in sorted(cats.items(), key=lambda x: -sum(x[1]))) + '</tbody></table></div>'
+    return h + '<p class="note" style="margin-top:18px">Industry AUM, net inflow and folios come from the AMFI SIF Monthly Report. The fund house split adds up the AUM printed in the AMC factsheets: %s from %d of %d strategies. It will not match the AMFI total, because some factsheets are of an earlier month and some print no AUM.</p>' % (crs(tot), n, len(funds))
+
+
+def txt_news(funds):
+    rows, seen = [], set()
+    for r in read_json("news.json").get("values", [])[1:]:
+        r = [str(x or "") for x in r] + [""] * 8
+        d = r[7][:10] if re.match(r"^\d{4}-\d{2}-\d{2}$", r[7][:10]) else r[0][:10]
+        if fday(d) and r[2] and r[2] not in seen:
+            seen.add(r[2])
+            rows.append((d, r))
+    rows.sort(key=lambda x: x[0], reverse=True)
+    if not rows:
+        return ""
+    h = '<h3 class="nwd" style="margin-top:0">Latest news</h3><div class="nbox"><div class="nwl">'
+    for d, r in rows[:10]:
+        u = r[6] if r[6].startswith("https://") else ""
+        h += '<div class="nwrow"><details class="nws"><summary><div class="nwt"><h3>%s</h3> <span class="nwdt">%s</span></div></summary><div class="nwb"><div class="nwh"><span class="pt">%s</span></div><p>%s</p><div class="nwf"><span class="muted">%s</span>%s</div></div></details></div>' % (
+            esc(r[2]), fday(d), esc(r[3] or "News"), esc(r[4]), esc(r[5]), '<a href="%s" target="_blank" rel="noopener noreferrer">Open the reference ↗</a>' % esc(u) if u else "")
+    return h + '</div></div>'
+
+
+def txt_nfo(funds):
+    op, cl, lv = nfo_lists(funds)
+    chip = {"o": '<span class="nfob">NFO</span>', "c": '<span class="nfoc2">NFO closed</span>', "l": '<span class="nfoc2 lv">Now live</span>'}
+
+    def card(n, f, st):
+        when = ("Opens %s · " % fday(n["opens"]) if n.get("opens") else "") + (("Closes " if st == "o" else "Closed ") + fday(n["closes"]) if n.get("closes") else "Dates not announced yet")
+        b = '<div class="nfo1">%s<b>%s</b></div><div class="nfo2">%s</div><div class="nfo3">%s</div><div class="nfo4">%s%s%s</div>' % (chip[st], esc(n["name"]), esc(" · ".join(x for x in (n.get("house"), n.get("cat")) if x)), when,
+            "Dates: %s. " % esc(n["source"]) if n.get("source") else "", "Scheme name may change. " if n.get("provisional") else "", "NAV is awaited, so there are no returns yet. " if st == "c" else "")
+        return '<a class="nfoc" href="/fund/%s/">%s</a>' % (f["slug"], b) if f else '<div class="nfoc">%s</div>' % b
+    h = "".join('<h3 class="nfoh3">%s (%d)</h3><div class="nfog">%s</div>' % (t, len(L), "".join(card(n, f, st) for n, f in L)) for t, L, st in (("Open now", op, "o"), ("Closed, NAV awaited", cl, "c"), ("Recently launched, now live", lv, "l")) if L)
+    return (h + ("" if op else '<div class="note">No NFO is open at the moment.</div>')) if h else ""
+
+
+def page_text(funds):
+    """Puts the main text between fixed marks in the page file. A page whose data is missing keeps its usual "Loading" line."""
+    heads = {"live-strategies": ('id="gpT-strat"', '%d live <span class="hgr">SIF</span> strategies' % len(funds)), "fund-houses": ('id="gpT-house"', '<span class="hgr">SIF</span> brands and fund houses')}
+    for route, box, fn in (("fund-houses", "gpB-house", txt_houses), ("live-strategies", "gpB-strat", txt_strats), ("industry-aum", "aumBox", txt_aum), ("sif-news", "newsAll", txt_news), ("nfo", "nfoList", txt_nfo)):
+        path = os.path.join(ROOT, route, "index.html")
+        try:
+            t, x = open(path, encoding="utf-8").read(), fn(funds)
+            if not x:
+                continue
+            t = re.sub(r"<!--pt-->.*?<!--/pt-->", "", t, flags=re.S)
+            pat = r'(<div (?:class="gpb" )?id="%s">)(?:<div class="empty">Loading…</div>)?(</div>)' % box
+            t, n = re.subn(pat, lambda m: m.group(1) + "<!--pt-->" + x + "<!--/pt-->" + m.group(2), t, count=1)
+            if n != 1:
+                print("page text: place not found on", route)
+                continue
+            if route in heads:
+                t = re.sub(r'(<h1 [^>]*%s[^>]*>).*?(</h1>)' % heads[route][0], lambda m: m.group(1) + heads[route][1] + m.group(2), t, count=1, flags=re.S)
+            write(path, t)
+        except Exception as e:   # a problem on one page never stops the fund pages
+            print("page text not written on", route, repr(e))
+
+
 DL_CSS = ".fp .dl{display:inline-flex;align-items:center;min-height:44px;justify-content:center;text-align:center;text-decoration:none}.fp .cite{border-left:3px solid var(--accent);background:var(--soft);border-radius:8px;padding:12px;user-select:all;-webkit-user-select:all}"
 
 
@@ -732,6 +902,7 @@ def main():
     build_gl(shell, funds)
     build_list(funds)
     aum_head()
+    page_text(funds)
     lm = "<lastmod>%s</lastmod>" % lastmod if lastmod else ""
     urls = [SITE + "/"] + ["%s/%s/" % (SITE, r) for r in APP_ROUTES if r != "home"]   # the home page is /, not /home/
     urls += [SITE + "/funds/", SITE + "/sif-expense-ratio/", SITE + "/sif-glossary/"] + ["%s/fund/%s/" % (SITE, f["slug"]) for f in funds]

@@ -111,7 +111,7 @@ function nfoCard(n){var st=nfoState(n),lv=nfoLive(n),web=nfoWeb(n);
   if(web)return "<a class=\"nfoc\" href=\""+esc(web)+"\" target=\"_blank\" rel=\"noopener noreferrer\">"+body+"</a>";
   return "<div class=\"nfoc\">"+body+"</div>"}
 function renderNfo(){var el=$("nfoList");if(!el)return;
-  if(!S.nfo){el.innerHTML="<div class=\"empty\">Loading…</div>";return}
+  if(!S.nfo){if(!el.querySelector(".nfoc"))el.innerHTML="<div class=\"empty\">Loading…</div>";return}
   if(!S.nfo.length){el.innerHTML="<div class=\"empty\">No new fund offers are listed right now.</div>";return}
   var op=[],cl=[],lv=[];nfoAll().forEach(function(n){var st=nfoState(n);(st==="open"?op:st==="live"?lv:cl).push(n)});
   op.sort(function(a,b){return a.closes<b.closes?-1:1});cl.sort(function(a,b){return (b.closes||"")<(a.closes||"")?-1:1});
@@ -1132,7 +1132,7 @@ function newsHay(n){return n._t||(n._t=newsNorm((n.h||"")+" "+(n.w||"")+" "+(n.c
 function newsNorm(t){var x=String(t||"").toLowerCase();try{x=x.normalize("NFKD").replace(/[\u0300-\u036f]/g,"")}catch(e){}return x}
 function renderNews(){
   var b=$("newsAll");if(!b)return;
-  if(S.news==null){b.innerHTML="<div class=\"empty\">Loading news…</div>";loadNews();return}
+  if(S.news==null){if(!b.querySelector(".nws"))b.innerHTML="<div class=\"empty\">Loading news…</div>";loadNews();return}
   if(!S.news.length){b.innerHTML=""+(S.newsErr?emp("error","The SIF News sheet could not be read."):emp("empty-box","No news yet."));return}
   var yrs={},ms={};S.news.forEach(function(n){var y=n.d.slice(0,4);yrs[y]=1;(ms[y]=ms[y]||{})[n.d.slice(5,7)]=1});
   var yl=Object.keys(yrs).sort().reverse(),nf=S.nf=S.nf||{};

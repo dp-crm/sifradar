@@ -9,6 +9,7 @@ on:
       - 'data/factsheet.json'
       - 'data/news.json'
       - 'data/reports.json'
+      - 'data/nfo.json'
       - 'scripts/build_fund_pages.py'
   workflow_dispatch: {}
 permissions:
@@ -36,5 +37,5 @@ jobs:
         run: |
           git config user.name "fund-pages-bot"
           git config user.email "fund-pages-bot@users.noreply.github.com"
-          git add fund funds sif-expense-ratio sif-glossary industry-aum sitemap.xml data/sif-list.csv data/mixlab.json data/alerts.json
+          git add fund funds fund-houses live-strategies sif-news nfo sif-expense-ratio sif-glossary industry-aum sitemap.xml data/sif-list.csv data/mixlab.json data/alerts.json
           git diff --cached --quiet || (git commit -m "Fund pages $(date -u +%F)" && git pull --rebase && git push)
