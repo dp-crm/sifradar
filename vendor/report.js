@@ -5,8 +5,8 @@
 var W=1240,H=1754,NAVY="#0c2747",DEEP="#081c33",TEAL="#0b6e6e",TD="#0b5558",MINT="#46c9bd",INK="#14282a",MUT="#566362",LINE="#dde4e8",SOFT="#f4f8f9",HEAD="#dfeaf0",GOLD="#d9a63a",GOLDT="#fbf3dd",GOLDI="#8a5a00",GOOD="#0f7a49",BAD="#b3382c";
 var QT={1:"#ddf0e5",2:"#dcefee",3:"#f7ecd2",4:"#f7dedb"},QC={1:GOOD,2:TEAL,3:GOLDI,4:BAD};
 var FC=["#0b8f86","#17335f","#c98a12","#7a4bb5"],FT=["#e3f4f1","#e8eef7","#fbf3dd","#f1eaf9"];
-/* AMFI Master Circular for MF Distributors (Jan 2026), clauses 1.3.6 and 3.6.1: this exact line with the name and ARN, at 12 pt or more (25 units = 12 pt on A4) */
-var AMFI="AMFI Registered Mutual Fund Distributor & SIF Distributor",OWN="Deep Pocket Fintech Pvt Ltd  |  ARN-281808";
+/* AMFI Master Circular for MF Distributors (Jan 2026), clause 1.3.6: this exact line with the name and ARN, at 12 pt or more (25 units = 12 pt on A4) */
+var AMFI="AMFI Registered Mutual Fund Distributor",OWN="Deep Pocket Fintech Pvt Ltd  |  ARN-281808";
 var RISK="Investments in Specialized Investment Fund involves relatively higher risk including potential loss of capital, liquidity risk and market volatility. Please read all investment strategy related documents carefully before making the investment decision.";
 var PFP="Consult your Personal Finance Professional (PFP) before taking a decision.";
 var NUM=/^(\u20b9\s?|Rs\.? ?)?[+\-\u2212]?\d[\d,]*(\.\d+)?(%| Cr)?$/;

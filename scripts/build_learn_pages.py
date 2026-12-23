@@ -378,7 +378,7 @@ def about_inner():
     h += '<p><strong>Our philosophy:</strong> %s</p>' % esc(PHILOSOPHY)
     h += ('<h2>Founder</h2><p><strong>%s</strong>, Founder and CEO, %s.<br>'
           '<a href="%s" target="_blank" rel="me noopener noreferrer">LinkedIn profile</a></p>' % (AUTHOR, esc(COMPANY_NAME), LINKEDIN))
-    h += ('<h2>Owner and contact</h2><p>%s, ARN-281808. AMFI Registered Mutual Fund Distributor &amp; SIF Distributor.</p>'
+    h += ('<h2>Owner and contact</h2><p>%s, ARN-281808. AMFI Registered Mutual Fund Distributor.</p>'
           '<p>Questions or corrections: use <a href="/feedback/">Feedback and grievances</a>, or '
           '<a href="https://wa.me/919943697216?text=Hi%%2C%%20I%%20was%%20on%%20SIF%%20Radar%%20and%%20would%%20like%%20to%%20talk%%20to%%20someone." '
           'target="_blank" rel="noopener noreferrer">talk to a person on WhatsApp</a>.</p>' % OWNER_NAME)

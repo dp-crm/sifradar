@@ -72,7 +72,7 @@ def main():
         T(714, y, n, F(B, 20), "#14282a"); T(1132, y, "Rs " + inr(a) + " Cr", F(M, 20), "#14282a", "ra")
         R(714, y + 30, 418, 10, "#dfeaf0", 5); R(714, y + 30, max(10, 418 * a / mh), 10, "#0b6e6e", 5)
     T(690, 580, "For education only, not a recommendation.", F(N, 15), "#566362", "lm")
-    R(0, 596, 1200, 34, "#081c33", 0); T(44, 613, "AMFI Registered Mutual Fund Distributor & SIF Distributor", F(B, 21), "#ffffff", "lm"); T(1156, 613, "Deep Pocket Fintech Pvt Ltd | ARN-281808", F(N, 17), "#ffffff", "rm")
+    R(0, 596, 1200, 34, "#081c33", 0); T(44, 613, "AMFI Registered Mutual Fund Distributor", F(B, 21), "#ffffff", "lm"); T(1156, 613, "Deep Pocket Fintech Pvt Ltd | ARN-281808", F(N, 17), "#ffffff", "rm")
     im = im.resize((1200, 630), Image.LANCZOS).quantize(128)
     os.makedirs(os.path.dirname(OUT), exist_ok=True); im.save(OUT)
     print("built industry AUM link picture for", lab)
