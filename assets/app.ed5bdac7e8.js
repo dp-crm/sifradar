@@ -498,6 +498,8 @@ var AMCL={"Altiva SIF":"edelweiss-clean-mark.webp","Apex SIF":"aditya-birla-sun-
 function lgk(k){var f=AMCL[k];return f?"<img class=\"lg\" src=\""+BASE+"/img/amc/"+f+"\" alt=\"\" width=\"20\" height=\"20\" loading=\"lazy\" decoding=\"async\">":""}
 function lg(r){return r?lgk(r.sif):""}
 function houseOf(r){var k=r&&r.sif,h=(S.houses&&S.houses[k])||HOUSES[k];return h?{full:h[0],short:h[1]||h[0]}:null}
+/* the mutual fund house behind a SIF, in brackets after the fund name in search lists */
+function amcTag(r){var h=houseOf(r);return h?' <i class="amc">('+esc(h.full)+')</i>':''}
 function peerOf(r){var k=skey(r.name);return S.tags[k]||PEER[k]||null}
 function lastCompleteKey(){var d=new Date(),y=d.getUTCFullYear(),m=d.getUTCMonth();m--;if(m<0){m=11;y--}return y+"-"+(m<9?"0":"")+(m+1)}
 function latestQ(r){
@@ -1345,9 +1347,9 @@ function briefText(rows){
 function addBar(){var full=S.short.length>=CMPMAX;
   return "<div class=\"cmpadd\"><button type=\"button\" class=\"btn btn-p\" id=\"cmpAddBtn\""+(full?" disabled":"")+" aria-expanded=\""+(S.addOpen&&!full?"true":"false")+"\">+ Add fund</button><span class=\"note\">"+S.short.length+" of "+CMPMAX+" added"+(full?". Remove one to add another.":"")+"</span>"
    +"<div id=\"cmpPanel\" class=\"cmppanel\" "+(S.addOpen&&!full?"":"hidden")+"><input id=\"cmpQ\" type=\"search\" placeholder=\"Search scheme or fund house\" aria-label=\"Search schemes to add\" autocomplete=\"off\"><div id=\"cmpList\" class=\"cmplist\"></div></div></div>"}
-function addFill(){var l=$("cmpList");if(!l)return;var q=(S.addQ||"").trim().toLowerCase();
-  var list=peers().filter(function(r){return S.short.indexOf(r.id)<0&&(!q||(r.name+" "+r.sif+" "+r.cat).toLowerCase().indexOf(q)>=0)});
-  l.innerHTML=list.length?list.map(function(r){return "<button type=\"button\" class=\"cmpitem\" data-add=\""+esc(r.id)+"\"><b>"+lg(r)+esc(shortName(r.name))+"</b>"+staleChip(r)+"<span class=\"note\">"+esc(r.cat)+"</span></button>"}).join(""):"<div class=\"note\" style=\"padding:8px\">No schemes found.</div>"}
+function addFill(){var l=$("cmpList");if(!l)return;var ws=newsNorm(S.addQ||"").trim().split(/\s+/).filter(Boolean);
+  var list=peers().filter(function(r){if(S.short.indexOf(r.id)>=0)return false;var h=houseOf(r),t=newsNorm(r.name+" "+shortName(r.name)+" "+r.sif+" "+r.cat+" "+(h?h.full+" "+h.short:""));return ws.every(function(w){return t.indexOf(w)>=0})});
+  l.innerHTML=list.length?list.map(function(r){return "<button type=\"button\" class=\"cmpitem\" data-add=\""+esc(r.id)+"\"><b>"+lg(r)+esc(gpCase(shNm(r)))+amcTag(r)+"</b>"+staleChip(r)+"<span class=\"note\">"+esc(r.cat)+"</span></button>"}).join(""):"<div class=\"note\" style=\"padding:8px\">No schemes found.</div>"}
 function addInit(){var q=$("cmpQ");if(!q)return;q.value=S.addQ||"";addFill();if(S.addOpen&&S.short.length<CMPMAX&&S.addFocus){q.focus();S.addFocus=false}}
 /* Return vs risk for the selected funds only (same method as the Fund Personality map): across = return over the period, up = yearly standard deviation of daily NAV moves */
 function cmpRkBest(rows){var best=-1,n=rows.length;for(var i=SC_P.length-1;i>=0;i--){var c=scPtsOf(rows,i).length;if(c===n)return i;if(best<0&&c>=2)best=i}return best}
@@ -1887,7 +1889,7 @@ function goTo(t,id){ngClose();menuOpen(false);
   var go=function(){var e=$(id);if(e){e.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"})}};
   if(S.tab!==t){setTab(t);setTimeout(go,120)}else go()}
 /* page titles for the browser tab and Google; scripts/sync_routes.py copies the same titles into each page file */
-var PTT={"boards": "SIF Radar | Specialised Investment Funds: NAV, returns, ranking", "quart": "SIF funds performance: returns and monthly ranking | SIF Radar", "screen": "SIF screener: filter every SIF by category, return and risk | SIF Radar", "labs": "SIF Lab: simple tools to understand SIFs | SIF Radar", "cush": "Fall Cushion: how much SIFs fall when markets fall | SIF Radar", "pain": "₹10 lakh Pain Meter: the worst dip of every SIF | SIF Radar", "persona": "Fund Personality: return and risk of every SIF | SIF Radar", "find": "Find My SIF: see which SIF strategies fit your style | SIF Radar", "news": "SIF news today: SEBI, AMFI and fund house updates | SIF Radar", "nfo": "SIF NFO list: new SIF funds open now, with dates | SIF Radar", "whatif": "What if I had invested in a SIF? Past value calculator | SIF Radar", "short": "SIF funds comparison: returns, risk and rank | SIF Radar", "feedback": "Feedback and suggestions | SIF Radar", "strats": "Live SIF strategies in India: full list | SIF Radar", "houses": "SIF brands list: Altiva, iSIF, qsif, Magnum and more | SIF Radar", "aum": "SIF industry AUM: monthly size, inflow and fund houses | SIF Radar"};
+var PTT={"boards": "SIF Radar | Specialised Investment Funds: NAV, returns, ranking", "quart": "SIF funds returns in India: performance and ranking | SIF Radar", "screen": "SIF screener: filter every SIF by category, return and risk | SIF Radar", "labs": "SIF Lab: simple tools to understand SIFs | SIF Radar", "cush": "Fall Cushion: how much SIFs fall when markets fall | SIF Radar", "pain": "₹10 lakh Pain Meter: the worst dip of every SIF | SIF Radar", "persona": "Fund Personality: return and risk of every SIF | SIF Radar", "find": "Find My SIF: see which SIF strategies fit your style | SIF Radar", "news": "SIF news today: SEBI, AMFI and fund house updates | SIF Radar", "nfo": "SIF NFO list: new SIF funds open now, with dates | SIF Radar", "whatif": "What if I had invested in a SIF? Past value calculator | SIF Radar", "short": "SIF funds comparison: returns, risk and rank | SIF Radar", "feedback": "Feedback and suggestions | SIF Radar", "strats": "Live SIF strategies in India: full list | SIF Radar", "houses": "SIF brands list: Altiva, iSIF, qsif, Magnum and more | SIF Radar", "aum": "SIF industry AUM: monthly size, inflow and fund houses | SIF Radar"};if(/\/industry-aum\/?$/.test(location.pathname)&&/^SIF AUM /.test(document.title))PTT.aum=document.title;   /* build_fund_pages.py puts the latest AMFI month in the title */
 var PGT={quart:"SIF Performance: monthly ranking",screen:"SIF Screener",labs:"SIF Lab",cush:"Fall Cushion",pain:"\u20b910 lakh Pain Meter",persona:"Fund Personality",find:"Find My SIF",news:"SIF News",nfo:"SIF NFOs",whatif:"What if I had invested?",short:"Compare SIFs",feedback:"Feedback",strats:"Live SIF strategies",houses:"SIF fund houses",aum:"SIF industry AUM"};
 function setTab(t,noPush){
   document.documentElement.removeAttribute("data-rt");
@@ -2517,15 +2519,16 @@ document.addEventListener("click",function(ev){
   p.querySelector("[data-ics]").onclick=function(){var es=function(v){return v.replace(/\\/g,"\\\\").replace(/[,;]/g,"\\$&")},ln=function(v){var o="";while(v.length>60){o+=v.slice(0,60)+"\r\n ";v=v.slice(60)}return o+v},
       ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SIF Radar//NFO//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+c.a+"-"+n.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"@sifradar.in","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d{3}/g,""),"DTSTART;VALUE=DATE:"+c.a,"DTEND;VALUE=DATE:"+c.b,"SUMMARY:"+es(c.t),"DESCRIPTION:"+es(c.d),"URL:"+SH.URL+"/nfo/","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+es(c.t),"TRIGGER:-PT15H","END:VALARM","END:VEVENT","END:VCALENDAR"].map(ln).join("\r\n")+"\r\n";
     ptSave(new Blob([ics],{type:"text/calendar"}),"SIF-NFO-"+c.a+".ics");p.remove();cmpToast("Open the saved file to add it to your calendar.")}},true);
-/* radar message: blip({t: first line, s: second line, go: what a tap does}). Opens for 9 seconds, rests as a dot for one minute (a tap opens it again), then leaves. */
+/* radar message: blip({k: short name for the anonymous count, t: first line, s: second line, go: what a tap does}). Opens for 9 seconds, rests as a dot for one minute (a tap opens it again), then leaves. */
 var BLT=0;
 function blip(o){
+  var seen=0;function cnt(a){if(o.k)track("msg",a+"-"+o.k)}
   var old=$("blip");if(old)old.remove();clearTimeout(BLT);var H=document.documentElement,d=document.createElement("div");d.id="blip";d.setAttribute("role","status");
   d.innerHTML='<button type="button" class="bgo" aria-label="'+esc(o.t+". "+o.s)+'"><svg class="rad" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="var(--blip-a)" stroke-opacity=".5"><circle cx="26" cy="26" r="21"/><circle cx="26" cy="26" r="11"/></g><g class="swp"><path d="M26 26V5A21 21 0 0 0 9.5 13Z" fill="var(--blip-a)" opacity=".35"/><path d="M26 26V5" stroke="var(--blip-a)" stroke-width="2"/></g><circle class="dot" cx="35" cy="17" r="3.5" fill="var(--blip-d)"/><circle cx="26" cy="26" r="2" fill="var(--blip-t)"/></svg><span class="btx"><b>'+esc(o.t)+'</b><small>'+esc(o.s)+'</small></span></button><button type="button" class="blx" aria-label="Close">\u2715</button>';
   function off(){clearTimeout(BLT);H.classList.remove("blipo");d.classList.add("bye");setTimeout(function(){d.remove()},300)}
-  function open(){clearTimeout(BLT);d.classList.add("open");H.classList.add("blipo");d.querySelector(".blx").tabIndex=0;BLT=setTimeout(rest,9000)}
+  function open(){clearTimeout(BLT);if(!seen){seen=1;cnt("see")}d.classList.add("open");H.classList.add("blipo");d.querySelector(".blx").tabIndex=0;BLT=setTimeout(rest,9000)}
   function rest(){if(d.contains(document.activeElement)&&d.matches(":focus-within:has(:focus-visible)")){BLT=setTimeout(rest,5000);return}d.classList.remove("open");H.classList.remove("blipo");d.querySelector(".blx").tabIndex=-1;BLT=setTimeout(off,60000)}
-  d.querySelector(".bgo").onclick=function(){if(!d.classList.contains("open")){open();return}off();o.go()};d.querySelector(".blx").onclick=off;
+  d.querySelector(".bgo").onclick=function(){if(!d.classList.contains("open")){open();return}cnt("tap");off();o.go()};d.querySelector(".blx").onclick=function(){cnt("close");off()};
   document.body.appendChild(d);BLT=setTimeout(open,700);return d}
 /* one gentle hint about saving funds: first visit only, once, and never for anyone who has a saved fund */
 (function(){
@@ -2534,7 +2537,7 @@ function blip(o){
     var p=$("chatPanel"),cn=$("cmpToast");if(tries<2||document.hidden||!/^(boards|quart|screen|fund)$/.test(S.tab)||!S.rows.length||(p&&!p.hidden)||(cn&&!cn.hidden)||!$("legal").hidden)return;
     clearInterval(iv);try{localStorage.setItem("sifHint","1")}catch(e){}
     var hl=function(){document.documentElement.classList.add("svh");setTimeout(function(){document.documentElement.classList.remove("svh")},5000)};
-    blip({t:"Follow your favourite funds",s:"Tap the \u2606 star to save a fund",go:function(){var f=S.tab==="fund"&&$("saveFund");if(f){f.scrollIntoView({block:"center",behavior:"smooth"});hl();return}if(S.tab!=="boards")setTab("boards");setTimeout(function(){var t=$("top3");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});hl()},250)}});},3000);
+    blip({k:"save",t:"Follow your favourite funds",s:"Tap the \u2606 star to save a fund",go:function(){var f=S.tab==="fund"&&$("saveFund");if(f){f.scrollIntoView({block:"center",behavior:"smooth"});hl();return}if(S.tab!=="boards")setTab("boards");setTimeout(function(){var t=$("top3");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});hl()},250)}});},3000);
 })();
 /* ---------- home page tiles: full pages (/live-strategies/ and /fund-houses/) for the lists of live strategies and fund houses (18 Dec 2026) ---------- */
 S.gp={k:null,sort:{strat:{k:"n",d:1},house:{k:"cnt",d:-1}}};
@@ -2763,8 +2766,8 @@ function bind(){
       out.nf=nfoAll().filter(function(n){return nfoState(n)!=="live"&&hit(T(n.name+" "+(n.house||"")+" "+n.brand+" nfo new fund offer"),ws)}).slice(0,4);
       out.p=pages(ws);
       out.f.sort(function(a,b){return b.sc-a.sc||b.w-a.w||a.nm.localeCompare(b.nm)});out.fAll=out.f.length;out.f=out.f.slice(0,6);
-      var hm={};peers().forEach(function(r){var hs=houseOf(r),k=hs?hs.short:"Other";var o=hm[k]||(hm[k]={k:k,full:hs?hs.full:"Other",n:0});o.n++});
-      Object.keys(hm).forEach(function(k){var o=hm[k];if(hit(T(o.k+" "+o.full),ws))out.h.push(o)});
+      var hm={};peers().forEach(function(r){var hs=houseOf(r),k=hs?hs.short:"Other";var o=hm[k]||(hm[k]={k:k,full:hs?hs.full:"Other",n:0,b:""});o.n++;if(o.b.indexOf(r.sif)<0)o.b+=" "+r.sif});
+      Object.keys(hm).forEach(function(k){var o=hm[k];if(hit(T(o.k+" "+o.full+o.b),ws))out.h.push(o)});
       out.h.sort(function(a,b){return b.n-a.n}).splice(3);
       if(S.news){var all=S.news.filter(function(n,i){return hit(newsHay(n),ws)});out.nAll=all.length;out.n=all.slice(0,5)}
       return out}
@@ -2774,7 +2777,7 @@ function bind(){
       if(q.length<1){box.hidden=true;inp.setAttribute("aria-expanded","false");return}
       var o=run(q),h="";
       if(!o.f.length)h+=g("Funds")+'<div class="dn">No fund matches</div>';
-      if(o.f.length){h+=g("Funds");o.f.forEach(function(x){var r=x.r,q=latestQ(r),cb=cBadge(consOf(r));items.push({t:"f",id:r.id});h+='<div class="dfw"><button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><span class="dtop"><b>'+lg(r)+esc(shortName(r.name))+'</b><span class="dbd">'+(q?'<span class="dk">Rank</span><span class="qb" data-q="'+q.q+'">'+QW[q.q]+'</span>':'')+(cb?'<span class="dk">Consistency</span>'+cb:'')+'</span></span>'+(x.hd?holdTag(x.hd,r):'')+'</button>'+starH(r.id)+'</div>'});
+      if(o.f.length){h+=g("Funds");o.f.forEach(function(x){var r=x.r,q=latestQ(r),cb=cBadge(consOf(r));items.push({t:"f",id:r.id});h+='<div class="dfw"><button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><span class="dtop"><b>'+lg(r)+esc(gpCase(shNm(r)))+amcTag(r)+'</b><span class="dbd">'+(q?'<span class="dk">Rank</span><span class="qb" data-q="'+q.q+'">'+QW[q.q]+'</span>':'')+(cb?'<span class="dk">Consistency</span>'+cb:'')+'</span></span>'+(x.hd?holdTag(x.hd,r):'')+'</button>'+starH(r.id)+'</div>'});
         if(o.fAll>o.f.length){items.push({t:"fa",q:q});h+='<button type="button" class="di more" role="option" data-i="'+(items.length-1)+'">See all '+o.fAll+' matching funds</button>'}}
       if(o.nf&&o.nf.length){h+=g("New fund offers");o.nf.forEach(function(n){var st=nfoState(n);items.push({t:"nf"});h+='<button type="button" class="di" role="option" data-i="'+(items.length-1)+'"><span class="dtop"><b>'+esc(n.name)+'</b><span class="dbd">'+nfoChip(st)+'</span></span><span>'+esc((n.house||"")+(n.closes?" · "+(st==="open"?"closes ":"closed ")+fdate(n.closes):""))+'</span></button>'})}
       if(!o.h.length)h+=g("Fund houses")+'<div class="dn">No fund house matches</div>';
@@ -2919,8 +2922,8 @@ bind();bindX();
     if(!document.documentElement.classList.contains("mm")||CARD||ssGet("sifCard")||document.getElementById("instCard")||document.getElementById("blip")||!instDue())return true;
     if(instBusy()||document.getElementById("alBox"))return false;
     var bell=nudge()==="bell";cardUp();try{localStorage.setItem("sifInstDay",new Date().toDateString())}catch(e){}
-    if(bell)blip({t:"Get important SIF updates",s:"Switch on alerts, 2 a week at most",go:alOpen});
-    else blip({t:"Keep SIF Radar one tap away",s:"Add it to your home screen",go:function(){if(dp){var p=dp;dp=null;p.prompt();return}instCard()}});return true;
+    if(bell)blip({k:"alerts",t:"Get important SIF updates",s:"Switch on alerts, 2 a week at most",go:alOpen});
+    else blip({k:"home",t:"Keep SIF Radar one tap away",s:"Add it to your home screen",go:function(){if(dp){var p=dp;dp=null;p.prompt();return}instCard()}});return true;
   }catch(e){return true}}
   function instCard(){
     var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|Instagram|LinkedInApp|WhatsApp|; wv\)/i.test(ua);
@@ -2943,7 +2946,7 @@ bind();bindX();
       if(instBusy()){if(n<6)setTimeout(function(){monthCard(n+1)},10000);return}
       var mn=NEWS_MON[+e.m.slice(5)-1];
       cardUp();try{localStorage.setItem("sifMonth",e.m)}catch(x){}
-      blip({t:mn+" ranks are out",s:"See the fund of the month",go:fomGo});
+      blip({k:"month",t:mn+" ranks are out",s:"See the fund of the month",go:fomGo});
     }).catch(function(){cards(0,1)});
     return true;
   }
@@ -2962,7 +2965,7 @@ bind();bindX();
       if(S.tab!=="fund"||S.short.length||CARD||document.getElementById("instCard"))return;
       if(instBusy()||document.getElementById("blip")){if(n<6)go(n+1);return}
       cardUp();try{localStorage.setItem("sifCmpTip",String(Date.now()))}catch(e){}
-      blip({t:"Compare these "+same.length+" funds?",s:g.cat+", side by side",go:function(){S.short=same.map(function(x){return inPlan(x.id)});saveShort();cmpSync();track("cmp","tip");setTab("short");window.scrollTo(0,0)}});
+      blip({k:"compare",t:"Compare these "+same.length+" funds?",s:g.cat+", side by side",go:function(){S.short=same.map(function(x){return inPlan(x.id)});saveShort();cmpSync();track("cmp","tip");setTab("short");window.scrollTo(0,0)}});
     },n?6000:4000)})(0);
   };
   /* opens Home at "Fund of the month"; waits until the list is ready so the page does not move afterwards */
