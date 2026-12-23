@@ -1565,6 +1565,8 @@ var LV_KEY="sifLV",LV_NOW="sifLVnow",LV={p:null,ev:null,off:false,busy:false};
 try{localStorage.removeItem("sifSeen")}catch(e){}
 function lvRead(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
 function lvStart(isNew){   /* called once per page load; a new visit moves the last snapshot into place for comparing */
+  /* phones keep a tab open for days: a new visit in the same tab starts fresh */
+  if(isNew)["sifLVx","sifCard","sifOpened"].forEach(function(k){try{sessionStorage.removeItem(k)}catch(e){}});
   try{if(isNew){var a=lvRead(LV_KEY);if(a&&a.t&&a.n)localStorage.setItem(LV_NOW,JSON.stringify(a));else localStorage.removeItem(LV_NOW)}LV.p=lvRead(LV_NOW)}catch(e){}
 }
 function lvBest(){var b=null;S.rows.forEach(function(r){var t=pd(r.navDate);if(t&&(!b||+t>b.t))b={t:+t,d:r.navDate}});return b}
@@ -2058,7 +2060,7 @@ var STARP="<path d=\"M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3
 function icoB(p,x){return "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">"+p+"</svg>"+(x||"")}
 function fsecH(k,t,hint,body){var o=!!S.fopen[k];return "<section class=\"fsec\" data-k=\""+k+"\"><div class=\"fsec-h\"><label class=\"fck\" title=\"Include in the PDF\"><input type=\"checkbox\" data-fk=\""+k+"\""+(S.fsel[k]?" checked":"")+" aria-label=\"Include "+t+" in the PDF\"></label><button type=\"button\" class=\"fsec-b\" aria-expanded=\""+o+"\" aria-controls=\"fs-"+k+"\"><h2>"+t+"</h2><span class=\"fhint\">"+(hint||"")+"</span><i class=\"fchv\" aria-hidden=\"true\"></i></button></div><div class=\"fsec-c\" id=\"fs-"+k+"\""+(o?"":" hidden")+">"+body+"</div></section>"}
 async function renderFund(id){
-  var r=S.rows.find(function(x){return x.id===id});if(!r)return;if(S.detId!==id)track("open",id);S.detId=id;
+  var r=S.rows.find(function(x){return x.id===id});if(!r)return;if(S.detId!==id)track("open",id);S.detId=id;if(S.cmpTip)S.cmpTip(r);
   await loadFs();if(S.detId!==id||S.tab!=="fund")return;
   var rk=S.risk[id]||{};
   var hs=houseOf(r),cc=cons(r.id),lq=latestQ(r),ag=ageInfo(r);
@@ -2465,7 +2467,7 @@ function ptMon(){var m={},b="";Object.keys(S.fs||{}).forEach(function(k){var x=S
 /* which icons a page shows: pages that are only text have just the link */
 function ptHas(){var t=S.tab,p=location.pathname.replace(/\/+$/,"");if(t==="fund")return /\/(fund\/[^\/]+|funds|sif-expense-ratio|mixlab)$/.test(p);if(t==="boards")return svGet().length>0;return /^(short|screen|quart|find|whatif|cush|pain|persona|aum|strats|houses|nfo)$/.test(t)}
 function ptApp(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
-function ptBar(){var b=$("pgt");if(!b)return;var on=ptHas();[].forEach.call(b.querySelectorAll('[data-pt="pic"],[data-pt="pdf"]'),function(x){x.hidden=!on});$("pgBack").hidden=!(ptApp()&&S.tab!=="boards")}
+function ptBar(){var b=$("pgt");if(!b)return;var on=ptHas();[].forEach.call(b.querySelectorAll('[data-pt="pic"],[data-pt="pdf"]'),function(x){x.hidden=!on});b.hidden=S.tab==="boards";$("pgBack").hidden=!(ptApp()&&S.tab!=="boards")}
 async function ptCanvas(d,w,h,k,draw){await Promise.all([shFonts(),loadQr()]);var R=await loadRep(),cv=document.createElement("canvas");cv.width=w*k;cv.height=h*k;var c=cv.getContext("2d");c.scale(k,k);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";draw(R,R.canvas(c),c);return cv}
 function ptBlob(cv,q){return new Promise(function(ok,no){cv.toBlob(function(b){b?ok(b):no(new Error("img"))},"image/jpeg",q)})}
 async function ptGo(btn){
@@ -2511,16 +2513,24 @@ document.addEventListener("click",function(ev){
   p.querySelector("[data-ics]").onclick=function(){var es=function(v){return v.replace(/\\/g,"\\\\").replace(/[,;]/g,"\\$&")},ln=function(v){var o="";while(v.length>60){o+=v.slice(0,60)+"\r\n ";v=v.slice(60)}return o+v},
       ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//SIF Radar//NFO//EN","CALSCALE:GREGORIAN","METHOD:PUBLISH","BEGIN:VEVENT","UID:"+c.a+"-"+n.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")+"@sifradar.in","DTSTAMP:"+new Date().toISOString().replace(/[-:]|\.\d{3}/g,""),"DTSTART;VALUE=DATE:"+c.a,"DTEND;VALUE=DATE:"+c.b,"SUMMARY:"+es(c.t),"DESCRIPTION:"+es(c.d),"URL:"+SH.URL+"/nfo/","BEGIN:VALARM","ACTION:DISPLAY","DESCRIPTION:"+es(c.t),"TRIGGER:-PT15H","END:VALARM","END:VEVENT","END:VCALENDAR"].map(ln).join("\r\n")+"\r\n";
     ptSave(new Blob([ics],{type:"text/calendar"}),"SIF-NFO-"+c.a+".ics");p.remove();cmpToast("Open the saved file to add it to your calendar.")}},true);
+/* radar message: blip({t: first line, s: second line, go: what a tap does}). Opens for 9 seconds, rests as a dot for one minute (a tap opens it again), then leaves. */
+var BLT=0;
+function blip(o){
+  var old=$("blip");if(old)old.remove();clearTimeout(BLT);var H=document.documentElement,d=document.createElement("div");d.id="blip";d.setAttribute("role","status");
+  d.innerHTML='<button type="button" class="bgo" aria-label="'+esc(o.t+". "+o.s)+'"><svg class="rad" viewBox="0 0 52 52" aria-hidden="true"><g fill="none" stroke="var(--blip-a)" stroke-opacity=".5"><circle cx="26" cy="26" r="21"/><circle cx="26" cy="26" r="11"/></g><g class="swp"><path d="M26 26V5A21 21 0 0 0 9.5 13Z" fill="var(--blip-a)" opacity=".35"/><path d="M26 26V5" stroke="var(--blip-a)" stroke-width="2"/></g><circle class="dot" cx="35" cy="17" r="3.5" fill="var(--blip-d)"/><circle cx="26" cy="26" r="2" fill="var(--blip-t)"/></svg><span class="btx"><b>'+esc(o.t)+'</b><small>'+esc(o.s)+'</small></span></button><button type="button" class="blx" aria-label="Close">\u2715</button>';
+  function off(){clearTimeout(BLT);H.classList.remove("blipo");d.classList.add("bye");setTimeout(function(){d.remove()},300)}
+  function open(){clearTimeout(BLT);d.classList.add("open");H.classList.add("blipo");d.querySelector(".blx").tabIndex=0;BLT=setTimeout(rest,9000)}
+  function rest(){if(d.contains(document.activeElement)&&d.matches(":focus-within:has(:focus-visible)")){BLT=setTimeout(rest,5000);return}d.classList.remove("open");H.classList.remove("blipo");d.querySelector(".blx").tabIndex=-1;BLT=setTimeout(off,60000)}
+  d.querySelector(".bgo").onclick=function(){if(!d.classList.contains("open")){open();return}off();o.go()};d.querySelector(".blx").onclick=off;
+  document.body.appendChild(d);BLT=setTimeout(open,700);return d}
 /* one gentle hint about saving funds: first visit only, once, and never for anyone who has a saved fund */
 (function(){
   var tries=0;function ok(){try{return localStorage.getItem("sifVisits")==="1"&&!localStorage.getItem("sifHint")&&!svGet().length}catch(e){return false}}
   var iv=setInterval(function(){if(++tries>40||!ok()){clearInterval(iv);return}
     var p=$("chatPanel"),cn=$("cmpToast");if(tries<2||document.hidden||!/^(boards|quart|screen|fund)$/.test(S.tab)||!S.rows.length||(p&&!p.hidden)||(cn&&!cn.hidden)||!$("legal").hidden)return;
     clearInterval(iv);try{localStorage.setItem("sifHint","1")}catch(e){}
-    var d=document.createElement("div"),end=function(){d.remove();document.documentElement.classList.remove("svh")};d.id="svHint";d.setAttribute("role","status");
-    d.innerHTML='<span class="hs1" aria-hidden="true">\u2606</span><p><b>Follow your favourite funds</b>Tap the star on any fund to save it. Your saved funds then show first on Home.</p><button type="button" aria-label="Close"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>';
-    document.body.appendChild(d);document.documentElement.classList.add("svh");d.querySelector("button").onclick=end;setTimeout(end,14000);
-    document.addEventListener("click",function f(e){if(e.target.closest&&e.target.closest("[data-sv],#saveFund")){end();document.removeEventListener("click",f,true)}},true)},3000);
+    var hl=function(){document.documentElement.classList.add("svh");setTimeout(function(){document.documentElement.classList.remove("svh")},5000)};
+    blip({t:"Follow your favourite funds",s:"Tap the \u2606 star to save a fund",go:function(){var f=S.tab==="fund"&&$("saveFund");if(f){f.scrollIntoView({block:"center",behavior:"smooth"});hl();return}if(S.tab!=="boards")setTab("boards");setTimeout(function(){var t=$("top3");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});hl()},250)}});},3000);
 })();
 /* ---------- home page tiles: full pages (/live-strategies/ and /fund-houses/) for the lists of live strategies and fund houses (18 Dec 2026) ---------- */
 S.gp={k:null,sort:{strat:{k:"n",d:1},house:{k:"cnt",d:-1}}};
@@ -2896,8 +2906,12 @@ bind();bindX();
   function instBusy(){var a=document.activeElement,t=a&&a.tagName;return document.visibilityState!=="visible"||t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||getComputedStyle(document.body).overflow==="hidden"||[].some.call(document.querySelectorAll('[role="dialog"],[aria-modal="true"]'),function(e){return e.id!=="instCard"&&e.offsetHeight>0&&getComputedStyle(e).visibility!=="hidden"})}
   function instOk(){try{localStorage.setItem("sifInstOk","1")}catch(e){}var c=document.getElementById("instCard");if(c)c.remove()}
   function instShow(){try{
-    if(!document.documentElement.classList.contains("mm")||document.getElementById("instCard")||!instDue()||instApp())return true;
+    if(!document.documentElement.classList.contains("mm")||CARD||ssGet("sifCard")||document.getElementById("instCard")||document.getElementById("blip")||!instDue()||instApp())return true;
     if(instBusy())return false;
+    cardUp();try{localStorage.setItem("sifInstDay",new Date().toDateString())}catch(e){}
+    blip({t:"Keep SIF Radar one tap away",s:"Add it to your home screen",go:function(){if(dp){var p=dp;dp=null;p.prompt();return}instCard()}});return true;
+  }catch(e){return true}}
+  function instCard(){
     var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|Instagram|LinkedInApp|WhatsApp|; wv\)/i.test(ua);
     var up='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
     var st=dp?null:inapp?["Open the menu here and choose <b>Open in "+(ios?"Safari":"Chrome")+"</b>.","There, "+(ios?"tap <b>Share</b> "+up+", then <b>Add to Home Screen</b>.":"tap the three dots, then <b>Add to Home screen</b>.")]
@@ -2905,14 +2919,48 @@ bind();bindX();
       :["Tap the three dots at the top right.","Tap <b>Add to Home screen</b> or <b>Install app</b>."];
     var c=document.createElement("div");c.id="instCard";c.className="instn";c.setAttribute("role","region");c.setAttribute("aria-label","Add SIF Radar to your home screen");
     c.innerHTML='<button type="button" class="instx" aria-label="Close">\u2715</button><div class="insth"><img src="'+BASE+'/icons/icon-192.png" alt="" width="40" height="40"><div><b>Keep SIF Radar on your home screen</b><span>Opens in one tap, like an app. Nothing to download from a store.</span></div></div>'+(st?'<ol>'+st.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>':'')+'<div class="instb"><button type="button" class="btn" data-i="no">Later</button><button type="button" class="btn instgo" data-i="'+(dp?'go">Install':'ok">I have added it')+'</button></div>';
-    document.body.appendChild(c);try{localStorage.setItem("sifInstDay",new Date().toDateString())}catch(e){}
-    c.onclick=function(ev){var b=ev.target.closest("button");if(!b)return;if(b.dataset.i==="ok")return instOk();if(b.dataset.i==="go"&&dp){var p=dp;dp=null;p.prompt();p.userChoice.then(function(){c.remove()},function(){c.remove()});return}c.remove()};
+    document.body.appendChild(c);
+    c.onclick=function(ev){var b=ev.target.closest("button");if(!b)return;if(b.dataset.i==="ok")return instOk();if(b.dataset.i==="go"&&dp){var p=dp;dp=null;p.prompt();p.userChoice.then(function(){c.remove()},function(){c.remove()});return}c.remove()}}
+  /* once a month (23 Dec 2026): when a new month's ranks are out, returning visitors get one card that opens "Fund of the month". It takes the place of any other card on that visit, and stops 20 days after the ranks came out. */
+  function monthCard(n){
+    if(!isNew||visits<2)return false;
+    lvEvents().then(function(ev){
+      var e=ev.filter(function(x){return x.k==="rank"&&x.m}).sort(function(a,b){return a.m<b.m?1:-1})[0],age=e?(Date.parse(gpToday())-Date.parse(e.d))/864e5:99;
+      if(!e||age>20||localStorage.getItem("sifMonth")===e.m)return cards(0,1);
+      if(S.fom&&S.fom.key&&S.fom.key!==e.m)return cards(0,1);
+      if(CARD||ssGet("sifCard")||document.getElementById("instCard"))return;
+      if(instBusy()){if(n<6)setTimeout(function(){monthCard(n+1)},10000);return}
+      var mn=NEWS_MON[+e.m.slice(5)-1];
+      cardUp();try{localStorage.setItem("sifMonth",e.m)}catch(x){}
+      blip({t:mn+" ranks are out",s:"See the fund of the month",go:fomGo});
+    }).catch(function(){cards(0,1)});
     return true;
-  }catch(e){return true}}
+  }
+  /* compare tip (23 Dec 2026): after 3 different funds are opened in one sitting, offers to compare those of the same category. The list of opened funds lives only in this browser tab (or in the page's memory when the browser blocks storage) and is never sent. At most once in 7 days, and not for someone who already has funds in Compare. */
+  var OP=null,TIP=0,CARD=false;
+  function ssGet(k){try{return sessionStorage.getItem(k)}catch(e){return null}}
+  function ssSet(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}
+  function cardUp(){CARD=true;ssSet("sifCard","1")}
+  S.cmpTip=function(r){
+    var g=regRow(r);if(!OP){try{OP=JSON.parse(ssGet("sifOpened")||"[]")}catch(e){}if(!Array.isArray(OP))OP=[]}
+    OP=OP.filter(function(x){return x!==g.id});OP.unshift(g.id);OP=OP.slice(0,12);ssSet("sifOpened",JSON.stringify(OP));
+    clearTimeout(TIP);if(OP.length<3||S.short.length||CARD||ssGet("sifCard"))return;
+    try{if(Date.now()-(+localStorage.getItem("sifCmpTip")||0)<6048e5)return}catch(e){}
+    var same=OP.map(function(id){return S.rows.find(function(x){return x.id===id})}).filter(function(x){return x&&x.cat===g.cat}).slice(0,3);if(same.length<2)return;
+    (function go(n){TIP=setTimeout(function(){
+      if(S.tab!=="fund"||S.short.length||CARD||document.getElementById("instCard"))return;
+      if(instBusy()||document.getElementById("blip")){if(n<6)go(n+1);return}
+      cardUp();try{localStorage.setItem("sifCmpTip",String(Date.now()))}catch(e){}
+      blip({t:"Compare these "+same.length+" funds?",s:"The "+g.cat+" funds you opened",go:function(){S.short=same.map(function(x){return inPlan(x.id)});saveShort();cmpSync();track("cmp","tip");setTab("short");window.scrollTo(0,0)}});
+    },n?6000:4000)})(0);
+  };
+  /* opens Home at "Fund of the month"; waits until the list is ready so the page does not move afterwards */
+  function fomGo(){if(S.tab!=="boards")setTab("boards");(function go(n){var t=$("topland");if((!t||!S.fom||!S.rows.length||!LV.done)&&n<30){setTimeout(function(){go(n+1)},150);return}if(t)setTimeout(function(){t.scrollIntoView({block:"start",behavior:"smooth"})},80)})(0)}
   window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(ib)ib.hidden=false;try{localStorage.removeItem("sifInstOk")}catch(x){}});
   window.addEventListener("appinstalled",function(){track("install","");dp=null;if(ib)ib.hidden=true;instOk()});
   /* wait until the person has had time to read; if something else is open, try again a little later, then leave it for the next due visit */
-  if(instDue())(function go(n){setTimeout(function(){if(!instShow()&&n<6)go(n+1)},n?10000:15000)})(0);
+  function cards(n,now){if(instDue())setTimeout(function(){if(!instShow()&&n<6)cards(n+1)},now?0:10000)}
+  setTimeout(function(){if(!monthCard(0))cards(0,1)},15000);
   if(ib)ib.addEventListener("click",function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;ib.hidden=true})});
   document.addEventListener("keydown",function(e){
     if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey)return;
