@@ -531,7 +531,7 @@ const BASEP=/^\/sifradar(\/|$)/.test(location.pathname)?"/sifradar":"";
 function dlBlob(blob,name){const a=document.createElement("a"),u=URL.createObjectURL(blob);a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(u);a.remove()},4000)}
 const fname=R=>"SIFRadar-MIXLAB-"+R.sim.dates[R.sim.dates.length-1]+".";
 function loadOne(src,ok){return new Promise((y,n)=>{if(ok())return y();const sc=document.createElement("script");sc.src=BASEP+src;sc.onload=()=>ok()?y():n(new Error(src));sc.onerror=()=>n(new Error(src));document.head.appendChild(sc)})}
-const loadKit=()=>Promise.all([loadOne("/vendor/report.js?v=11",()=>window.SIFREP&&window.SIFREP.mixPic),loadOne("/vendor/qrcode.min.js",()=>window.qrcode),document.fonts.load("700 19px Inter","A1\u20b9"),document.fonts.load("500 11px 'IBM Plex Mono'","A1\u20b9"),document.fonts.load("600 21px 'Source Serif 4'")]);
+const loadKit=()=>Promise.all([loadOne("/vendor/report.js?v=12",()=>window.SIFREP&&window.SIFREP.mixPic),loadOne("/vendor/qrcode.min.js",()=>window.qrcode),document.fonts.load("700 19px Inter","A1\u20b9"),document.fonts.load("500 11px 'IBM Plex Mono'","A1\u20b9"),document.fonts.load("600 21px 'Source Serif 4'")]);
 /* every number of the picture and the PDF, taken from the same results the page shows */
 function mixFacts(R){const{sch,w,st,sim,fst}=R,bm=(G||S).bm,fsx=sch.map(s=>D.fs[s.id]||{}),ms=d=>Date.parse(d+"T00:00:00Z"),P=v=>v==null||Number.isNaN(v)?null:v*100;
  const cols=[st].concat(fst),row=k=>{const d=TR[k];return [d.l+(d.star&&st.short?" *":""),cols.map(o=>{const v=d.f(o);return v==null||Number.isNaN(v)?["n/a"]:[String(d.fmt(v)).replace(/\u2212/g,"-"),d.sg?(v>=0?"#0f7a49":"#b3382c"):k==="mdd"&&v<0?"#b3382c":null]})]};
