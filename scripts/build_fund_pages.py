@@ -400,7 +400,8 @@ def hub_inner(funds, asof):
     h = '<h1><span class="hgr">SIF</span> NAV today: all SIF funds in India</h1><nav class="crumb"><a href="/">SIF Radar</a> › All funds</nav>'
     h += ('<p class="sub">Latest NAV and returns of all %d live Specialised Investment Funds (SIFs), grouped by category. NAV date: %s. '
           'Returns are for the Regular plan, Growth option. Tap a fund for its AUM, holdings, risk and full record.</p>' % (len(funds), esc(asof)))
-    h += '<p class="note">New to SIFs? Start with <a href="/learn/what-is-sif/">what a SIF is</a>, or see the <a href="/performance/">monthly ranking</a> <a href="/compare/">compare up to 3 SIFs</a> and check the <a href="/sif-expense-ratio/">expense ratio list</a>.</p>'
+    h += '<p class="note">New to SIFs? Start with <a href="/learn/what-is-sif/">what a SIF is</a>, or see the <a href="/performance/">monthly ranking</a>, <a href="/compare/">compare up to 3 SIFs</a> and check the <a href="/sif-expense-ratio/">expense ratio list</a>.</p>'
+    h += '<p><a class="btn btn-p dl" href="/data/sif-list.csv" download>Download the SIF list (CSV)</a></p><p class="note">Free. Opens in Excel or Google Sheets. All %d funds, Regular and Direct: NAV, returns, base expense ratio, AUM and factsheet month.</p>' % len(funds)
     cats = []
     for f in funds:
         if f["cat"] not in cats:
@@ -412,7 +413,8 @@ def hub_inner(funds, asof):
             h += '<tr><td><a href="/fund/%s/">%s</a></td><td class="n">%s</td><td class="n">%s</td>' % (f["slug"], esc(f["name"]) + ("" if r[4] == asof else "<br><small>NAV of %s</small>" % esc(r[4])), fmt_nav(num(r[5])), fmt_nav(num(d[5])))
             h += "".join('<td class="n %s">%s</td>' % (cls(num(r[i])), fmt_pct(num(r[i]))) for i in (9, 10, 11, 12)) + '</tr>'
         h += '</tbody></table></div>'
-    h += '<p class="note">Returns up to 1 year are absolute, not annualised.</p><h2>Questions about SIF NAV</h2>' + "".join('<h3>%s</h3><p>%s</p>' % (esc(q), esc(a)) for q, a in HUBQ)
+    h += '<p class="note">Returns up to 1 year are absolute, not annualised.</p><h2>Using this data in an article, class or presentation?</h2><p>You may use the list free, with credit. Please link to this page and write:</p><p class="cite">Source: SIF Radar (www.sifradar.in), NAV date %s</p><p>For industry size and inflow, see <a href="/industry-aum/">Industry AUM</a> and credit AMFI too. For monthly returns and ranks, see <a href="/performance/">Performance</a>. Need another figure, or found a mistake? <a href="/feedback/">Write to us</a>.</p>' % esc(asof)
+    h += '<h2>Questions about SIF NAV</h2>' + "".join('<h3>%s</h3><p>%s</p>' % (esc(q), esc(a)) for q, a in HUBQ)
     return h
 
 
@@ -633,6 +635,66 @@ def build_gl(shell, funds):
     CSS = keep
 
 
+# ---------- the free SIF list on /funds/, and the month in the title of /industry-aum/ ----------
+def ind_month():
+    """Latest month with an AMFI AUM figure and the month before it: (key, aum, inflow, folios, change %) or None."""
+    try:
+        rows = [r for r in json.load(open(os.path.join(ROOT, "data", "slow.json"), encoding="utf-8"))["sheets"]["Industry"][1:] if num(r[1])]
+        a, b = rows[-1], rows[-2]
+        return a[0], num(a[1]), num(a[2]), num(a[5]), (num(a[1]) / num(b[1]) - 1) * 100, b[0]
+    except (OSError, KeyError, ValueError, IndexError, TypeError, ZeroDivisionError):
+        return None
+
+
+def mon_long(k):
+    return datetime.strptime(k, "%Y-%m").strftime("%B %Y")
+
+
+def cr(v):
+    return "₹%s crore" % inr(round(v))
+
+
+def aum_head():
+    """The month and the AMFI figure go in the title and description of /industry-aum/ by themselves every month. Without data the usual title stays."""
+    m, path = ind_month(), os.path.join(ROOT, "industry-aum", "index.html")
+    if not m or not os.path.exists(path):
+        return
+    title = "SIF AUM %s: %s | SIF Radar" % (mon_long(m[0]), cr(m[1]))
+    flow = "net inflow %s" % cr(m[2]) if m[2] is not None and m[2] >= 0 else "net outflow %s" % cr(-m[2]) if m[2] is not None else ""
+    desc = "SIF industry AUM was %s at the end of %s (AMFI), %s %.1f%% in the month%s. See the AUM of every fund house." % (cr(m[1]), mon_long(m[0]), "up" if m[4] >= 0 else "down", abs(m[4]), ", " + flow if flow else "")
+    t = open(path, encoding="utf-8").read()
+    for pat, v in ((r"(<title>).*?(</title>)", title), (r'(<meta property="og:title" content=")[^"]*(")', title), (r'(<meta name="description" content=")[^"]*(")', desc), (r'(<meta property="og:description" content=")[^"]*(")', desc)):
+        t = re.sub(pat, lambda x: x.group(1) + esc(v) + x.group(2), t, count=1, flags=re.S)
+    write(path, t)
+
+
+DL_CSS = ".fp .dl{display:inline-flex;align-items:center;min-height:44px;justify-content:center;text-align:center;text-decoration:none}.fp .cite{border-left:3px solid var(--accent);background:var(--soft);border-radius:8px;padding:12px;user-select:all;-webkit-user-select:all}"
+
+
+def build_list(funds):
+    """data/sif-list.csv: the free download on /funds/. Same figures as the site."""
+    import csv, io
+    buf = io.StringIO()
+    w = csv.writer(buf)
+    w.writerow(["Fund", "SIF brand", "Fund house", "Category", "Plan", "NAV date", "NAV (Rs)", "1 month %", "3 months %", "6 months %", "1 year %", "First NAV date", "Since first NAV %", "Base expense ratio %", "AUM (Rs crore)", "Factsheet month", "Source"])
+    for f in funds:
+        for plan in ("Regular", "Direct"):
+            r, x = f["pl"][plan], FS.get(f["pl"][plan][0]) or {}
+            er, au = pct(x.get("er")), num(x.get("aumCr"))
+            w.writerow([f["name"], brand_name(f["house"]), AMC.get(f["house"], ""), short_cat(f["cat"]), plan, r[4], r[5], r[9], r[10], r[11], r[12], r[19], r[20], "" if er is None else "%.2f" % er, "" if au is None else "%.2f" % au, x.get("month") or "", "SIF Radar, www.sifradar.in"])
+    write(os.path.join(ROOT, "data", "sif-list.csv"), "\ufeff" + buf.getvalue())
+
+
+def list_ld(asof):
+    ds = {"@context": "https://schema.org", "@type": "Dataset", "name": "List of Specialised Investment Funds (SIFs) in India: NAV, returns, expense ratio and AUM", "description": "Every live SIF in India, Regular and Direct plans, with NAV, NAV date, returns, base expense ratio, AUM and factsheet month. NAV from AMFI, fund facts from each fund house, returns calculated by SIF Radar.",
+          "url": SITE + "/funds/", "isAccessibleForFree": True, "keywords": ["SIF", "Specialised Investment Fund", "SIF NAV", "SIF returns", "SIF AUM", "India"], "creator": {"@type": "Organization", "name": "SIF Radar", "url": SITE + "/"}, "spatialCoverage": "India", "distribution": [{"@type": "DataDownload", "encodingFormat": "text/csv", "contentUrl": SITE + "/data/sif-list.csv"}]}
+    try:
+        ds["dateModified"] = datetime.strptime(asof, "%d-%b-%Y").strftime("%Y-%m-%d")
+    except ValueError:
+        pass
+    return '<script type="application/ld+json">' + json.dumps(ds, ensure_ascii=False) + '</script>'
+
+
 def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as fh:
@@ -662,9 +724,14 @@ def main():
     ld = breadcrumb_ld([("SIF Radar", SITE + "/"), ("All funds", url)])
     ld += '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "ItemList", "name": "SIF funds in India", "numberOfItems": len(funds),
         "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f["name"], "url": "%s/fund/%s/" % (SITE, f["slug"])} for i, f in enumerate(funds)]}, ensure_ascii=False) + '</script>'
-    write(os.path.join(ROOT, "funds", "index.html"), put_in_shell(shell, title, desc, url, ld, hub_inner(funds, asof)))
+    global CSS
+    keep, CSS = CSS, CSS + DL_CSS
+    write(os.path.join(ROOT, "funds", "index.html"), put_in_shell(shell, title, desc, url, ld + list_ld(asof), hub_inner(funds, asof)))
+    CSS = keep
     build_er(shell, funds)
     build_gl(shell, funds)
+    build_list(funds)
+    aum_head()
     lm = "<lastmod>%s</lastmod>" % lastmod if lastmod else ""
     urls = [SITE + "/"] + ["%s/%s/" % (SITE, r) for r in APP_ROUTES if r != "home"]   # the home page is /, not /home/
     urls += [SITE + "/funds/", SITE + "/sif-expense-ratio/", SITE + "/sif-glossary/"] + ["%s/fund/%s/" % (SITE, f["slug"]) for f in funds]

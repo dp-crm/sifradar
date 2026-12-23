@@ -16,7 +16,7 @@ gen=MARK+head+home_body
 open(os.path.join(root,'index.html'),'w',encoding='utf-8').write(gen)
 open(os.path.join(root,'404.html'),'w',encoding='utf-8').write(gen.replace('<link rel="canonical" href="https://www.sifradar.in/">','<meta name="robots" content="noindex">',1))
 src=open(os.path.join(root,'index.src.html'),encoding='utf-8').read()
-PTT=json.loads(re.search(r'^var PTT=(\{.*?\});$',src,re.M).group(1)); TAB=dict((v,k) for k,v in re.findall(r'(\w+):"([\w-]+)"',re.search(r'var ROUTES=\{(.*?)\}',src).group(1)))
+PTT=json.loads(re.search(r'^var PTT=(\{.*?\});',src,re.M).group(1)); TAB=dict((v,k) for k,v in re.findall(r'(\w+):"([\w-]+)"',re.search(r'var ROUTES=\{(.*?)\}',src).group(1)))
 def titled(h,title):
     e=html.escape(title); h=re.sub(r'<title>.*?</title>',lambda m:'<title>'+e+'</title>',h,count=1,flags=re.S)
     return re.sub(r'(<meta property="og:title" content=")[^"]*',lambda m:m.group(1)+e,h,count=1)
