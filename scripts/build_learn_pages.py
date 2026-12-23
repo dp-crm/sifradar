@@ -414,7 +414,7 @@ def inject_home_ld():
 
 
 def urls():
-    return [SITE + "/learn/", SITE + "/about/", SITE + "/how-we-calculate/"] + ["%s/learn/%s/" % (SITE, p["slug"]) for p in PAGES]
+    return [SITE + "/learn/", SITE + "/about/", SITE + "/how-we-calculate/", SITE + "/privacy/"] + ["%s/learn/%s/" % (SITE, p["slug"]) for p in PAGES]
 
 
 def main():
@@ -446,6 +446,14 @@ def main():
                          "How SIF Radar works out returns, risk, monthly quartile ranking and consistency for Specialised Investment Funds, with every source and assumption in plain words.",
                          url, B.breadcrumb_ld([("SIF Radar", SITE + "/"), ("How we calculate", url)]),
                          '<h1>How we <span class="hgr">calculate</span></h1><p class="lead">Every formula, source and assumption behind the numbers on SIF Radar, in plain words.</p><div class="calc">' + m.replace("<h4>", "<h2>").replace("</h4>", "</h2>") + "</div>"))
+    # the privacy policy as its own page; the footer links to it (the pop-up was removed on 23 Dec 2026)
+    pv = json.load(open(os.path.join(ROOT, "data", "legal.json"), encoding="utf-8"))["privacy"]["h"]
+    url = SITE + "/privacy/"
+    write(os.path.join(ROOT, "privacy", "index.html"),
+          B.put_in_shell(shell, "Privacy policy: what we collect and why | SIF Radar",
+                         "What SIF Radar collects, what stays on your device, how phone alerts work and how to reach us. You can read the site without giving any personal information.",
+                         url, B.breadcrumb_ld([("SIF Radar", SITE + "/"), ("Privacy policy", url)]),
+                         '<h1>Privacy <span class="hgr">policy</span></h1><div class="calc">' + pv.replace("<h4>", "<h2>").replace("</h4>", "</h2>") + "</div>"))
     n = inject_home_ld()
     print("built %d guides + hub + about; home JSON-LD with %d FAQ items" % (len(PAGES), n))
 
