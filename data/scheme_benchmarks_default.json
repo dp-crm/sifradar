@@ -39,5 +39,7 @@
 "select equity extop100": "Nifty MidSmallcap 400 TRI",
 "msif equity": "Nifty 500 TRI",
 "eminence hybrid": "Nifty 50 Hybrid Composite Debt 50:50 (derived)",
-"h hybrid": "Nifty 50 Hybrid Composite Debt 50:50 (derived)"
+"h hybrid": "Nifty 50 Hybrid Composite Debt 50:50 (derived)",
+"msif hybrid": "Nifty 50 Hybrid Composite Debt 50:50 (derived)",
+"h equity extop100": "Nifty 500 TRI"
 }
