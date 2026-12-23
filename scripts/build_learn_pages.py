@@ -111,7 +111,7 @@ page(
 page(
     slug="sif-vs-mutual-fund-pms-aif",
     title="SIF vs mutual fund vs PMS vs AIF: key differences | SIF Radar",
-    desc="How a Specialised Investment Fund differs from a regular mutual fund, PMS and AIF: minimum investment, structure, short positions and liquidity, based on SEBI documents.",
+    desc="SIF vs mutual fund, PMS and AIF: minimum investment, structure, short positions and liquidity compared side by side, based on SEBI documents.",
     h1="SIF vs mutual fund vs PMS vs AIF",
     sub="Four SEBI-regulated ways to invest. The main differences are ticket size, structure and how much freedom the manager has.",
     sections=[
@@ -149,8 +149,8 @@ page(
 
 page(
     slug="sif-minimum-investment-10-lakh",
-    title="SIF minimum investment ₹10 lakh: who can invest and how it works | SIF Radar",
-    desc="How the ₹10 lakh SIF minimum works: PAN-level rule, what counts, accredited investor exemption, and what happens if your value falls below ₹10 lakh. Based on SEBI documents.",
+    title="SIF minimum investment ₹10 lakh: who can invest | SIF Radar",
+    desc="How the ₹10 lakh SIF minimum works: the PAN-level rule, accredited investors, and what happens if your value falls below it. Based on SEBI documents.",
     h1="SIF minimum investment: the ₹10 lakh rule",
     sub="How SEBI measures the ₹10 lakh, what counts towards it, and what happens if you fall below it.",
     sections=[
@@ -189,7 +189,7 @@ page(
 page(
     slug="sif-taxation",
     title="SIF taxation in India: capital gains tax explained | SIF Radar",
-    desc="How SIF gains are taxed in India: equity-oriented, debt and hybrid strategies, short-term and long-term capital gains, with a worked example. Rates are from published explainers; verify before relying.",
+    desc="How SIF gains are taxed in India: equity-oriented, debt and hybrid strategies, short-term and long-term capital gains, with a worked example.",
     h1="How SIFs are taxed in India",
     sub="A plain guide to capital gains tax on SIF units, with a worked example.",
     sections=[
@@ -228,7 +228,7 @@ page(
 page(
     slug="sif-for-nri",
     title="SIF for NRIs: eligibility, documents, NRE or NRO and tax | SIF Radar",
-    desc="Can an NRI invest in a SIF? Eligibility depends on each fund. A plain guide to the Rs 10 lakh minimum, KYC documents, NRE vs NRO and TDS, with sources and what is not verified.",
+    desc="Can an NRI invest in a SIF? A plain guide to eligibility, the ₹10 lakh minimum, KYC documents, NRE or NRO account and TDS, with sources.",
     h1="SIF for NRIs: what to check first",
     sub="Eligibility, documents, account type and tax deducted at source, for NRIs in the GCC and elsewhere.",
     sections=[
@@ -264,7 +264,7 @@ page(
 page(
     slug="how-to-read-sif-nav",
     title="How to read a SIF NAV, returns and risk band | SIF Radar",
-    desc="What NAV means, how to read Regular vs Direct plans, how returns and CAGR are shown, what the SEBI risk band says, and how to avoid common mistakes when reading SIF data.",
+    desc="What SIF NAV means, Regular vs Direct plans, how returns and CAGR are shown, what the SEBI risk band says, and common mistakes to avoid.",
     h1="How to read a SIF NAV, returns and risk band",
     sub="What the numbers on a SIF page mean, and the common mistakes to avoid.",
     sections=[
@@ -436,7 +436,7 @@ def main():
                  "worksFor": {"@type": "Organization", "name": COMPANY_NAME}})
     write(os.path.join(ROOT, "about", "index.html"),
           B.put_in_shell(shell, "About SIF Radar and Deep Pocket Fintech | SIF Radar",
-                         "SIF Radar is an independent, education-first tracker of Specialised Investment Funds in India, run by Deep Pocket Fintech Private Limited. About the company, the founder and our data sources.",
+                         "SIF Radar is an independent, education-first tracker of SIFs in India, run by Deep Pocket Fintech. The company, the founder and our data sources.",
                          url, B.breadcrumb_ld([("SIF Radar", SITE + "/"), ("About", url)]) + person, about_inner()))
     # the full method text as its own page, so reports and pictures can point to it
     m = json.load(open(os.path.join(ROOT, "data", "legal.json"), encoding="utf-8"))["method"]["h"]
