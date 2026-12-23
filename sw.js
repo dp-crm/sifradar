@@ -67,11 +67,12 @@ self.addEventListener('fetch', function (e) {
 function prefs() { return caches.open(PREFS).then(function (c) { return c.match(SCOPE + '__alerts'); }).then(function (r) { return r ? r.json() : {}; }).catch(function () { return {}; }); }
 function savePrefs(p) { return caches.open(PREFS).then(function (c) { return c.put(SCOPE + '__alerts', new Response(JSON.stringify(p))); }).catch(function () {}); }
 function alertText(p, ev) {
-  var mine = {}, had = {}, now = Date.now() + 198e5, today = new Date(now).toISOString().slice(0, 10), L = [];
+  var off = p.x || [], KIND = { year: 'rank' }, mine = {}, had = {}, now = Date.now() + 198e5, today = new Date(now).toISOString().slice(0, 10), L = [];
   (p.s || []).forEach(function (x) { mine[x] = 1; }); (p.had || []).forEach(function (x) { had[x] = 1; });
   ev.forEach(function (e) {
     if (had[e.id] || (p.on && e.d < p.on) || now - Date.parse(e.d + 'T00:00:00Z') > 5 * 864e5) return;
     if (e.k === 'new' || e.k === 'nfo') { if (p.g !== 0 && !(e.c && e.c < today)) L.push({ id: e.id, t: e.t, b: '', u: e.u }); return; }
+    if (off.indexOf(KIND[e.k] || e.k) >= 0) return;
     var hit = (e.s || []).filter(function (x) { return mine[x]; }); if (!hit.length) return;
     if (e.k === 'rank') L.push({ id: e.id, t: hit.length === 1 && e.n && e.n[hit[0]] ? e.n[hit[0]] : 'New monthly ranks for ' + hit.length + ' saved funds', b: hit.length === 1 ? 'Monthly quartile: ' + e.q[hit[0]][0] + ' to ' + e.q[hit[0]][1] : '', u: e.u });
     else L.push({ id: e.id, t: e.t, b: e.b || '', u: e.u });
@@ -87,13 +88,26 @@ self.addEventListener('push', function (e) {
       if (!L.length) { t = 'SIF Radar'; o.body = 'There is a new update on the site.'; }
       else if (L.length === 1) { t = L[0].t; o.body = L[0].b || 'Tap to see the details.'; o.data.u = L[0].u; }
       else { t = L.length + ' updates from SIF Radar'; o.body = L.slice(0, 3).map(function (x) { return x.t; }).join('\n'); }
+      o.actions = [{ action: 'pause', title: 'Pause 7 days' }, { action: 'choose', title: 'Choose alerts' }];   // Android only; an iPhone shows no buttons
       p.had = (p.had || []).concat((L || []).map(function (x) { return x.id; })).slice(-60);
     }
     return Promise.all([self.registration.showNotification(t, o), savePrefs(p)]);
   }));
 });
+/* "Pause 7 days" on an alert: kept on the phone and told to the sender, so nothing is sent until that day. If the sender cannot be reached, the alerts box opens instead. */
+function pause7() {
+  var z = new Date(Date.now() + 198e5 + 7 * 864e5).toISOString().slice(0, 10);
+  return Promise.all([prefs(), self.registration.pushManager.getSubscription(), fetch(SCOPE + 'feedback-config.json', { cache: 'no-cache' }).then(function (r) { return r.json(); })]).then(function (a) {
+    var p = a[0], s = a[1]; if (!s || !/^https:\/\/script\.google\.com\//.test(a[2].url)) throw 0;
+    return fetch(a[2].url + '?a=alkey').then(function (r) { return r.json(); }).then(function (k) { if (!(k.v >= 14)) throw 0; return fetch(a[2].url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ sifAlert: 1, a: 'on', u: s.endpoint, s: p.s || [], g: p.g === 0 ? 0 : 1, x: p.x || [], z: z }) }); })
+      .then(function (r) { return r.json(); }).then(function (j) { if (!j.ok) throw 0; p.z = z; return savePrefs(p); })
+      .then(function () { return self.registration.showNotification('Alerts are paused for 7 days', { body: 'They start again by themselves. You can change this with the bell on the site.', icon: SCOPE + 'icons/icon-192.png', badge: SCOPE + 'icons/icon-192.png', tag: 'sif-radar', silent: true, data: { u: '/' } }); });
+  }).catch(function () { return self.clients.openWindow(SCOPE + '?alerts=1'); });
+}
 self.addEventListener('notificationclick', function (e) {
-  e.notification.close(); var u = new URL(((e.notification.data || {}).u || '/').replace(/^\//, ''), SCOPE).href;
+  e.notification.close();
+  if (e.action === 'pause') { e.waitUntil(pause7()); return; }
+  var u = e.action === 'choose' ? SCOPE + '?alerts=1' : new URL(((e.notification.data || {}).u || '/').replace(/^\//, ''), SCOPE).href;
   e.waitUntil(self.clients.matchAll({ type: 'window' }).then(function (cl) {
     for (var i = 0; i < cl.length; i++) if (cl[i].navigate && cl[i].focus) return cl[i].navigate(u).then(function (w) { return (w || cl[i]).focus(); }).catch(function () { return self.clients.openWindow(u); });
     return self.clients.openWindow(u);

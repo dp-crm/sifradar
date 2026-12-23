@@ -4,6 +4,10 @@ Everything comes from files already on the site; nothing is typed here. Kinds:
   new   first NAV of a SIF appeared (data.json, Returns tab)
   nfo   an NFO closes within 2 days (nfo.json, only when the date comes from the fund house, never from news reports)
   rank  a new month's quartiles are out; q holds "from,to" for each plan whose quartile changed (slow.json, Ranking tab)
+  nav   a fund's Regular plan NAV moved 2% or more between its last two NAV dates (data.json, Returns tab)
+  news  a news headline of the last 2 days names a SIF brand (news.json); concerns every live fund of that brand
+  year  a live SIF has completed one year and its first 12-month return is out (data.json, Returns tab)
+  report  the SIF Radar monthly report is on the site (reports.json; no file yet, so nothing is sent before the first one)
   fact  the factsheet reader recorded a change in risk band, benchmark, manager or cost (factsheet.json, chg)
 "d" is the day this list first showed the change. An id already in the file keeps its day. Kept for 120 days.
 The file has no build time, so a day without changes makes no commit."""
@@ -86,6 +90,71 @@ def build(today=TODAY, old=None):
         key = hashlib.sha1("|".join((slug, lab, was, now)).encode()).hexdigest()[:8]
         f = by[sids[0]]
         add("fact|%s|%s" % (slug, key), "fact", sids, "%s: %s changed" % (f["name"], lab.lower()), "/fund/%s/" % slug, dt.date(2026, 12, 18), b="%s: %s to %s" % (lab, was[:70], now[:70]))
+
+    # a big one-day move; the Regular plan decides, both plans are told
+    MOVE, ODD = 2.0, 15.0            # above 15% in a day is more likely a wrong NAV than a real move: left out, for a person to check
+    D = lambda x: dt.datetime.strptime(x, "%d-%b-%Y").date()
+    rows = {r[0]: r for r in data[1:]}
+    for f in funds:
+        sids = [r[0] for r in f["pl"].values()]
+        reg = [rows[s] for s in sids if s in rows and "direct" not in rows[s][1].lower()]
+        if not reg:
+            continue
+        r = reg[0]
+        try:
+            v, d1, d0 = float(r[h.index("1 Day Return %")]), D(r[h.index("NAV Date")]), D(r[h.index("Previous NAV Date")])
+        except ValueError:
+            continue
+        if MOVE <= abs(v) <= ODD and (today - d1).days <= 3 and (d1 - d0).days <= 5:
+            add("nav|%s|%s" % (f["slug"], d1.isoformat()), "nav", sids, "%s: NAV %s %.1f%% on %d %s" % (f["name"], "rose" if v > 0 else "fell", abs(v), d1.day, MON[d1.month - 1]), "/fund/%s/" % f["slug"], b="Regular plan NAV \u20b9%s, against the NAV of %d %s." % (r[h.index("Latest NAV")], d0.day, MON[d0.month - 1]))
+
+    # the first full year, told once, within 4 days of the date
+    for f in funds:
+        sids = [r[0] for r in f["pl"].values()]
+        reg = [rows[s] for s in sids if s in rows and "direct" not in rows[s][1].lower()]
+        try:
+            r = reg[0]
+            st, d1, y = D(r[h.index("First NAV Date")]), D(r[h.index("NAV Date")]), float(r[h.index("12 Month Return %")])
+        except (IndexError, ValueError):
+            continue
+        on = st.replace(year=st.year + 1) if (st.month, st.day) != (2, 29) else dt.date(st.year + 1, 3, 1)
+        if d1 >= on and 0 <= (today - on).days <= 4:
+            add("year|" + f["slug"], "year", sids, f["name"] + " has completed one year", "/fund/%s/" % f["slug"], b="12-month return %+.1f%% to %d %s, Regular plan. Past returns do not indicate future returns." % (y, d1.day, MON[d1.month - 1]))
+
+    # the monthly report, for every phone with a saved fund
+    try:
+        reps = J("reports.json")["reports"]
+    except Exception:
+        reps = []
+    for p in reps:
+        if 0 <= (today - dt.date.fromisoformat(p["d"])).days <= 3:
+            add("report|" + p["m"], "report", list(by), "SIF Radar Monthly, %s, is out" % p["issue"], p["u"], b="Every SIF against its category average and benchmark.")
+
+    # news about a brand: capital letters must match, so ordinary words such as "select" or "summit" do not count
+    BR = {}
+    for f in funds:
+        for r in f["pl"].values():
+            b = re.sub(r"\s+SIF$", "", rows[r[0]][2]) if r[0] in rows else ""
+            if b:
+                BR.setdefault({"SUMMIT": "Summit"}.get(b, b), []).append(r[0])
+    try:
+        news = J("news.json")["values"][1:]
+    except Exception:
+        news = []
+    for r in news:
+        try:
+            if not 0 <= (today - dt.date.fromisoformat(r[0][:10])).days <= 1:
+                continue
+        except ValueError:
+            continue
+        hit = []
+        for b, sids in BR.items():
+            plain = b in ("Select", "Summit", "Apex", "Prism", "Platinum", "Titanium", "Magnum", "Infinity", "Eminence", "Sapphire")
+            if re.search(r"(?<![\w-])" + re.escape(b) + (r"\s+(?:SIF|Equity|Hybrid|Active|Sector|Ex-Top|Long|Debt)\b" if plain else r"(?![\w-])"), r[2]):
+                hit += sids
+        if hit:
+            u = (r[6] if len(r) > 6 else "") or r[2]
+            add("news|" + hashlib.sha1(u.encode()).hexdigest()[:10], "news", hit, r[2][:110], "/sif-news/", b="News on a SIF brand you follow. Tap to read it.")
 
     have = {e["id"] for e in out}
     out += [e for i, e in known.items() if i not in have]

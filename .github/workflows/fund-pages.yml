@@ -7,10 +7,15 @@ on:
       - 'data/data.json'
       - 'data/slow.json'
       - 'data/factsheet.json'
+      - 'data/news.json'
+      - 'data/reports.json'
       - 'scripts/build_fund_pages.py'
   workflow_dispatch: {}
 permissions:
   contents: write
+concurrency:
+  group: fund-pages
+  cancel-in-progress: false
 jobs:
   build:
     runs-on: ubuntu-latest

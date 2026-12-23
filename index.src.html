@@ -808,10 +808,11 @@ html .slv .lvx{flex:none;width:38px;height:38px;border:0;border-radius:9px;backg
 .alh{display:flex;align-items:center;justify-content:space-between;gap:12px}html .alh h2.t{margin:0!important}
 html #alBox .lvx{flex:none;width:38px;height:38px;border:0;border-radius:9px;background:#c62828;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
 #alBox p{margin:10px 0}#alBox ol{margin:0;padding-left:20px}#alBox li{margin:4px 0}.alw{list-style:none;margin:0;padding:0}.alw li span{display:block;color:var(--muted);font-size:13px}
-.alc{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.alc input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+.alc{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.alc input{width:20px;height:20px;accent-color:var(--accent);margin:0;flex:none}#alBox .alc{min-height:40px}.alc small{display:block;color:var(--muted);font-size:12px}#alBox .alw2{margin-top:6px}#alBox .alz{border-top:1px solid var(--line);margin-top:8px;padding-top:8px}#alBox #alS{margin:2px 0 0;min-height:18px;font-size:12px}
 #alBox .btn{width:100%;min-height:46px;justify-content:center;margin-top:6px}#alBox .aln{font-size:12px;color:var(--muted);margin-bottom:0}#alBox .alm{font-weight:600}
 #topland{scroll-margin-top:190px}
 .instn{display:none}
+.ali{display:flex;gap:10px;align-items:center;justify-content:space-between;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}.ali span{min-width:0}html body #alBox .ali .btn{flex:none;width:auto!important;margin:0;min-height:44px;padding:0 18px}
 html.mm .instn{display:block;position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--bn-h) + env(safe-area-inset-bottom,0px) + 10px);z-index:70;max-width:460px;margin:0 auto;padding:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.22);font-size:14px;line-height:1.5}
 .insth{display:flex;gap:10px;align-items:flex-start;padding-right:42px}.insth img{border-radius:9px;flex:none}.insth b,.insth span{display:block}.insth span{color:var(--muted);font-size:12px}
 .instn ol{margin:10px 0 0;padding-left:20px}.instn li{margin:4px 0}.instn li svg{vertical-align:-2px;color:var(--accent)}
@@ -3434,6 +3435,8 @@ function drawInd(boxId,pre,bare){
 }
 /* ---------- repeat visits: saved funds, what moved since the last NAV you saw, a daily fact (all from public data, kept on this device) ---------- */
 var SV_KEY="sifSaved";
+/* 5 funds at most (Arjun, 23 Dec 2026). Lists of 6 to 10 saved before that day are kept; nothing can be added until fewer than 5 are left. */
+var SV_MAX=5;
 function svGet(){try{var a=JSON.parse(localStorage.getItem(SV_KEY)||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"}).slice(0,10):[]}catch(e){return []}}
 var SVC=null;
 function svSet(a){SVC=null;try{localStorage.setItem(SV_KEY,JSON.stringify(a.slice(0,10)))}catch(e){}alSync()}
@@ -3444,7 +3447,7 @@ function svSync(){
   var n=svGet().length,c=$("svChip"),nn=$("svT");if(nn)nn.textContent=n||"";if(c){c.hidden=n===0;c.setAttribute("aria-label","Your saved funds: "+n)}var hb=$("hdrBar");if(hb)hb.classList.toggle("hs",n>0);if(window.metaSoon)metaSoon();
 }
 function svToggle(id){id=inPlan(id);var a=svGet(),i=a.indexOf(id);
-  if(i>=0)a.splice(i,1);else{if(a.length>=10){cmpToast("You can save up to 10 funds. Remove one first.");return false}a.unshift(id)}
+  if(i>=0)a.splice(i,1);else{if(a.length>=SV_MAX){cmpToast("You can save up to "+SV_MAX+" funds. Remove one first.");return false}a.unshift(id)}
   svSet(a);renderMine();svSync();
   if(i<0){
     var told=false;try{told=!!localStorage.getItem("sifSvTold")}catch(e){}
@@ -3504,7 +3507,13 @@ function lvDraw(){
   b.hidden=false;
 }
 /* ---------- phone alerts (23 Dec 2026). Shown when the bell (#alBell) in the top bar is not hidden. The phone's push address and the saved fund IDs go to our Google Sheet; no name, mobile number or email. ---------- */
-var AL={on:!!$("alBell")&&!$("alBell").hidden,sub:null,busy:false,msg:""};
+var AL={on:!!$("alBell")&&!$("alBell").hidden,sub:null,busy:false,msg:"",x:[],z:"",v:0};
+/* tick boxes and the pause need version 14 of the sender (11_Analytics.gs). Until it answers with that number they stay hidden, so nobody unticks something that is still sent. */
+function alVer(){return fbUrl().then(function(u){if(!u)throw 0;return fetch(u+"?a=alkey")}).then(function(r){return r.json()}).then(function(k){return +k.v||0})}
+/* the kinds a person can untick, and the pause: x = kinds switched off, z = first day alerts start again (24 Dec 2026) */
+var ALK=[["news","News on the fund or its brand"],["nav","NAV move of 2% or more in a day"],["rank","Monthly rank and first full year"],["fact","Risk band, benchmark, manager or cost change"],["report","Our monthly report"]];
+function alPaused(){return AL.z&&AL.z>gpToday()?AL.z:""}
+function alSay(t){var e=$("alS");if(e)e.textContent=t}
 /* the bell is yellow while alerts are on; the last known state is kept so it has the right colour at once */
 function alBell(on){var b=$("alBell");if(!b)return;b.classList.toggle("on",on);b.setAttribute("aria-pressed",on?"true":"false");b.setAttribute("aria-label",on?"Alerts are on. Tap to change or switch off":"Alerts are off. Tap to switch on");b.title=on?"Alerts are on":"Alerts are off";try{if(on)localStorage.setItem("sifAlOn","1");else localStorage.removeItem("sifAlOn")}catch(e){}}
 try{alBell(localStorage.getItem("sifAlOn")==="1")}catch(e){}
@@ -3515,43 +3524,56 @@ function alCan(){return "serviceWorker" in navigator&&"PushManager" in window&&"
 function alGet(){return alCan()?navigator.serviceWorker.getRegistration(BASE+"/").then(function(r){return r?r.pushManager.getSubscription():null}).then(function(x){AL.sub=x;return x}).catch(function(){return null}):Promise.resolve(null)}
 function alWait(p,ms){return Promise.race([p,new Promise(function(a,b){setTimeout(b,ms)})])}
 async function alSwitchOn(){
-  var g=$("alG")&&!$("alG").checked?0:1,sub=null;AL.busy=true;AL.msg="";alDraw();
+  var g=$("alG")&&!$("alG").checked?0:1,sub=null;AL.z="";AL.busy=true;AL.msg="";alDraw();
   try{
     var pm=await Notification.requestPermission();if(pm!=="granted"){AL.busy=false;alDraw();return}
     var reg=await alWait(navigator.serviceWorker.ready,8000),u=await fbUrl(),k=await alWait(fetch(u+"?a=alkey").then(function(r){return r.json()}),20000);if(!k.ok||!k.k)throw 0;
     var raw=atob(k.k.replace(/-/g,"+").replace(/_/g,"/")),key=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)key[i]=raw.charCodeAt(i);
     var old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
     sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
-    await alPrefs({s:svGet(),g:g,on:gpToday(),hello:1,had:[]});
-    await alWait(alPost({a:"on",u:sub.endpoint,s:svGet(),g:g}),25000);
+    await alPrefs({s:svGet(),g:g,x:AL.x,z:"",v:AL.v,on:gpToday(),hello:1,had:[]});
+    await alWait(alPost({a:"on",u:sub.endpoint,s:svGet(),g:g,x:AL.x,z:""}),25000);
     AL.sub=sub;AL.msg="Alerts are on. A first message should reach this device in a minute.";
   }catch(e){if(sub)try{await sub.unsubscribe()}catch(x){}AL.sub=null;AL.msg="Alerts could not be switched on just now. Please try again in some time."}
   AL.busy=false;alDraw();
 }
 async function alSwitchOff(){AL.busy=true;alDraw();var s=AL.sub;try{if(s){var u=s.endpoint;await s.unsubscribe();alPost({a:"off",u:u}).catch(function(){})}}catch(e){}AL.sub=null;AL.busy=false;AL.msg="Alerts are off on this device.";alDraw()}
 /* saved funds or the choice changed: tell the sheet, a few seconds later so several taps make one message */
-function alSync(g){if(!AL.on)return;clearTimeout(alSync.t);alSync.t=setTimeout(function(){alGet().then(function(x){if(!x)return;return alPrefs().then(function(p){p.s=svGet();if(g===0||g===1)p.g=g;return alPrefs(p)}).then(function(p){return alPost({a:"on",u:x.endpoint,s:p.s,g:p.g===0?0:1})})}).catch(function(){})},2500)}
+function alSync(g){if(!AL.on)return;clearTimeout(alSync.t);alSync.t=setTimeout(function(){alGet().then(function(x){if(!x)return;return alPrefs().then(function(p){p.s=svGet();if(g===0||g===1){p.g=g;p.x=AL.x;p.z=AL.z}return alPrefs(p)}).then(function(p){return alPost({a:"on",u:x.endpoint,s:p.s,g:p.g===0?0:1,x:p.x||[],z:p.z||""})}).then(function(){alSay("Saved.")})}).catch(function(){alSay("Could not be saved just now. Please check your internet and tap again.")})},g===undefined?2500:900)}
+function lsGetInst(){try{return localStorage.getItem("sifInstOk")==="1"}catch(e){return false}}
 function alDraw(){
   if(!AL.busy)alBell(!!AL.sub);
   var o=$("alBox");if(!o)return;var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,n=svGet().length,h="";
   if(ios&&!app)h="<p>On an iPhone, alerts work only after SIF Radar is on your home screen.</p><ol><li>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open SIF Radar from the new icon.</li><li>Open this box again and switch alerts on.</li></ol>";
   else if(!alCan())h="<p>This browser cannot show alerts. On Android, please open www.sifradar.in in Chrome.</p>";
   else if(Notification.permission==="denied")h="<p>Notifications from SIF Radar are blocked on this device. Allow them in the browser's site settings, then open this box again.</p>";
-  else h="<p>A short message when something important changes. <b>At most 2 a week.</b> Nothing about daily ups and downs.</p>"+
-    "<ul class=\"alw\"><li><b>Your saved funds</b><span>"+(n?n+" saved. ":"None saved yet. Tap the heart on a fund to add it. ")+"Monthly rank, risk band, benchmark, manager or cost changes.</span></li></ul>"+
-    "<label class=\"alc\"><input type=\"checkbox\" id=\"alG\""+(AL.g===0?"":" checked")+"><span><b>New SIFs and NFO closing dates</b></span></label>"+
+  else h="<p>A short message when something important changes. <b>At most 2 a week.</b> Small daily ups and downs are left out.</p>"+
+    "<ul class=\"alw\"><li><b>Your saved funds</b><span>"+(n?n+" saved. ":"None saved yet. Tap the heart on a fund to add it. ")+(AL.v>=14?"Untick what you do not want.":"News on the fund or its SIF brand, a NAV move of 2% or more in a day, monthly rank, its first full year, and risk band, benchmark, manager or cost changes. Also when our monthly report is out.")+"</span></li></ul>"+
+    (AL.v<14?"":ALK.map(function(k){return "<label class=\"alc\"><input type=\"checkbox\" data-alk=\""+k[0]+"\""+(AL.x.indexOf(k[0])<0?" checked":"")+"><span>"+k[1]+"</span></label>"}).join(""))+
+    "<ul class=\"alw alw2\"><li><b>All SIFs</b></li></ul>"+
+    "<label class=\"alc\"><input type=\"checkbox\" id=\"alG\""+(AL.g===0?"":" checked")+"><span>New SIFs and NFO closing dates</span></label>"+
+    (AL.sub&&AL.v>=14?"<label class=\"alc alz\"><input type=\"checkbox\" id=\"alZ\""+(alPaused()?" checked":"")+"><span><b>Pause all alerts for 7 days</b><small id=\"alZt\">"+alZtxt()+"</small></span></label><p class=\"alm\" id=\"alS\" role=\"status\"></p>":"")+
     "<button type=\"button\" class=\"btn "+(AL.sub?"":"btn-p")+"\" data-al=\""+(AL.sub?"off":"on")+"\""+(AL.busy?" disabled":"")+">"+(AL.busy?"Please wait\u2026":AL.sub?"Switch off alerts":"Switch on alerts")+"</button>"+
-    "<p class=\"aln\">We keep an anonymous alert address and your saved fund list. No name, mobile number or email.</p>";
+    "<p class=\"aln\">We keep an anonymous alert address and your saved fund list. No name, mobile number or email.</p>"+
+    (!ios&&!app&&document.documentElement.classList.contains("mm")&&!lsGetInst()?"<p class=\"ali\"><span>Use all features like an app: add SIF Radar to your home screen.</span><button type=\"button\" class=\"btn\" data-inst>Install</button></p>":"");
   o.querySelector(".alb").innerHTML=h+(AL.msg?"<p class=\"alm\" role=\"status\">"+esc(AL.msg)+"</p>":"");
 }
+function alZtxt(){var z=alPaused();return z?"Paused. They start again on "+(+z.slice(8))+" "+MON[+z.slice(5,7)-1]+".":"They start again by themselves."}
 function alClose(){var o=$("alBox"),v=$("alVeil");if(o)o.remove();if(v)v.remove()}
 function alOpen(){alClose();AL.msg="";var v=document.createElement("div");v.id="alVeil";v.setAttribute("data-al","x");document.body.appendChild(v);
   var o=document.createElement("div");o.id="alBox";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","alT");
   o.innerHTML="<div class=\"alh\"><h2 class=\"t\" id=\"alT\">SIF Radar <span class=\"hgr\">alerts</span></h2><button type=\"button\" class=\"lvx\" data-al=\"x\" aria-label=\"Close\">\u2715</button></div><div class=\"alb\"></div>";
   document.body.appendChild(o);AL.busy=true;alDraw();o.querySelector(".lvx").focus();
-  Promise.all([alGet(),alCan()?alPrefs().catch(function(){return {}}):{}]).then(function(a){AL.g=a[1]&&a[1].g;AL.busy=false;alDraw()})}
+  Promise.all([alGet(),alCan()?alPrefs().catch(function(){return {}}):{}]).then(function(a){AL.g=a[1]&&a[1].g;AL.x=(a[1]&&a[1].x)||[];AL.z=(a[1]&&a[1].z)||"";AL.v=Math.max(AL.v,+(a[1]&&a[1].v)||0);AL.busy=false;alDraw();
+    if(AL.v<14&&alCan())alVer().then(function(v){if(v<14)return;AL.v=v;if($("alBox")&&!AL.busy)alDraw();if(AL.sub)alPrefs().then(function(p){p.v=v;return alPrefs(p)}).catch(function(){})}).catch(function(){})})}
+/* the buttons on an Android alert can open this box: www.sifradar.in/?alerts=1 */
+try{if(AL.on&&new URLSearchParams(location.search).get("alerts")==="1"){setTimeout(alOpen,600);history.replaceState(history.state,"",location.pathname+location.hash)}}catch(e){}
 document.addEventListener("click",function(ev){var x=ev.target.closest&&ev.target.closest("[data-al]");if(!x)return;var k=x.dataset.al;if(k==="open"){ev.preventDefault();alOpen()}else if(k==="x")alClose();else if(k==="on")alSwitchOn();else if(k==="off")alSwitchOff()});
-document.addEventListener("change",function(ev){if(ev.target.id==="alG"){AL.g=ev.target.checked?1:0;if(AL.sub)alSync(AL.g)}});
+document.addEventListener("change",function(ev){var t=ev.target,k=t.dataset&&t.dataset.alk;if(t.id==="alG")AL.g=t.checked?1:0;
+  else if(k)AL.x=AL.x.filter(function(y){return y!==k}).concat(t.checked?[]:[k]);
+  else if(t.id==="alZ"){AL.z=t.checked?new Date(Date.parse(gpToday()+"T00:00:00Z")+7*864e5).toISOString().slice(0,10):"";$("alZt").textContent=alZtxt()}
+  else return;
+  if(AL.sub){alSay("Saving\u2026");alSync(AL.g===0?0:1)}});
 document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&$("alBox"))alClose()});
 /* waits for the news and the change list, so the box appears once and does not grow while someone is reading */
 function lvRun(n){
@@ -4421,14 +4443,15 @@ function blip(o){
   function rest(){if(d.contains(document.activeElement)&&d.matches(":focus-within:has(:focus-visible)")){BLT=setTimeout(rest,5000);return}d.classList.remove("open");H.classList.remove("blipo");d.querySelector(".blx").tabIndex=-1;BLT=setTimeout(off,60000)}
   d.querySelector(".bgo").onclick=function(){if(!d.classList.contains("open")){open();return}cnt("tap");off();o.go()};d.querySelector(".blx").onclick=function(){cnt("close");off()};
   document.body.appendChild(d);BLT=setTimeout(open,700);return d}
+function saveGo(){var hl=function(){document.documentElement.classList.add("svh");setTimeout(function(){document.documentElement.classList.remove("svh")},5000)};
+  var f=S.tab==="fund"&&$("saveFund");if(f){f.scrollIntoView({block:"center",behavior:"smooth"});hl();return}if(S.tab!=="boards")setTab("boards");setTimeout(function(){var t=$("top3");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});hl()},250)}
 /* one gentle hint about saving funds: first visit only, once, and never for anyone who has a saved fund */
 (function(){
   var tries=0;function ok(){try{return localStorage.getItem("sifVisits")==="1"&&!localStorage.getItem("sifHint")&&!svGet().length}catch(e){return false}}
   var iv=setInterval(function(){if(++tries>40||!ok()){clearInterval(iv);return}
     var p=$("chatPanel"),cn=$("cmpToast");if(tries<2||document.hidden||!/^(boards|quart|screen|fund)$/.test(S.tab)||!S.rows.length||(p&&!p.hidden)||(cn&&!cn.hidden)||!$("legal").hidden)return;
     clearInterval(iv);try{localStorage.setItem("sifHint","1")}catch(e){}
-    var hl=function(){document.documentElement.classList.add("svh");setTimeout(function(){document.documentElement.classList.remove("svh")},5000)};
-    blip({k:"save",t:"Follow your favourite funds",s:"Tap the heart to save a fund",go:function(){var f=S.tab==="fund"&&$("saveFund");if(f){f.scrollIntoView({block:"center",behavior:"smooth"});hl();return}if(S.tab!=="boards")setTab("boards");setTimeout(function(){var t=$("top3");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});hl()},250)}});},3000);
+    blip({k:"save",t:"Follow your favourite funds",s:"Tap the heart to save a fund",go:saveGo});},3000);
 })();
 /* ---------- home page tiles: full pages (/live-strategies/ and /fund-houses/) for the lists of live strategies and fund houses (18 Dec 2026) ---------- */
 S.gp={k:null,sort:{strat:{k:"n",d:1},house:{k:"cnt",d:-1}}};
@@ -4804,12 +4827,12 @@ bind();bindX();
   var visits=0,isNew=false;try{var vn=Date.now(),vt=+localStorage.getItem("sifVisitT")||0;visits=+localStorage.getItem("sifVisits")||0;if(vn-vt>18e5||!visits){visits++;isNew=true;localStorage.setItem("sifVisits",String(visits))}localStorage.setItem("sifVisitT",String(vn));
     document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")try{localStorage.setItem("sifVisitT",String(Date.now()))}catch(e){}})}catch(e){}
   lvStart(isNew);setTimeout(fbUrl,2500);
-  /* one card per due visit: "add to home screen" or "alerts" (23 Dec 2026). They take turns (2 home, 5 alerts, 10 home, 15 alerts...). Once SIF Radar is on the home screen only the alerts card is left, and once alerts are on only the home screen card. On an iPhone alerts need the home screen first. */
+  /* one general card per due visit: "add to home screen", "alerts" or "save a fund" (23 Dec 2026). They take turns (2 home, 5 alerts, 10 save, 15 home...). What is already done is skipped; the save card is only for people without a saved fund. Once SIF Radar is on the home screen only the alerts card is left, and once alerts are on only the home screen card. On an iPhone alerts need the home screen first. */
   function nudge(){try{
     if(!isNew||!(visits===2||(visits>0&&visits%5===0))||localStorage.getItem("sifInstDay")===new Date().toDateString())return "";
     var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),home=!localStorage.getItem("sifInstOk")&&!instApp(),
       bell=AL.on&&localStorage.getItem("sifAlOn")!=="1"&&alCan()&&Notification.permission!=="denied"&&(!ios||instApp());
-    return home&&bell?(visits%10===5?"bell":"home"):home?"home":bell?"bell":""}catch(e){return ""}}
+    var L=[home?"home":"",bell?"bell":"",svGet().length?"":"save"],k=visits===2?0:visits/5;return L[k%3]||L[(k+1)%3]||L[(k+2)%3]}catch(e){return ""}}
   function instDue(){return !!nudge()}
   function instApp(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
   function instBusy(){var a=document.activeElement,t=a&&a.tagName;return document.visibilityState!=="visible"||t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||getComputedStyle(document.body).overflow==="hidden"||[].some.call(document.querySelectorAll('[role="dialog"],[aria-modal="true"]'),function(e){return e.id!=="instCard"&&e.offsetHeight>0&&getComputedStyle(e).visibility!=="hidden"})}
@@ -4817,10 +4840,15 @@ bind();bindX();
   function instShow(){try{
     if(!document.documentElement.classList.contains("mm")||CARD||ssGet("sifCard")||document.getElementById("instCard")||document.getElementById("blip")||!instDue())return true;
     if(instBusy()||document.getElementById("alBox"))return false;
-    var bell=nudge()==="bell";cardUp();try{localStorage.setItem("sifInstDay",new Date().toDateString())}catch(e){}
-    if(bell)blip({k:"alerts",t:"Get important SIF updates",s:"Switch on alerts, 2 a week at most",go:alOpen});
-    else blip({k:"home",t:"Keep SIF Radar one tap away",s:"Add it to your home screen",go:function(){if(dp){var p=dp;dp=null;p.prompt();return}instCard()}});return true;
+    var nk=nudge(),bell=nk==="bell";cardUp();try{localStorage.setItem("sifInstDay",new Date().toDateString())}catch(e){}
+    if(nk==="save")blip({k:"save",t:"Follow your favourite funds",s:"Tap the heart, up to 5 funds",go:saveGo});
+    else if(bell)blip({k:"alerts",t:"Get important SIF updates",s:"Switch on alerts, 2 a week at most",go:alOpen});
+    else blip(instIos()?{k:"home",t:"Get all features on iPhone",s:"Add SIF Radar to your home screen",go:instGo}:{k:"home",t:"Install SIF Radar as an app",s:"One tap, full screen, all features",go:instGo});return true;
   }catch(e){return true}}
+  function instIos(){return /iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1)}
+  function instGo(){if(dp){var p=dp;dp=null;p.prompt();return}if(!document.getElementById("instCard"))instCard()}
+  /* the "Install" line inside the alerts box (Android phones, not yet installed) */
+  document.addEventListener("click",function(ev){if(ev.target.closest&&ev.target.closest("[data-inst]")){alClose();instGo()}});
   function instCard(){
     var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),inapp=/FBAN|FBAV|Instagram|LinkedInApp|WhatsApp|; wv\)/i.test(ua);
     var up='<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3m0 0L8 7m4-4 4 4M7 11H5v10h14V11h-2"/></svg>';
@@ -4828,7 +4856,7 @@ bind();bindX();
       :ios?["Tap <b>Share</b> "+up+". If you do not see it, tap the three dots first.","Scroll down and tap <b>Add to Home Screen</b>.","Tap <b>Add</b>."]
       :["Tap the three dots at the top right.","Tap <b>Add to Home screen</b> or <b>Install app</b>."];
     var c=document.createElement("div");c.id="instCard";c.className="instn";c.setAttribute("role","region");c.setAttribute("aria-label","Add SIF Radar to your home screen");
-    c.innerHTML='<button type="button" class="instx" aria-label="Close">\u2715</button><div class="insth"><img src="'+BASE+'/icons/icon-192.png" alt="" width="40" height="40"><div><b>Keep SIF Radar on your home screen</b><span>Opens in one tap, like an app. Nothing to download from a store.</span></div></div>'+(st?'<ol>'+st.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>':'')+'<div class="instb"><button type="button" class="btn" data-i="no">Later</button><button type="button" class="btn instgo" data-i="'+(dp?'go">Install':'ok">I have added it')+'</button></div>';
+    c.innerHTML='<button type="button" class="instx" aria-label="Close">\u2715</button><div class="insth"><img src="'+BASE+'/icons/icon-192.png" alt="" width="40" height="40"><div><b>'+(ios?'Add SIF Radar to your home screen':'Install SIF Radar as an app')+'</b><span>'+(ios?'On an iPhone this is needed for alerts. ':'All features in one place, full screen. ')+'Opens in one tap. Nothing to download from a store.</span></div></div>'+(st?'<ol>'+st.map(function(x){return "<li>"+x+"</li>"}).join("")+'</ol>':'')+'<div class="instb"><button type="button" class="btn" data-i="no">Later</button><button type="button" class="btn instgo" data-i="'+(dp?'go">Install':'ok">I have added it')+'</button></div>';
     document.body.appendChild(c);
     c.onclick=function(ev){var b=ev.target.closest("button");if(!b)return;if(b.dataset.i==="ok")return instOk();if(b.dataset.i==="go"&&dp){var p=dp;dp=null;p.prompt();p.userChoice.then(function(){c.remove()},function(){c.remove()});return}c.remove()}}
   /* once a month (23 Dec 2026): when a new month's ranks are out, returning visitors get one card that opens "Fund of the month". It takes the place of any other card on that visit, and stops 20 days after the ranks came out. */
