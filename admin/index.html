@@ -442,6 +442,11 @@ function renderAnalytics(){
   h+='<h2>Pages people open (30 days)</h2>'+plist(j.pages,function(r){return esc(r[0])});
   h+='<h2>Funds opened most (30 days)</h2>'+plist(j.funds,function(r){return esc(NAMES[r[0]]||r[0])});
   var a=j.actions;h+='<h2>What people do</h2><div class="list" style="padding:2px 8px">'+table(["","7 days","30 days"],[["Opened a fund","open"],["Added to compare","cmp"],["Shared a picture, PDF or link","share"],["WhatsApp taps","wa"],["Installed as app","install"]].filter(function(x){return a[x[1]]}).map(function(x){var v=a[x[1]];return '<tr><td>'+x[0]+'</td><td class="n">'+v[0]+'</td><td class="n">'+v[1]+'</td></tr>'}))+'</div>';
+  var mg=j.msgs,MN={save:"Follow your favourite funds",alerts:"Get important SIF updates",home:"Add to home screen",month:"New monthly ranks",compare:"Compare these funds"};
+  h+='<h2>Radar messages (30 days)</h2>';
+  if(!mg)h+='<div class="msg">Appears after 11_Analytics version 13 is pasted and deployed.</div>';
+  else if(!mg.length)h+='<div class="list"><div class="li"><span class="muted">No message shown yet.</span></div></div>';
+  else h+='<div class="list" style="padding:2px 8px">'+table(["Message","Shown","Tapped","Closed","Tap rate"],mg.map(function(m){return '<tr><td>'+esc(MN[m[0]]||m[0])+'</td><td class="n">'+m[1]+'</td><td class="n">'+m[2]+'</td><td class="n">'+m[3]+'</td><td class="n">'+(m[1]?Math.round(100*m[2]/m[1])+"%":"")+'</td></tr>'}))+'</div>'+(j.alerts?'<p class="muted">Phones with alerts on: '+esc(j.alerts.n)+'</p>':'');
   h+='<h2>Where they come from (30 days)</h2>'+plist(j.refs,function(r){return esc(r[0])},"Mostly direct visits so far.");
   $("p-analytics").innerHTML=h;
 }

@@ -791,8 +791,7 @@ html #alBox .lvx{flex:none;width:38px;height:38px;border:0;border-radius:9px;bac
 #alBox p{margin:10px 0}#alBox ol{margin:0;padding-left:20px}#alBox li{margin:4px 0}.alw{list-style:none;margin:0;padding:0}.alw li span{display:block;color:var(--muted);font-size:13px}
 .alc{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.alc input{width:20px;height:20px;accent-color:var(--accent);margin:0}
 #alBox .btn{width:100%;min-height:46px;justify-content:center;margin-top:6px}#alBox .aln{font-size:12px;color:var(--muted);margin-bottom:0}#alBox .alm{font-weight:600}
-.instn .insth .bellc{flex:none;width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;background:var(--accent-s);color:var(--accent)}
-#topland{scroll-margin-top:190px}html:not(.mm) .instn.anyw{display:block;position:fixed;right:24px;bottom:24px;z-index:70;width:380px;padding:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.22);font-size:14px;line-height:1.5}html .instn.anyw .instb .btn.instgo{background:var(--accent);border-color:var(--accent);color:var(--bg)}
+#topland{scroll-margin-top:190px}
 .instn{display:none}
 html.mm .instn{display:block;position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--bn-h) + env(safe-area-inset-bottom,0px) + 10px);z-index:70;max-width:460px;margin:0 auto;padding:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.22);font-size:14px;line-height:1.5}
 .insth{display:flex;gap:10px;align-items:flex-start;padding-right:42px}.insth img{border-radius:9px;flex:none}.insth b,.insth span{display:block}.insth span{color:var(--muted);font-size:12px}
@@ -1439,6 +1438,13 @@ html.mm .hdr-bar #themeBtn,html.mm .hdr-bar .svchip{order:5;flex:none;align-self
 html.mm .hdr-bar .svchip{order:4}html.mm .hdr-bar .svchip svg,html.mm .hdr-bar #themeBtn svg{width:16px;height:16px}
 html.mm .hdr-bar .svchip::after{content:"";position:absolute;inset:-6px -2px}
 @media (max-width:389px){html.mm .hdr-bar{padding:4px 8px;gap:3px}html.mm .hdr-bar .hdr-logo{font-size:17px!important;gap:4px}html.mm .hdr-bar .hdr-logo svg{width:26px!important;height:26px!important}html.mm .hdr-bar .hdr-tag,html.mm .hdr-bar.hs .hdr-tag{font-size:7.6px!important}html.mm .hdr-bar .plan .seg button,html.mm .hdr-bar.hs .plan .seg button{padding:0 5px;font-size:11.5px}html.mm .hdr-bar .mbtn{width:36px;min-width:36px}html.mm .hdr-bar #themeBtn,html.mm .hdr-bar .svchip{width:29px;min-width:29px}}
+/* alerts bell in the top bar (23 Dec 2026): saved star, bell, day/night. Yellow = alerts are on */
+.albell[hidden]{display:none!important}header.hdr .albell.on{color:#c9a227;border-color:#c9a227}.albell.on svg path:first-child{fill:currentColor}
+html.mm .hdr-bar .albell{order:5;flex:none;align-self:flex-start;width:32px;min-width:32px;height:32px;min-height:32px;padding:0;border-radius:8px;margin-top:3px;position:relative}html.mm .hdr-bar #themeBtn{order:6}
+html.mm .hdr-bar .albell svg{width:16px;height:16px}html.mm .hdr-bar .albell::after,html.mm .hdr-bar #themeBtn::after{content:"";position:absolute;inset:-6px -2px}
+html.mm .hdr-bar.hs .hdr-logo{font-size:17px!important;gap:4px}html.mm .hdr-bar.hs .hdr-logo svg{width:26px!important;height:26px!important}html.mm .hdr-bar.hs .hdr-tag{font-size:7.6px!important}
+@media (max-width:419px){html.mm .hdr-bar.hs{padding:4px 10px;gap:3px}html.mm .hdr-bar.hs .mbtn{width:36px;min-width:36px}html.mm .hdr-bar.hs .plan .seg button{padding:0 5px;font-size:11px}html.mm .hdr-bar.hs :is(#themeBtn,.svchip,.albell){width:30px;min-width:30px}}
+@media (max-width:389px){html.mm .hdr-bar .albell{width:29px;min-width:29px}html.mm .hdr-bar.hs{padding:4px 8px}html.mm .hdr-bar.hs .hdr-logo svg{display:none!important}html.mm .hdr-bar.hs :is(#themeBtn,.svchip,.albell){width:29px;min-width:29px}}
 .bnav button{font-size:10.5px}
 #explore,#learn,#top3,#faq,#monthly,#ind,#mine{scroll-margin-top:190px}
 
@@ -1510,12 +1516,24 @@ html body main .note a:not(.btn),html body main p a:not(.btn),html body main .fp
 html body .nsh.fib{flex:none;border:0;background:none;color:var(--accent);box-shadow:none}html body .nsh.fib:hover{background:var(--accent-s)}
 .nwrow{position:relative}.nwrow .nsh{position:absolute;top:4px;right:2px;z-index:1}html body .nwrow summary{padding-right:52px}
 @media (prefers-reduced-motion:reduce){.nwr.dup{display:none!important}}
-#svHint{position:fixed;z-index:45;left:50%;bottom:24px;transform:translateX(-50%);width:min(430px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:12px 12px 12px 16px;border:1px solid var(--accent);border-radius:14px;background:var(--surface);color:var(--ink);box-shadow:0 12px 34px rgba(0,0,0,.35);animation:svhi .35s ease-out}
-html.mm #svHint{bottom:calc(var(--bn-h) + 82px + env(safe-area-inset-bottom,0px))}
-#svHint p{flex:1;margin:0;font-size:14px;line-height:1.45;color:var(--muted)}#svHint b{display:block;font-size:15px;color:var(--ink)}#svHint .hs1{font-size:28px;line-height:1;color:#c9a227}
-#svHint button{flex:none;width:44px;height:44px;border:0;border-radius:8px;background:#c62828;color:#fff;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
-@keyframes svhi{from{opacity:0;transform:translate(-50%,12px)}}@keyframes svhp{50%{color:#c9a227;transform:scale(1.25)}}html.svh .fstar{animation:svhp 1.6s ease-in-out 4}
-@media (prefers-reduced-motion:reduce){#svHint,html.svh .fstar{animation:none}}
+/* radar message (23 Dec 2026): the one pop-up style of the site. A small radar opens into one line, then rests as a dot and leaves by itself. It moves once and stops. */
+:root{--blip:#0b1d24;--blip-t:#e8f1f0;--blip-m:#a9c0c2;--blip-a:#46c9bd;--blip-d:#f1c76a}
+#blip{position:fixed;z-index:70;left:max(12px,env(safe-area-inset-left,0px));bottom:24px;height:60px;max-width:min(440px,calc(100vw - 24px));box-sizing:border-box;display:flex;align-items:center;border-radius:30px;background:var(--blip);color:var(--blip-t);box-shadow:0 6px 22px rgba(0,0,0,.3),0 0 0 1px rgba(70,201,189,.35);overflow:hidden;animation:blipin .4s cubic-bezier(.2,.9,.3,1.2)}
+html.mm #blip{bottom:calc(var(--bn-h) + 12px + env(safe-area-inset-bottom,0px))}
+#blip button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+#blip .bgo{display:flex;align-items:center;min-width:0;height:60px;padding:0;text-align:left}
+#blip svg.rad{flex:none;width:52px;height:52px;margin:4px}
+#blip .btx{min-width:0;max-width:0;opacity:0;overflow:hidden;white-space:nowrap;transition:max-width .5s cubic-bezier(.2,.8,.2,1),opacity .25s}
+#blip .btx b,#blip .btx small{display:block;overflow:hidden;text-overflow:ellipsis}#blip .btx b{font-size:14px;line-height:1.35}#blip .btx small{font-size:12px;line-height:1.35;color:var(--blip-m)}
+#blip.open .btx{max-width:340px;opacity:1;padding:0 6px 0 4px}
+html #blip .blx{flex:none;width:0;height:36px;padding:0;margin:0;border-radius:18px;background:#c62828;color:#fff;font-weight:700;font-size:14px;overflow:hidden;opacity:0;transition:width .3s,opacity .3s,margin .3s}
+html #blip.open .blx{width:36px;margin:0 12px 0 4px;opacity:1;position:relative}
+#blip .swp{transform-origin:26px 26px;animation:blipsw 1.6s linear 2}#blip .dot{transform-origin:35px 17px;animation:blipdt .8s ease-in-out 4}
+#blip:focus-within{box-shadow:0 0 0 3px var(--blip-a)}#blip.bye{opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s}
+html.mm.blipo #chatDock,html.mm.blipo .wafab{transform:translateX(140%);opacity:0;pointer-events:none}
+@keyframes blipin{from{opacity:0;transform:scale(.3)}}@keyframes blipsw{to{transform:rotate(360deg)}}@keyframes blipdt{50%{transform:scale(1.7)}}@keyframes svhp{50%{color:#c9a227;transform:scale(1.25)}}html.svh :is(.fstar,#saveFund){animation:svhp 1.6s ease-in-out 3}
+@media (prefers-reduced-motion:reduce){#blip,#blip *,html.svh :is(.fstar,#saveFund){animation:none;transition:none}}
+
 
 /* ===== Design round 2 (22 Dec 2026): Home lists, Learn, footer, menu, SIF Lab icons ===== */
 :root{--bright:#0b6e6e;--rule:#d5e0df;--panel:#f4faf9;--yl:#ffc61a;--lk:#10262a;--lw:#fff}
