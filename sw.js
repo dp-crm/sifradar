@@ -4,7 +4,7 @@
    - assets/app.<hash>.js and .css: saved copy first (the file name changes whenever the content changes)
    - images and icons: saved copy first, refreshed in the background
    Bump VERSION to clear old saved files. */
-var VERSION = 'sifradar-v6', SCOPE = self.registration.scope;
+var VERSION = 'sifradar-v7', PREFS = 'sif-alerts', SCOPE = self.registration.scope;
 self.addEventListener('install', function (e) {
   self.skipWaiting();
   var urls = ['home/', 'icons/icon-192.png', 'data/data.json', 'data/slow.json', 'data/news.json', 'data/parameters.json'];
@@ -13,7 +13,7 @@ self.addEventListener('install', function (e) {
   }));
 });
 self.addEventListener('activate', function (e) {
-  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSION; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
+  e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== VERSION && k !== PREFS; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); }));
 });
 function put(req, res) { if (res && res.ok) { var copy = res.clone(); caches.open(VERSION).then(function (c) { c.put(req, copy); }); } return res; }
 function networkFirst(req, ms, fallbackUrl) {
@@ -62,4 +62,40 @@ self.addEventListener('fetch', function (e) {
   if (/\/data\/[^/]+\.json$/.test(p)) { e.respondWith(dataFast(req, e)); return; }
   if (/\/assets\/app\.[0-9a-f]+\.(js|css)$/.test(p)) { e.respondWith(caches.match(req).then(function (m) { return m || fetch(req).then(function (res) { return put(req, res); }); })); return; }
   if (/\/(img|icons)\//.test(p) || /\.(webp|png|svg|webmanifest)$/.test(p)) { e.respondWith(staleWhileRevalidate(req)); return; }
+});
+/* Phone alerts (only for people who switch them on). The wake-up message is empty: this file reads the public change list, picks what concerns the funds saved on this phone, and shows one message. */
+function prefs() { return caches.open(PREFS).then(function (c) { return c.match(SCOPE + '__alerts'); }).then(function (r) { return r ? r.json() : {}; }).catch(function () { return {}; }); }
+function savePrefs(p) { return caches.open(PREFS).then(function (c) { return c.put(SCOPE + '__alerts', new Response(JSON.stringify(p))); }).catch(function () {}); }
+function alertText(p, ev) {
+  var mine = {}, had = {}, now = Date.now() + 198e5, today = new Date(now).toISOString().slice(0, 10), L = [];
+  (p.s || []).forEach(function (x) { mine[x] = 1; }); (p.had || []).forEach(function (x) { had[x] = 1; });
+  ev.forEach(function (e) {
+    if (had[e.id] || (p.on && e.d < p.on) || now - Date.parse(e.d + 'T00:00:00Z') > 5 * 864e5) return;
+    if (e.k === 'new' || e.k === 'nfo') { if (p.g !== 0 && !(e.c && e.c < today)) L.push({ id: e.id, t: e.t, b: '', u: e.u }); return; }
+    var hit = (e.s || []).filter(function (x) { return mine[x]; }); if (!hit.length) return;
+    if (e.k === 'rank') L.push({ id: e.id, t: hit.length === 1 && e.n && e.n[hit[0]] ? e.n[hit[0]] : 'New monthly ranks for ' + hit.length + ' saved funds', b: hit.length === 1 ? 'Monthly quartile: ' + e.q[hit[0]][0] + ' to ' + e.q[hit[0]][1] : '', u: e.u });
+    else L.push({ id: e.id, t: e.t, b: e.b || '', u: e.u });
+  });
+  return L;
+}
+self.addEventListener('push', function (e) {
+  e.waitUntil(Promise.all([prefs(), fetch(SCOPE + 'data/alerts.json', { cache: 'no-store' }).then(function (r) { return r.ok ? r.json() : { events: [] }; }).catch(function () { return { events: [] }; })]).then(function (a) {
+    var p = a[0], L, o = { icon: SCOPE + 'icons/icon-192.png', badge: SCOPE + 'icons/icon-192.png', tag: 'sif-radar', data: { u: '/' } }, t;
+    if (p.hello) { p.hello = 0; t = 'Alerts are on'; o.body = 'At most 2 a week from SIF Radar. You can switch them off on the site at any time.'; }
+    else {
+      L = alertText(p, a[1].events || []);
+      if (!L.length) { t = 'SIF Radar'; o.body = 'There is a new update on the site.'; }
+      else if (L.length === 1) { t = L[0].t; o.body = L[0].b || 'Tap to see the details.'; o.data.u = L[0].u; }
+      else { t = L.length + ' updates from SIF Radar'; o.body = L.slice(0, 3).map(function (x) { return x.t; }).join('\n'); }
+      p.had = (p.had || []).concat((L || []).map(function (x) { return x.id; })).slice(-60);
+    }
+    return Promise.all([self.registration.showNotification(t, o), savePrefs(p)]);
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close(); var u = new URL(((e.notification.data || {}).u || '/').replace(/^\//, ''), SCOPE).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window' }).then(function (cl) {
+    for (var i = 0; i < cl.length; i++) if (cl[i].navigate && cl[i].focus) return cl[i].navigate(u).then(function (w) { return (w || cl[i]).focus(); }).catch(function () { return self.clients.openWindow(u); });
+    return self.clients.openWindow(u);
+  }));
 });

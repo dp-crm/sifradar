@@ -792,6 +792,24 @@ html.mm .lab>.dd{display:none}
 .nsr input{width:100%;min-height:48px;padding:0 14px 0 42px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px}
 .searching .wfg{opacity:.45}
 /* install card (phones only): small, no dark cover, sits above the bottom menu */
+/* since your last visit (23 Dec 2026) */
+.slv{margin:4px 0 14px;padding:12px 14px 6px;background:var(--surface);border:1px solid var(--line);border-radius:12px}
+.lvh{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.lvh h2.t,html .slv .lvh h2.t{margin:0!important}.lvh div>span{font-size:12px;color:var(--muted)}
+.slv .lvm{display:block}#v-boards #slv:not([hidden]){margin-top:16px}
+html .slv .lvx{flex:none;width:38px;height:38px;border:0;border-radius:9px;background:#c62828;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+.slv ul{list-style:none;margin:6px 0 0;padding:0}.slv li{border-top:1px solid var(--line)}
+.slv li a{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:7px 0;color:var(--ink);text-decoration:none}
+.lvt{min-width:0;display:flex;flex-direction:column;gap:1px}html .slv .lvt b{color:var(--ink);font-size:14px;font-weight:600;line-height:1.35}.lvt small{font-size:12px;color:var(--muted);line-height:1.35;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.lvv{flex:none;font-family:var(--mono,"IBM Plex Mono",monospace);font-size:14px;font-weight:500;font-variant-numeric:tabular-nums}.lvv.pos{color:var(--good)}.lvv.neg{color:var(--bad)}.lvg{flex:none;color:var(--muted);font-size:20px}
+.slv li a:hover .lvt b{color:var(--accent)}.slv .lvm{border:0;background:none;color:var(--accent);font:inherit;font-size:13px;font-weight:600;min-height:44px;padding:0 4px;cursor:pointer}
+/* phone alerts (23 Dec 2026) */
+#alVeil{position:fixed;inset:0;z-index:89;background:rgba(3,16,18,.55)}
+#alBox{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:90;width:min(420px,calc(100vw - 24px));max-height:86vh;overflow:auto;padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 44px rgba(0,0,0,.35);font-size:14px;line-height:1.5}
+.alh{display:flex;align-items:center;justify-content:space-between;gap:12px}html .alh h2.t{margin:0!important}
+html #alBox .lvx{flex:none;width:38px;height:38px;border:0;border-radius:9px;background:#c62828;color:#fff;font-weight:700;font-size:15px;cursor:pointer}
+#alBox p{margin:10px 0}#alBox ol{margin:0;padding-left:20px}#alBox li{margin:4px 0}.alw{list-style:none;margin:0;padding:0}.alw li span{display:block;color:var(--muted);font-size:13px}
+.alc{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.alc input{width:20px;height:20px;accent-color:var(--accent);margin:0}
+#alBox .btn{width:100%;min-height:46px;justify-content:center;margin-top:6px}#alBox .aln{font-size:12px;color:var(--muted);margin-bottom:0}#alBox .alm{font-weight:600}
 .instn{display:none}
 html.mm .instn{display:block;position:fixed;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));bottom:calc(var(--bn-h) + env(safe-area-inset-bottom,0px) + 10px);z-index:70;max-width:460px;margin:0 auto;padding:14px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 24px rgba(0,0,0,.22);font-size:14px;line-height:1.5}
 .insth{display:flex;gap:10px;align-items:flex-start;padding-right:42px}.insth img{border-radius:9px;flex:none}.insth b,.insth span{display:block}.insth span{color:var(--muted);font-size:12px}
@@ -1636,6 +1654,7 @@ html.mm.fab-away #chatDock,html.mm.fab-away .wafab{transform:translateX(140%);op
       <div class="ng"><button type="button" class="ngb" aria-haspopup="true" aria-expanded="false"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg><span class="ngt">Learn<small>What is a SIF? · FAQs · How we calculate</small></span></button><div class="ngp"><div class="ngi"><svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6c-2-1.5-5-2-9-2v14c4 0 7 .5 9 2 2-1.5 5-2 9-2V4c-4 0-7 .5-9 2zM12 6v14"/></svg><b>Learn</b><span>Understand SIFs, the rules and how we calculate.</span></div><div class="ngl"><button type="button" data-t="boards" aria-pressed="false" data-jump="learn">What is a SIF?</button><button type="button" data-t="boards" aria-pressed="false" data-jump="faq">FAQs</button><button type="button" data-href="/learn/" aria-pressed="false">SIF guides</button><button type="button" data-href="/sif-glossary/" aria-pressed="false">SIF glossary</button><button type="button" data-href="/how-we-calculate/" aria-pressed="false">How we calculate</button><button type="button" data-href="/about/" aria-pressed="false">About</button></div></div></div>
       <div class="ng"><button type="button" class="ngb" aria-haspopup="true" aria-expanded="false"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-6M10 20V9M16 20v-9M22 20V4"/></svg><span class="ngt">Insights<small>SIF News · Industry AUM · Expense ratio</small></span></button><div class="ngp"><div class="ngi"><svg class="i" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20v-6M10 20V9M16 20v-9M22 20V4"/></svg><b>Insights</b><span>Market updates and industry trends on SIFs.</span></div><div class="ngl"><button type="button" data-t="news" aria-pressed="false">SIF News</button><button type="button" data-t="aum" aria-pressed="false">Industry AUM and flows</button><button type="button" data-href="/sif-expense-ratio/" aria-pressed="false">Expense ratio</button></div></div></div>
       <button type="button" data-t="feedback" class="ngh" aria-pressed="false"><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.5 8.5 0 0 1-12.3 7.6L4 20.5l1.4-4.3A8.5 8.5 0 1 1 21 11.5z"/></svg><span class="ngt">Feedback</span></button>
+      <button type="button" data-al="open" class="ngh" hidden><svg class="i" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9zM10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="ngt">Alerts</span></button>
       <div class="ngf"><div><h4>Official sources</h4><a href="https://www.sebi.gov.in/sebi_data/faqfiles/sep-2026/1790074512985.pdf" target="_blank" rel="noopener noreferrer">SEBI SIF FAQ ↗</a><a href="https://www.sebi.gov.in" target="_blank" rel="noopener noreferrer">SEBI ↗</a><a href="https://www.amfiindia.com" target="_blank" rel="noopener noreferrer">AMFI ↗</a></div><div><h4>Legal</h4><button type="button" data-legal="terms">Terms of Use</button><button type="button" data-legal="privacy">Privacy Policy</button><button type="button" data-legal="disclaimer">Disclaimer</button></div></div>
     </nav>
     <div class="hdr-meta" aria-label="Data status"><span>Schemes <b id="stN">–</b></span><span>NAV date <b id="stD">–</b> <i id="stUw" title="Schemes whose NAV is for the latest NAV date"><span class="dt">· </span>Updated: <b id="stU">–</b></i></span><span>Refreshed <b id="stL">–</b></span></div>
@@ -1653,6 +1672,7 @@ html.mm.fab-away #chatDock,html.mm.fab-away .wafab{transform:translateX(140%);op
   <main>
   <div class="pgt" id="pgt"><button type="button" class="pgtb pgbk" id="pgBack" hidden aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button><div class="pgts" role="group" aria-label="Share this page"><button type="button" class="pgtb" data-pt="pic" hidden title="Share a picture on WhatsApp" aria-label="Share a picture of this page on WhatsApp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1.3-1.2-1.8-1-.8.7c-.8-.4-1.5-1.1-1.9-1.9l.7-.8-1-1.8z"/></svg></button><button type="button" class="pgtb" data-pt="pdf" hidden title="Download PDF" aria-label="Download this page as a PDF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg></button><button type="button" class="pgtb" data-pt="link" title="Share the link" aria-label="Share the link of this page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.7l7-4.2M8.5 13.3l7 4.2"/></svg></button></div></div>
   <section class="view" id="v-boards">
+    <section class="slv" id="slv" hidden aria-label="Since your last visit"></section>
     <section class="land" aria-label="SIF Radar">
       <div class="lq lq-head">
         <h1 class="hero-h">India’s <span class="hgr">Specialised Investment Fund (SIF)</span> Knowledge &amp; Research Platform</h1>
@@ -3344,10 +3364,10 @@ function drawInd(boxId,pre,bare){
     $(pre+"tip").textContent=monLabel(x.k)+" · AUM "+(x.aum!=null?crFmt(x.aum):"not entered")+" · Net inflow "+(x.flow!=null?crFmt(x.flow):"–")+" · Schemes tracked "+(x.sch!=null?x.sch:"–")};
 }
 /* ---------- repeat visits: saved funds, what moved since the last NAV you saw, a daily fact (all from public data, kept on this device) ---------- */
-var SV_KEY="sifSaved",SEEN_KEY="sifSeen";
+var SV_KEY="sifSaved";
 function svGet(){try{var a=JSON.parse(localStorage.getItem(SV_KEY)||"[]");return Array.isArray(a)?a.filter(function(x){return typeof x==="string"}).slice(0,10):[]}catch(e){return []}}
 var SVC=null;
-function svSet(a){SVC=null;try{localStorage.setItem(SV_KEY,JSON.stringify(a.slice(0,10)))}catch(e){}}
+function svSet(a){SVC=null;try{localStorage.setItem(SV_KEY,JSON.stringify(a.slice(0,10)))}catch(e){}alSync()}
 function svIs(id){if(!SVC){SVC={};svGet().forEach(function(x){SVC[x]=1})}return !!SVC[inPlan(id)]}
 function starH(id){var on=svIs(id);return "<span class=\"fstar\" role=\"button\" tabindex=\"0\" data-sv=\""+esc(id)+"\" aria-pressed=\""+(on?"true":"false")+"\" aria-label=\""+(on?"Remove from saved funds":"Save this fund")+"\" title=\""+(on?"Saved. Tap to remove":"Save this fund")+"\">"+(on?"\u2605":"\u2606")+"</span>"}
 function svSync(){
@@ -3365,31 +3385,123 @@ function svToggle(id){id=inPlan(id);var a=svGet(),i=a.indexOf(id);
     if(!told){try{localStorage.setItem("sifSvTold","1")}catch(e){}}
   }
   return i<0}
-function seenState(){
-  var best=null,nav={};
-  S.rows.forEach(function(r){var t=pd(r.navDate);if(t&&(!best||+t>best.t))best={t:+t,d:r.navDate};if(r.nav!=null)nav[r.id]=r.nav});
-  if(!best)return null;
-  var seen=null;try{seen=JSON.parse(localStorage.getItem(SEEN_KEY)||"null")}catch(e){}
-  if(!seen||!seen.cur||!seen.cur.d){seen={cur:{d:best.d,t:best.t,nav:nav},prev:null}}
-  else if(best.t>(seen.cur.t||0)){seen={cur:{d:best.d,t:best.t,nav:nav},prev:{d:seen.cur.d,nav:seen.cur.nav}}}
-  else if(best.d===seen.cur.d){seen.cur.nav=Object.assign(seen.cur.nav||{},nav)}
-  try{localStorage.setItem(SEEN_KEY,JSON.stringify(seen))}catch(e){}
-  return seen;
+/* ---------- since your last visit (23 Dec 2026): a small box on Home for returning visitors. At each visit the phone keeps the NAVs shown and the changes already listed; the next visit (30 minutes or more later) compares with them. Nothing is sent anywhere. ---------- */
+var LV_KEY="sifLV",LV_NOW="sifLVnow",LV={p:null,ev:null,off:false,busy:false};
+try{localStorage.removeItem("sifSeen")}catch(e){}
+function lvRead(k){try{return JSON.parse(localStorage.getItem(k)||"null")}catch(e){return null}}
+function lvStart(isNew){   /* called once per page load; a new visit moves the last snapshot into place for comparing */
+  try{if(isNew){var a=lvRead(LV_KEY);if(a&&a.t&&a.n)localStorage.setItem(LV_NOW,JSON.stringify(a));else localStorage.removeItem(LV_NOW)}LV.p=lvRead(LV_NOW)}catch(e){}
 }
+function lvBest(){var b=null;S.rows.forEach(function(r){var t=pd(r.navDate);if(t&&(!b||+t>b.t))b={t:+t,d:r.navDate}});return b}
+function lvKeep(){try{var b=lvBest();if(!b||!LV.ev)return;var n={},l={};S.rows.forEach(function(r){if(!r.growth||r.nav==null)return;n[r.id]=r.nav;if(r.navDate!==b.d)l[r.id]=r.navDate});
+  var w="";(S.news||[]).forEach(function(x){if(x.d>w)w=x.d});if(!w)w=(lvRead(LV_KEY)||{}).w||"";
+  localStorage.setItem(LV_KEY,JSON.stringify({t:Date.now(),d:b.d,bt:b.t,n:n,l:l,e:LV.ev.map(function(x){return x.id}).slice(0,150),w:w}))}catch(e){}}
+function lvEvents(){if(LV.ev)return Promise.resolve(LV.ev);return fetch(BASE+"/data/alerts.json",{cache:"no-cache"}).then(function(r){return r.ok?r.json():{events:[]}}).then(function(j){return LV.ev=Array.isArray(j.events)?j.events:[]})}
+function lvDay(t){return t?t.getUTCDate()+" "+MON[t.getUTCMonth()]:""}
+function lvRows(){
+  var p=LV.p,b=lvBest(),out=[],sv=svGet(),by={},mine={};if(!p||!b)return out;
+  S.rows.forEach(function(r){by[r.id]=r});
+  sv.forEach(function(id){mine[id]=1});
+  if(b.t>p.bt){
+    var mv=function(r){var o=p.n[r.id];return o&&r.nav!=null&&+pd(r.navDate)>+(pd((p.l||{})[r.id])||p.bt)?(r.nav/o-1)*100:null};
+    var list=sv.map(function(id){var r=by[id],m=r?mv(r):null;return m==null?null:{r:r,m:m}}).filter(Boolean);
+    list.slice(0,3).forEach(function(x){var lag=(p.l||{})[x.r.id];out.push({k:"nav",h:fundPath(x.r)+(x.r.plan==="Direct"?"?plan=direct":""),t:gpCase(shNm(x.r)),s:"NAV since "+lvDay(pd(lag||p.d)),v:fmtPct(x.m),c:cls(x.m)})});
+    if(!list.length){var up=0,dn=0,eq=0;peers().forEach(function(r){var m=mv(r);if(m==null)return;if(m>0)up++;else if(m<0)dn++;else eq++});
+      if(up+dn+eq>3)out.push({k:"nav",h:BASE+"/performance/",t:up+" SIFs are up, "+dn+" are down",s:"NAV of "+lvDay(pd(b.d))+" against "+lvDay(pd(p.d)),v:""})}
+  }
+  var had={};(p.e||[]).forEach(function(i){had[i]=1});
+  (LV.ev||[]).forEach(function(e){
+    if(had[e.id])return;
+    if(e.k==="fact"){if((e.s||[]).some(function(i){return mine[i]}))out.push({k:"fact",h:BASE+e.u,t:e.t,s:e.b||"",v:""});return}
+    if(e.k==="rank"){var hit=sv.filter(function(i){return e.q&&e.q[i]});
+      if(hit.length)hit.slice(0,3).forEach(function(i){var c=e.q[i],r=by[i];if(r)out.push({k:"rank",h:fundPath(r),t:gpCase(shNm(r)),s:"Monthly quartile, "+MON[+e.m.slice(5)-1]+" "+e.m.slice(0,4)+" (was "+c[0]+")",v:c[1],q:c[1].slice(1)})});
+      else out.push({k:"rank",h:BASE+e.u,t:e.t,s:"Monthly quartile ranking",v:""});return}
+    if(e.k==="nfo"){if(e.c&&e.c<gpToday())return;out.push({k:"nfo",h:BASE+e.u,t:e.t,s:"New fund offer",v:""});return}
+    if(e.k==="new")out.push({k:"new",h:BASE+e.u,t:e.t.replace(/^New SIF: /,""),s:"New SIF, first NAV is out",v:"",nw:1});
+  });
+  if(p.w&&S.news){var fresh=S.news.filter(function(x){return x.d>p.w});if(fresh.length)out.push({k:"news",h:BASE+"/sif-news/",t:fresh.length===1?fresh[0].h:fresh.length+" new SIF news items",s:fresh.length===1?"SIF news":"Latest: "+fresh[0].h,v:""})}
+  return out;
+}
+function alLink(){return AL.on?"<button type=\"button\" class=\"lvm\" data-al=\"open\">Get alerts for these changes</button>":""}
+function lvDraw(){
+  var b=$("slv");if(!b)return;var R=LV.off?[]:lvRows(),p=LV.p;
+  if(!R.length){b.hidden=true;b.innerHTML="";return}
+  var d=new Date(p.t),hr=d.getHours(),when=d.getDate()+" "+MON[d.getMonth()]+", "+(hr%12||12)+":"+("0"+d.getMinutes()).slice(-2)+(hr<12?" am":" pm"),all=LV.all;
+  b.innerHTML="<div class=\"lvh\"><div><h2 class=\"t\">Since your last <span class=\"hgr\">visit</span></h2><span>"+esc(when)+"</span></div><button type=\"button\" class=\"lvx\" data-lv=\"x\" aria-label=\"Close\">\u2715</button></div><ul>"+
+    R.slice(0,all?20:5).map(function(x){return "<li><a href=\""+esc(x.h)+"\"><span class=\"lvt\"><b>"+esc(x.t)+(x.nw?" "+NEWB:"")+"</b><small>"+esc(x.s)+"</small></span>"+(x.q?"<span class=\"qb\" data-q=\""+esc(x.q)+"\">"+esc(x.v)+"</span>":x.v?"<span class=\"lvv "+(x.c||"")+"\">"+esc(x.v)+"</span>":"<span class=\"lvg\" aria-hidden=\"true\">\u203a</span>")+"</a></li>"}).join("")+"</ul>"+
+    (R.length>5&&!all?"<button type=\"button\" class=\"lvm\" data-lv=\"all\">Show all "+R.length+" changes</button>":"")+alLink();
+  b.hidden=false;
+}
+/* ---------- phone alerts (23 Dec 2026). Shown only when feedback-config.json says "alerts": true. The phone's push address and the saved fund IDs go to our Google Sheet; no name, mobile number or email. ---------- */
+var AL={on:false,sub:null,busy:false,msg:""};
+function alPrefs(v){return caches.open("sif-alerts").then(function(c){var k=new URL(BASE+"/__alerts",location.href).href;if(v)return c.put(k,new Response(JSON.stringify(v))).then(function(){return v});return c.match(k).then(function(r){return r?r.json():{}})})}
+function alPost(o){return fbUrl().then(function(u){if(!u)throw 0;return fetch(u,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(Object.assign({sifAlert:1},o))})}).then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)throw 0;return j})}
+function alCan(){return "serviceWorker" in navigator&&"PushManager" in window&&"Notification" in window}
+function alGet(){return alCan()?navigator.serviceWorker.getRegistration(BASE+"/").then(function(r){return r?r.pushManager.getSubscription():null}).then(function(x){AL.sub=x;return x}).catch(function(){return null}):Promise.resolve(null)}
+function alWait(p,ms){return Promise.race([p,new Promise(function(a,b){setTimeout(b,ms)})])}
+async function alSwitchOn(){
+  var g=$("alG")&&!$("alG").checked?0:1,sub=null;AL.busy=true;AL.msg="";alDraw();
+  try{
+    var pm=await Notification.requestPermission();if(pm!=="granted"){AL.busy=false;alDraw();return}
+    var reg=await alWait(navigator.serviceWorker.ready,8000),u=await fbUrl(),k=await alWait(fetch(u+"?a=alkey").then(function(r){return r.json()}),20000);if(!k.ok||!k.k)throw 0;
+    var raw=atob(k.k.replace(/-/g,"+").replace(/_/g,"/")),key=new Uint8Array(raw.length);for(var i=0;i<raw.length;i++)key[i]=raw.charCodeAt(i);
+    var old=await reg.pushManager.getSubscription();if(old)await old.unsubscribe();
+    sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:key});
+    await alPrefs({s:svGet(),g:g,on:gpToday(),hello:1,had:[]});
+    await alWait(alPost({a:"on",u:sub.endpoint,s:svGet(),g:g}),25000);
+    AL.sub=sub;AL.msg="Alerts are on. A first message should reach this phone in a minute.";
+  }catch(e){if(sub)try{await sub.unsubscribe()}catch(x){}AL.sub=null;AL.msg="Alerts could not be switched on just now. Please try again in some time."}
+  AL.busy=false;alDraw();
+}
+async function alSwitchOff(){AL.busy=true;alDraw();var s=AL.sub;try{if(s){var u=s.endpoint;await s.unsubscribe();alPost({a:"off",u:u}).catch(function(){})}}catch(e){}AL.sub=null;AL.busy=false;AL.msg="Alerts are off on this phone.";alDraw()}
+/* saved funds or the choice changed: tell the sheet, a few seconds later so several taps make one message */
+function alSync(g){if(!AL.on)return;clearTimeout(alSync.t);alSync.t=setTimeout(function(){alGet().then(function(x){if(!x)return;return alPrefs().then(function(p){p.s=svGet();if(g===0||g===1)p.g=g;return alPrefs(p)}).then(function(p){return alPost({a:"on",u:x.endpoint,s:p.s,g:p.g===0?0:1})})}).catch(function(){})},2500)}
+function alDraw(){
+  var o=$("alBox");if(!o)return;var ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),app=(window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true,n=svGet().length,h="";
+  if(ios&&!app)h="<p>On an iPhone, alerts work only after SIF Radar is on your home screen.</p><ol><li>In Safari, tap <b>Share</b>, then <b>Add to Home Screen</b>.</li><li>Open SIF Radar from the new icon.</li><li>Open this box again and switch alerts on.</li></ol>";
+  else if(!alCan())h="<p>This browser cannot show alerts. On Android, please open www.sifradar.in in Chrome.</p>";
+  else if(Notification.permission==="denied")h="<p>Notifications from SIF Radar are blocked on this phone. Allow them in the browser's site settings, then open this box again.</p>";
+  else h="<p>A short message when something important changes. <b>At most 2 a week.</b> Nothing about daily ups and downs.</p>"+
+    "<ul class=\"alw\"><li><b>Your saved funds</b><span>"+(n?n+" saved. ":"None saved yet. Tap the star on a fund to add it. ")+"Monthly rank, risk band, benchmark, manager or cost changes.</span></li></ul>"+
+    "<label class=\"alc\"><input type=\"checkbox\" id=\"alG\""+(AL.g===0?"":" checked")+"><span><b>New SIFs and NFO closing dates</b></span></label>"+
+    "<button type=\"button\" class=\"btn "+(AL.sub?"":"btn-p")+"\" data-al=\""+(AL.sub?"off":"on")+"\""+(AL.busy?" disabled":"")+">"+(AL.busy?"Please wait\u2026":AL.sub?"Switch off alerts":"Switch on alerts")+"</button>"+
+    "<p class=\"aln\">We keep an anonymous alert address and your saved fund list. No name, mobile number or email.</p>";
+  o.querySelector(".alb").innerHTML=h+(AL.msg?"<p class=\"alm\" role=\"status\">"+esc(AL.msg)+"</p>":"");
+}
+function alClose(){var o=$("alBox"),v=$("alVeil");if(o)o.remove();if(v)v.remove()}
+function alOpen(){alClose();AL.msg="";var v=document.createElement("div");v.id="alVeil";v.setAttribute("data-al","x");document.body.appendChild(v);
+  var o=document.createElement("div");o.id="alBox";o.setAttribute("role","dialog");o.setAttribute("aria-modal","true");o.setAttribute("aria-labelledby","alT");
+  o.innerHTML="<div class=\"alh\"><h2 class=\"t\" id=\"alT\">SIF Radar <span class=\"hgr\">alerts</span></h2><button type=\"button\" class=\"lvx\" data-al=\"x\" aria-label=\"Close\">\u2715</button></div><div class=\"alb\"></div>";
+  document.body.appendChild(o);alDraw();o.querySelector(".lvx").focus();
+  Promise.all([alGet(),alCan()?alPrefs().catch(function(){return {}}):{}]).then(function(a){AL.g=a[1]&&a[1].g;alDraw()})}
+document.addEventListener("click",function(ev){var x=ev.target.closest&&ev.target.closest("[data-al]");if(!x)return;var k=x.dataset.al;if(k==="open"){ev.preventDefault();alOpen()}else if(k==="x")alClose();else if(k==="on")alSwitchOn();else if(k==="off")alSwitchOff()});
+document.addEventListener("change",function(ev){if(ev.target.id==="alG"){AL.g=ev.target.checked?1:0;if(AL.sub)alSync(AL.g)}});
+document.addEventListener("keydown",function(ev){if(ev.key==="Escape"&&$("alBox"))alClose()});
+/* waits for the news and the change list, so the box appears once and does not grow while someone is reading */
+function lvRun(n){
+  if(S.tab!=="boards"||!S.rows.length)return;
+  if(LV.done){lvDraw();lvKeep();return}
+  if(LV.busy&&!n)return;LV.busy=true;
+  Promise.all([lvEvents().catch(function(){return null}),fbUrl()]).then(function(){
+    if(S.news==null&&(n||0)<8){setTimeout(function(){lvRun((n||0)+1)},250);return}
+    LV.busy=false;LV.done=true;try{LV.off=!!sessionStorage.getItem("sifLVx")}catch(e){}lvDraw();lvKeep()})
+}
+document.addEventListener("click",function(ev){var x=ev.target.closest&&ev.target.closest("[data-lv]");if(!x)return;
+  if(x.dataset.lv==="all")LV.all=true;else{LV.off=true;try{sessionStorage.setItem("sifLVx","1")}catch(e){}}lvDraw()});
 /* middle (median) yearly volatility of the funds in one category, same plan type; used only to colour the Risk number green or red */
 function volMed(cat){var a=peers().filter(function(r){return r.cat===cat}).map(function(r){return (S.risk[r.id]||{}).vol}).filter(function(v){return v!=null}).sort(function(x,y){return x-y});if(a.length<3)return null;var m=a.length>>1;return a.length%2?a[m]:(a[m-1]+a[m])/2}
 function renderMine(){
   ptBar();
   var b=$("mine");if(!b)return;
   if(!S.rows.length){b.hidden=true;return}
-  var seen=seenState(),sv=svGet(),h="<h2 class=\"t\">For you</h2>";
+  var sv=svGet(),h="<h2 class=\"t\">For you</h2>";
   var byId={};S.rows.forEach(function(r){byId[r.id]=r});
   var mine=sv.map(function(id){return byId[id]}).filter(Boolean);
   if(!mine.length){b.hidden=true;svSync();renderTick();return}
   h=h.replace("For you","Your saved funds");
   /* saved funds come first on Home, above the headline; with none saved the block stays below it */
   var host=$("v-boards"),land=host&&host.querySelector(".land");
-  if(host&&land){if(mine.length){if(host.firstElementChild!==b)host.insertBefore(b,host.firstChild)}else if(b.previousElementSibling!==land)land.after(b)}
+  if(host&&land){if(mine.length){var lv0=$("slv");if(b.previousElementSibling!==lv0)lv0.after(b)}else if(b.previousElementSibling!==land)land.after(b)}
   b.classList.toggle("top",mine.length>0);
   if(mine.length){
     var shown=S.mineAll?mine:mine.slice(0,5);
@@ -3402,6 +3514,7 @@ function renderMine(){
       return "<div class=\"mchip\" data-id=\""+esc(r.id)+"\" title=\""+esc(full)+"\"><div class=\"mr1\"><span class=\"mn\">"+lg(r)+""+rwl(r,esc(full),"mnt")+"<span class=\"mpl\">"+(r.plan==="Direct"?"Dir":"Reg")+"</span>"+staleChip(r)+"</span><span class=\"mv mnv\">"+(r.nav!=null?r.nav.toFixed(4):"\u2013")+"</span></div><div class=\"mr2\"><span class=\"mlb\">1D <b class=\"val "+cls(d1)+"\">"+(d1!=null?fmtPct(d1):"\u2013")+"</b></span>"+qh+ch+""+aumBox(r)+""+rk+"</div><span class=\"mx\" data-rm=\""+esc(r.id)+"\" role=\"button\" tabindex=\"0\" aria-label=\"Remove from saved\">\u00d7</span></div>"}).join("")+"</div>";
     if(mine.length>5)h+="<button type=\"button\" class=\"mmore\" data-mm=\"1\" aria-expanded=\""+(S.mineAll?"true":"false")+"\">"+(S.mineAll?"Show fewer":"Show all "+mine.length+" saved funds")+"</button>";
   }
+  if(AL.on)h+="<button type=\"button\" class=\"mmore\" data-al=\"open\">Alerts for saved funds</button>";
   b.innerHTML=h;b.hidden=false;fitSaved();svSync();renderTick();
 }
 /* scrolling line below the search bar: "What happened yesterday" = the latest NAV day, in one short crisp message */
@@ -3451,7 +3564,7 @@ function renderAll(){
   if(S.tab==="short")renderShort();
   if(S.tab==="feedback")renderFeedback();
   renderNewsHome();
-  if(S.tab==="boards"){renderMine();renderGlance();renderInd();renderFom();renderBoards()}
+  if(S.tab==="boards"){lvRun();renderMine();renderGlance();renderInd();renderFom();renderBoards()}
   if(S.tab==="aum")renderAum();
   if(S.tab==="find")renderFind();
   if(S.tab==="labs")renderLabs();if(S.tab==="cush")renderCush();if(S.tab==="pain")renderPain();if(S.tab==="persona"){renderScatter();renderPersona()}
@@ -3512,7 +3625,7 @@ function track(ev,d){
 })();
 function fbUrl(){
   if(FB_URL!==null)return Promise.resolve(FB_URL);
-  return fetch(FB_CFG,{cache:"no-cache"}).then(function(r){return r.ok?r.json():{}}).then(function(j){FB_URL=(j&&typeof j.url==="string"&&j.url.indexOf("https://")===0)?j.url:"";FB_TRACK=!!(j&&j.track);return FB_URL}).catch(function(){FB_URL="";return ""});
+  return fetch(FB_CFG,{cache:"no-cache"}).then(function(r){return r.ok?r.json():{}}).then(function(j){FB_URL=(j&&typeof j.url==="string"&&j.url.indexOf("https://")===0)?j.url:"";FB_TRACK=!!(j&&j.track);AL.on=!!(j&&j.alerts);if(AL.on)[].forEach.call(document.querySelectorAll("[data-al=\"open\"]"),function(e){e.hidden=false});if(AL.on&&S.tab==="boards"&&S.rows.length)renderMine();return FB_URL}).catch(function(){FB_URL="";return ""});
 }
 function renderFeedback(){
   var b=$("fbBox");if(!b||b.dataset.built)return;b.dataset.built="1";
@@ -4602,6 +4715,7 @@ bind();bindX();
   /* phones: small "add to home screen" card on the 2nd visit, then on the 5th, 10th, 15th... A new visit starts after 30 minutes away. Never twice on one day, never inside the installed app, never again once installed. */
   var visits=0,isNew=false;try{var vn=Date.now(),vt=+localStorage.getItem("sifVisitT")||0;visits=+localStorage.getItem("sifVisits")||0;if(vn-vt>18e5||!visits){visits++;isNew=true;localStorage.setItem("sifVisits",String(visits))}localStorage.setItem("sifVisitT",String(vn));
     document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")try{localStorage.setItem("sifVisitT",String(Date.now()))}catch(e){}})}catch(e){}
+  lvStart(isNew);setTimeout(fbUrl,2500);
   function instDue(){try{return isNew&&(visits===2||(visits>0&&visits%5===0))&&!localStorage.getItem("sifInstOk")&&localStorage.getItem("sifInstDay")!==new Date().toDateString()}catch(e){return false}}
   function instApp(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
   function instBusy(){var a=document.activeElement,t=a&&a.tagName;return document.visibilityState!=="visible"||t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||getComputedStyle(document.body).overflow==="hidden"||[].some.call(document.querySelectorAll('[role="dialog"],[aria-modal="true"]'),function(e){return e.id!=="instCard"&&e.offsetHeight>0&&getComputedStyle(e).visibility!=="hidden"})}
