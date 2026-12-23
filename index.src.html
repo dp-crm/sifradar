@@ -1603,6 +1603,16 @@ html body .lbo svg{padding:13%;stroke:none}.lbo .w{fill:var(--lw)}.lbo .y{fill:v
 
 /* ===== Design round 2, part B: Screener and Find My SIF ===== */
 #v-screen .scs{margin:12px 0 18px}#v-screen .scsq{min-height:54px;border-radius:14px}.s2h{display:flex;align-items:center;justify-content:space-between}.s2h b{font-size:17px;font-weight:600}html body #sfClear{border:0;background:none;min-height:44px;padding:0;color:var(--bright);font:600 14px var(--font-body);cursor:pointer}#sfClear:disabled{opacity:.45;cursor:default}
+/* Performance page: combined filters */
+.pfx{margin:4px 0 34px}.pfx .s2{margin-top:12px}html body .pfx .s2 select.on{border-color:var(--accent);background-color:var(--accent-s)}
+.pfb{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:14px 0 8px}html body .pfd{min-height:44px;gap:8px}#pfReset{background:none;border:0;color:var(--accent);font:inherit;font-size:14px;font-weight:600;min-height:32px;padding:0 2px;cursor:pointer}#pfReset[hidden]{display:none}.pfx .s2h{min-height:34px}.pfb .seg button{min-height:44px}.pfn{margin:0 0 8px;font-size:14px;color:var(--muted)}.pfn b{color:var(--ink)}
+html body .pft{width:100%;min-width:0;border-collapse:collapse;table-layout:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}html body .pft :is(th,td){position:static;min-width:0;max-width:none;box-shadow:none;border-right:0;white-space:normal;padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:middle;font-size:14px}html body .pft th{background:var(--soft);font-size:12px;color:var(--muted)}html body .pft .n{text-align:right;white-space:nowrap}html body .pft tr>:first-child{width:44px!important;min-width:0!important}html body .pft tbody tr:last-child td{border-bottom:0}.pft .mut{color:var(--muted)}html body .pft th button{background:none;border:0;font:inherit;color:inherit;cursor:pointer;min-height:32px;padding:0;white-space:nowrap}.pfm{display:none}.pfx .lmore{margin-top:12px}
+.pfs{font-size:14px;color:var(--muted);margin-right:auto}.pfb .seg{margin-left:0}.pfb .seg button:disabled{opacity:.4;cursor:not-allowed}.pft i{font-style:normal}html body .pft .on{background:var(--accent-s)}html body .pft .pfa td{background:var(--soft);font-weight:600}html body .pft .pfa td.on{background:var(--accent-s)}html body .pft :is(th,td).n{padding-left:6px}
+@media (max-width:720px){html body .pfx .s2 select{padding-left:10px;padding-right:23px;text-overflow:ellipsis;background-position:right 7px center!important}}
+@media (max-width:1180px){html body .pft,html body .pft tbody{display:block}html body .pft thead,html body .pft .wd{display:none}html body .pft tbody tr{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:12px 8px 10px;border-bottom:1px solid var(--line);position:relative}html body .pft tbody tr:last-child{border-bottom:0}html body .pft tbody td{display:block;border:0;padding:0;background:none!important}
+html body .pft tr>:first-child{box-shadow:none!important;position:absolute!important;left:8px;top:13px;width:26px!important;max-width:none!important;padding:0!important;text-align:left}html body .pft .pfnm{grid-column:1/-1;padding:0 4px 8px 28px!important}html body .pft .pfa .pfnm{padding-left:4px!important}.pfm{display:block;margin-top:4px;font-size:12px;line-height:1.7;font-weight:400;color:var(--muted)}
+html body .pft td.pr{text-align:center;font-size:13px;padding:5px 0;border-radius:7px}html body .pft td.pr.on{background:var(--accent-s)!important;font-weight:500}html body .pft td.pr::before{content:attr(data-l);display:block;font:500 11px/1.5 var(--font-ui);color:var(--muted)}html body .pft tr.pfa{background:var(--soft)}}
+@media (max-width:560px){.pfb .seg{width:100%}.pfb .seg button{flex:1;padding:0 4px}.pfb .pfd{width:100%}.pfs{width:100%;margin-bottom:-4px}html body .pft td.pr{font-size:12px;letter-spacing:-.03em}html body .pft td.pr i{display:none}}
 .s2g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 18px}.s2g label{font-size:14px;color:var(--muted)}html body .s2 select,html body .s2s select{-webkit-appearance:none;appearance:none;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%2346a79d' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M2 5l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center}html body .s2g select{display:block;width:100%;min-height:48px;margin-top:5px;padding:0 36px 0 14px;border:1px solid var(--rule);border-radius:9px;font:500 15px var(--font-body);color:var(--ink)}
 .s2a{display:flex;align-items:center;gap:26px;margin-top:18px;padding-top:18px;border-top:1px solid var(--rule)}html body #s2Go{flex:0 1 300px;min-height:52px;border-radius:999px;font-size:16px}html body #sfOpen{display:inline-flex!important;align-items:center;gap:12px;min-height:48px;border:0;background:none;color:var(--bright);font:600 15px var(--font-body);cursor:pointer}
 html body .sctabs{margin:22px 0 12px;gap:0;justify-content:flex-start;border-color:var(--rule)}html body .sctabs button{padding:0 18px;font-size:13px;letter-spacing:.02em}html body .sctabs button[aria-selected="true"]{color:var(--bright);border-bottom:3px solid var(--bright)}
@@ -1741,7 +1751,17 @@ html.mm.fab-away #chatDock,html.mm.fab-away .wafab{transform:translateX(140%);op
 
   <section class="view" id="v-quart" hidden>
     <h2 class="t">SIF <span class="hgr">performance</span> and monthly ranking</h2>
-    <p class="lead">How every SIF has done against the others in its own category: consistency first, then month by month, then by period.</p>
+    <p class="lead">How every SIF has done against the others in its own category. Filter by return first, then see consistency, month by month and period ranks.</p>
+    <section class="pfx" id="pfx" aria-label="Filter funds by return">
+    <h2 class="t">Filter funds by <span class="hgr">return</span></h2>
+    <p class="lead">Combine any of the four filters. Every return period stays in view. Sort by any of them, highest or lowest first.</p>
+    <div class="s2"><div class="s2h"><b>Filters</b><button type="button" id="pfReset">Reset all</button></div>
+      <div class="s2g"><label>Category<select data-pf="cat"></select></label><label>Style of management<select data-pf="sty"></select></label><label>Consistency<select data-pf="con"></select></label><label>Volatility<select data-pf="vol"></select></label></div></div>
+    <div class="pfb"><span class="pfs">Sort by return</span><div class="seg" role="group" aria-label="Sort by return period" id="pfPer"></div><button type="button" class="btn pfd" id="pfDir"></button></div>
+    <p class="pfn" id="pfSum" aria-live="polite"></p>
+    <div id="pfList"></div>
+    <p class="note">Returns are in %. Up to 1 year they are total returns, 2 and 3 years are yearly rates. A dash means the fund is newer than that period. The number beside each choice shows how many funds match with your other filters. Volatility is the yearly size of daily NAV moves since the fund started: low is under 5%, medium 5% to under 10%, high 10% or more. Consistency needs 3 ranked months. Past returns do not indicate future returns.</p>
+    </section>
     <section class="ldr" id="lead" aria-label="Consistency leaderboard"></section>
     <h2 class="t"><span class="hgr">Ranking</span> month by month</h2>
     <p class="lead">Each cell shows the quartile for a completed calendar month (month-end NAV to previous month-end NAV). Regular and Direct Growth plans are ranked separately, each against its own plan. Click any column heading to sort. "Top half" counts months in Q1 or Q2.</p>
@@ -2489,8 +2509,34 @@ function renderLeader(){var box=$("lead");if(!box)return;
   if(rows.length>10)h+="<button type=\"button\" class=\"btn lmore\" data-lall=\"1\">"+(S.ldAll?"Show top 10 only":"Show all "+rows.length+" rated funds")+"</button>";
   h+="<p class=\"note\">Score is 0 to 100 and is weighted for how many months of record a fund has. A relative ranking on past data, not a prediction.</p>";
   box.innerHTML=h}
+/* Performance page: four filters that work together, one list sorted by return */
+var PFV=[["low","Low, under 5%"],["mid","Medium, 5-10%"],["high","High, 10% or more"],["none","Not enough NAVs yet"]],PFC=[["medal","Gold or Silver"],["1","C1, mostly top 25%"],["2","C2, upper middle"],["3","C3, lower middle"],["4","C4, bottom 25%"],["none","Not rated yet"]];
+function pfVol(r){var v=(S.risk[r.id]||{}).vol;return v==null||!isFinite(v)?"none":v<5?"low":v<10?"mid":"high"}
+function pfHit(r,k,v){if(!v)return true;if(k==="cat")return r.cat===v;if(k==="sty")return (peerOf(r)||"Unmapped")===v;if(k==="vol")return pfVol(r)===v;
+  var c=consOf(r),m=c&&c.mode;return v==="medal"?!!(m&&c.medal):v==="none"?!m:String(m||"")===v}
+function renderPf(){var box=$("pfx");if(!box||!S.rows)return;
+  var P=S.pf||(S.pf={cat:"",sty:"",con:"",vol:"",per:"r3",d:-1,all:0}),all=peers(),ks=["cat","sty","con","vol"],st={};
+  all.forEach(function(r){st[peerOf(r)||"Unmapped"]=1});
+  var O={cat:CATS.map(function(c){return [c[0],c[0]]}),sty:Object.keys(st).sort(function(a,b){return a==="Unmapped"?1:b==="Unmapped"?-1:a.localeCompare(b)}).map(function(k){return [k,k==="Unmapped"?"Not mapped yet":k]}),con:PFC,vol:PFV},A={cat:"All categories",sty:"All styles",con:"All levels",vol:"All levels"};
+  ks.forEach(function(k){var el=q1('#pfx [data-pf="'+k+'"]'),rest=all.filter(function(r){return ks.every(function(j){return j===k||pfHit(r,j,P[j])})}),wait=k==="con"&&!S.monthly;
+    var h='<option value="">'+(wait?"Loading…":A[k])+"</option>"+(wait?"":O[k].map(function(o){var n=rest.filter(function(r){return pfHit(r,k,o[0])}).length;return '<option value="'+esc(o[0])+'"'+(n||P[k]===o[0]?"":" disabled")+">"+esc(o[1])+(P[k]===o[0]?"":" ("+n+")")+"</option>"}).join(""));
+    if(el._h!==h){el.innerHTML=h;el._h=h}el.disabled=wait;el.value=P[k];el.classList.toggle("on",!!P[k])});
+  var PR=[["r2","1M",2,"1 month"],["r3","3M",3,"3 months"],["r4","6M",4,"6 months"],["r5","1Y",5,"1 year"],["r6","2Y",6,"2 years"],["r7","3Y",7,"3 years"]],cur=PR.filter(function(o){return o[0]===P.per})[0];
+  $("pfPer").innerHTML=PR.map(function(o){var any=all.some(function(r){return r.ret[o[2]]!=null});return '<button type="button" data-pp="'+o[0]+'" aria-pressed="'+(P.per===o[0])+'"'+(any?"":' disabled title="No SIF has a record of '+o[3]+' yet"')+">"+o[1]+"</button>"}).join("");
+  $("pfDir").innerHTML=P.d<0?"<span>Highest first</span> <span aria-hidden=\"true\">▼</span>":"<span>Lowest first</span> <span aria-hidden=\"true\">▲</span>";$("pfDir").setAttribute("aria-label",P.d<0?"Sorted highest return first. Press for lowest first":"Sorted lowest return first. Press for highest first");
+  $("pfReset").hidden=!ks.some(function(k){return P[k]});
+  var list=all.filter(function(r){return ks.every(function(k){return pfHit(r,k,P[k])})}),v=function(r){return r.ret[cur[2]]};
+  list.sort(function(a,b){var x=v(a),y=v(b);if(x==null&&y==null)return shortName(a.name).localeCompare(shortName(b.name));if(x==null)return 1;if(y==null)return -1;return P.d*(x-y)});
+  var w=list.map(v).filter(function(x){return x!=null}).length,cell=function(o,x,g){return '<td class="n mono pr'+(o===cur?" on":"")+(g?" ":" ")+cls(x)+'" data-l="'+o[1]+'">'+(x==null?"–":fmtPct(x).replace("%",'<i>%</i>'))+"</td>"};
+  $("pfSum").innerHTML=!list.length?"No fund matches this combination.":"<b>"+list.length+" "+(list.length===1?"fund":"funds")+"</b>, sorted by "+cur[3].replace(" ","-").replace(/s$/,"")+" return"+(w<list.length?" ("+(w||"none")+" with this record)":"");
+  var lim=P.all?list.length:10;
+  $("pfList").innerHTML=!list.length?'<div class="empty">Try fewer filters, or press Reset all.</div>':'<table class="pft"><thead><tr><th class="n">#</th><th>Fund</th><th>Category</th><th>Style</th><th>Consistency</th><th class="n">Volatility</th>'+PR.map(function(o){var any=o===cur||all.some(function(r){return r.ret[o[2]]!=null});return '<th class="n'+(o===cur?" on":"")+'"'+(o===cur?' aria-sort="'+(P.d<0?"descending":"ascending")+'"':"")+">"+(any?'<button type="button" data-pfd="'+o[0]+'">'+o[1]+"</button>":o[1])+"</th>"}).join("")+"</tr></thead><tbody>"
+   +(list.length>1?'<tr class="pfa"><td class="n"></td><td class="pfnm"><b>Average of these funds</b></td><td class="wd" colspan="4"></td>'+PR.map(function(o){var x=list.map(function(r){return r.ret[o[2]]}).filter(function(z){return z!=null});return cell(o,x.length?x.reduce(function(a,b){return a+b},0)/x.length:null,1)}).join("")+"</tr>":"")
+   +list.slice(0,lim).map(function(r,i){var c=consOf(r),k=(S.risk[r.id]||{}).vol,x=v(r),cb=c&&c.mode?cBadge(c):'<span class="note">Not rated</span>',sty=peerOf(r)||"Not mapped",vt=k!=null?k.toFixed(1)+"%":"–";
+     return '<tr data-id="'+esc(r.id)+'"><td class="n mono mut">'+(x==null?"–":i+1)+'</td><td class="pfnm"><b>'+rwl(r,lg(r)+esc(gpCase(shNm(r))))+'</b><small class="pfm">'+esc(r.cat)+" · "+esc(sty)+'<br>'+cb+" · Volatility "+vt+'</small></td><td class="wd">'+esc(r.cat)+'</td><td class="wd">'+esc(sty)+'</td><td class="wd">'+cb+'</td><td class="wd n mono">'+vt+'</td>'+PR.map(function(o){return cell(o,r.ret[o[2]])}).join("")+"</tr>"}).join("")+"</tbody></table>"
+   +(list.length>10?'<button type="button" class="btn lmore" data-pfall="1">'+(P.all?"Show first 10 only":"Show all "+list.length+" funds")+"</button>":"")}
 function renderMonthly(){
-  renderLeader();
+  renderPf();renderLeader();
   var box=$("monthly"),M=S.monthly;
   if(!M){loadMonthly();return}
   var cur=lastCompleteKey(),keys=M.keys.filter(function(k){return k<=cur}).slice(-12);
@@ -4527,7 +4573,7 @@ async function load(force,mode){
     renderAll();if(!mode)setStatus("");loadIndustry();
     try{localStorage.setItem("sifdesk2",JSON.stringify({rows:S.rows,at:S.loadedAt,ts:Date.now()}))}catch(e){}
     try{var df=new URLSearchParams(location.search).get("f");if(df&&!S.deepDone){S.deepDone=1;var dr=S.rows.filter(function(x){return String(x.id)===df})[0];if(dr)openDetail(dr.id,false,true)}else fundBoot()}catch(e){}
-    try{S.risk=parseRisk(await getVals(RET_ID,"Risk Metrics!A1:T300"));if(S.tab==="screen")renderScreen();if(S.tab==="fund")fundSoon()}catch(e){}
+    try{S.risk=parseRisk(await getVals(RET_ID,"Risk Metrics!A1:T300"));if(S.tab==="screen")renderScreen();if(S.tab==="quart")renderPf();if(S.tab==="fund")fundSoon()}catch(e){}
     loadParams();loadFs().then(function(){if(S.tab==="boards")renderMine();if(S.tab==="aum")renderAum()});loadNfo().then(function(){nfoNav();renderNfoHome();if(S.tab==="nfo")renderNfo()});
     try{await slowP;if(!pre)renderAll()}catch(e){}
     loadIndustry();loadMonthly();loadNews();
@@ -4686,6 +4732,11 @@ function bind(){
       window.scrollBy(0,th.getBoundingClientRect().top-top)});
   })();
   document.addEventListener("click",function(ev){var a=ev.target.closest("[data-href]");if(a){location.href=BASE+a.dataset.href;return}var g=ev.target.closest("[data-go]");if(!g)return;if(g.tagName==="A"){if(ev.metaKey||ev.ctrlKey||ev.shiftKey||ev.altKey)return;ev.preventDefault()}setTab(g.dataset.go)});
+  $("pfx").addEventListener("change",function(ev){var k=ev.target.dataset&&ev.target.dataset.pf;if(!k)return;S.pf[k]=ev.target.value;S.pf.all=0;renderPf()});
+  $("pfx").addEventListener("click",function(ev){var t=ev.target,b=t.closest("[data-pp]"),P=S.pf;if(!P)return;if(b){P.per=b.dataset.pp;renderPf();var n=q1('#pfPer [data-pp="'+P.per+'"]');if(n)n.focus({preventScroll:true});return}
+    var hd=t.closest("[data-pfd]");if(hd||t.closest("#pfDir")){if(hd&&hd.dataset.pfd!==P.per){P.per=hd.dataset.pfd;P.d=-1}else P.d=-P.d;renderPf();if(hd){var y=q1('#pfList [data-pfd="'+P.per+'"]');if(y)y.focus({preventScroll:true})}return}
+    if(t.closest("#pfReset")){P.cat=P.sty=P.con=P.vol="";P.all=0;renderPf();q1('#pfx [data-pf="cat"]').focus({preventScroll:true});return}
+    if(t.closest("[data-pfall]")){P.all=!P.all;renderPf()}});
   $("lead").addEventListener("click",function(ev){var b=ev.target.closest("[data-ls]");if(b){S.ldSort=b.dataset.ls;renderLeader();return}if(ev.target.closest("[data-lall]")){S.ldAll=!S.ldAll;renderLeader();return}var o=ev.target.closest("[data-open]");if(o)openDetail(o.dataset.open)});
   $("fQ").oninput=function(){S.fQ=this.value.trim().toLowerCase();S.sortPick=0;renderScreen()};
   $("sfTabs").onclick=function(ev){var b=ev.target.closest("[data-st]");if(b)sfTab(b.dataset.st)};
