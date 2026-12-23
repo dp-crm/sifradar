@@ -1589,7 +1589,7 @@ function lvRows(){
     if(had[e.id])return;
     if(e.k==="fact"){if((e.s||[]).some(function(i){return mine[i]}))out.push({k:"fact",h:BASE+e.u,t:e.t,s:e.b||"",v:""});return}
     if(e.k==="rank"){var hit=sv.filter(function(i){return e.q&&e.q[i]});
-      if(hit.length)hit.slice(0,3).forEach(function(i){var c=e.q[i],r=by[i];if(r)out.push({k:"rank",h:fundPath(r),t:gpCase(shNm(r)),s:"Monthly quartile for "+monLabel(e.m)+", was "+c[0],v:c[1],q:c[1].slice(1)})});
+      if(hit.length)hit.slice(0,3).forEach(function(i){var c=e.q[i],r=by[i];if(r)out.push({k:"rank",h:fundPath(r),t:gpCase(shNm(r)),s:"Monthly quartile, "+MON[+e.m.slice(5)-1]+" "+e.m.slice(0,4)+" (was "+c[0]+")",v:c[1],q:c[1].slice(1)})});
       else out.push({k:"rank",h:BASE+e.u,t:e.t,s:"Monthly quartile ranking",v:""});return}
     if(e.k==="nfo"){if(e.c&&e.c<gpToday())return;out.push({k:"nfo",h:BASE+e.u,t:e.t,s:"New fund offer",v:""});return}
     if(e.k==="new")out.push({k:"new",h:BASE+e.u,t:e.t.replace(/^New SIF: /,""),s:"New SIF, first NAV is out",v:"",nw:1});
@@ -1657,7 +1657,7 @@ function lvRun(n){
   if(S.tab!=="boards"||!S.rows.length)return;
   if(LV.done){lvDraw();lvKeep();return}
   if(LV.busy&&!n)return;LV.busy=true;
-  lvEvents().catch(function(){return null}).then(function(){
+  Promise.all([lvEvents().catch(function(){return null}),fbUrl()]).then(function(){
     if(S.news==null&&(n||0)<8){setTimeout(function(){lvRun((n||0)+1)},250);return}
     LV.busy=false;LV.done=true;try{LV.off=!!sessionStorage.getItem("sifLVx")}catch(e){}lvDraw();lvKeep()})
 }
@@ -1800,7 +1800,7 @@ function track(ev,d){
 })();
 function fbUrl(){
   if(FB_URL!==null)return Promise.resolve(FB_URL);
-  return fetch(FB_CFG,{cache:"no-cache"}).then(function(r){return r.ok?r.json():{}}).then(function(j){FB_URL=(j&&typeof j.url==="string"&&j.url.indexOf("https://")===0)?j.url:"";FB_TRACK=!!(j&&j.track);AL.on=!!(j&&j.alerts);if(AL.on)[].forEach.call(document.querySelectorAll("[data-al=\"open\"]"),function(e){e.hidden=false});return FB_URL}).catch(function(){FB_URL="";return ""});
+  return fetch(FB_CFG,{cache:"no-cache"}).then(function(r){return r.ok?r.json():{}}).then(function(j){FB_URL=(j&&typeof j.url==="string"&&j.url.indexOf("https://")===0)?j.url:"";FB_TRACK=!!(j&&j.track);AL.on=!!(j&&j.alerts);if(AL.on)[].forEach.call(document.querySelectorAll("[data-al=\"open\"]"),function(e){e.hidden=false});if(AL.on&&S.tab==="boards"&&S.rows.length)renderMine();return FB_URL}).catch(function(){FB_URL="";return ""});
 }
 function renderFeedback(){
   var b=$("fbBox");if(!b||b.dataset.built)return;b.dataset.built="1";
@@ -2465,7 +2465,7 @@ function ptMon(){var m={},b="";Object.keys(S.fs||{}).forEach(function(k){var x=S
 /* which icons a page shows: pages that are only text have just the link */
 function ptHas(){var t=S.tab,p=location.pathname.replace(/\/+$/,"");if(t==="fund")return /\/(fund\/[^\/]+|funds|sif-expense-ratio|mixlab)$/.test(p);if(t==="boards")return svGet().length>0;return /^(short|screen|quart|find|whatif|cush|pain|persona|aum|strats|houses|nfo)$/.test(t)}
 function ptApp(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
-function ptBar(){var b=$("pgt");if(!b)return;var on=ptHas();[].forEach.call(b.querySelectorAll('[data-pt="pic"],[data-pt="pdf"]'),function(x){x.hidden=!on});$("pgBack").hidden=!(ptApp()&&S.tab!=="boards")}
+function ptBar(){var b=$("pgt");if(!b)return;var on=ptHas();[].forEach.call(b.querySelectorAll('[data-pt="pic"],[data-pt="pdf"]'),function(x){x.hidden=!on});b.hidden=S.tab==="boards";$("pgBack").hidden=!(ptApp()&&S.tab!=="boards")}
 async function ptCanvas(d,w,h,k,draw){await Promise.all([shFonts(),loadQr()]);var R=await loadRep(),cv=document.createElement("canvas");cv.width=w*k;cv.height=h*k;var c=cv.getContext("2d");c.scale(k,k);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";draw(R,R.canvas(c),c);return cv}
 function ptBlob(cv,q){return new Promise(function(ok,no){cv.toBlob(function(b){b?ok(b):no(new Error("img"))},"image/jpeg",q)})}
 async function ptGo(btn){
@@ -2890,7 +2890,7 @@ bind();bindX();
   /* phones: small "add to home screen" card on the 2nd visit, then on the 5th, 10th, 15th... A new visit starts after 30 minutes away. Never twice on one day, never inside the installed app, never again once installed. */
   var visits=0,isNew=false;try{var vn=Date.now(),vt=+localStorage.getItem("sifVisitT")||0;visits=+localStorage.getItem("sifVisits")||0;if(vn-vt>18e5||!visits){visits++;isNew=true;localStorage.setItem("sifVisits",String(visits))}localStorage.setItem("sifVisitT",String(vn));
     document.addEventListener("visibilitychange",function(){if(document.visibilityState==="hidden")try{localStorage.setItem("sifVisitT",String(Date.now()))}catch(e){}})}catch(e){}
-  lvStart(isNew);
+  lvStart(isNew);setTimeout(fbUrl,2500);
   function instDue(){try{return isNew&&(visits===2||(visits>0&&visits%5===0))&&!localStorage.getItem("sifInstOk")&&localStorage.getItem("sifInstDay")!==new Date().toDateString()}catch(e){return false}}
   function instApp(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
   function instBusy(){var a=document.activeElement,t=a&&a.tagName;return document.visibilityState!=="visible"||t==="INPUT"||t==="TEXTAREA"||t==="SELECT"||getComputedStyle(document.body).overflow==="hidden"||[].some.call(document.querySelectorAll('[role="dialog"],[aria-modal="true"]'),function(e){return e.id!=="instCard"&&e.offsetHeight>0&&getComputedStyle(e).visibility!=="hidden"})}
@@ -2909,10 +2909,29 @@ bind();bindX();
     c.onclick=function(ev){var b=ev.target.closest("button");if(!b)return;if(b.dataset.i==="ok")return instOk();if(b.dataset.i==="go"&&dp){var p=dp;dp=null;p.prompt();p.userChoice.then(function(){c.remove()},function(){c.remove()});return}c.remove()};
     return true;
   }catch(e){return true}}
+  /* once a month (23 Dec 2026): when a new month's ranks are out, returning visitors get one card that opens "Fund of the month". It takes the place of any other card on that visit, and stops 20 days after the ranks came out. */
+  function monthCard(n){
+    if(!isNew||visits<2)return false;
+    lvEvents().then(function(ev){
+      var e=ev.filter(function(x){return x.k==="rank"&&x.m}).sort(function(a,b){return a.m<b.m?1:-1})[0],age=e?(Date.parse(gpToday())-Date.parse(e.d))/864e5:99;
+      if(!e||age>20||localStorage.getItem("sifMonth")===e.m)return cards(0,1);
+      if(S.fom&&S.fom.key&&S.fom.key!==e.m)return cards(0,1);
+      if(document.getElementById("instCard"))return;
+      if(instBusy()){if(n<6)setTimeout(function(){monthCard(n+1)},10000);return}
+      var mn=NEWS_MON[+e.m.slice(5)-1],c=document.createElement("div");c.id="instCard";c.className="instn anyw";c.setAttribute("role","region");c.setAttribute("aria-label","Fund of the month");
+      c.innerHTML='<button type="button" class="instx" aria-label="Close">\u2715</button><div class="insth"><span class="bellc" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H4.5c0 3 1.5 4.5 3.800 4.700M16 6h3.5c0 3-1.5 4.5-3.800 4.700M12 13v4M8.5 20h7M10 17h4"/></svg></span><div><b>'+esc(mn)+' ranks are out</b><span>See the fund of the month in each category. Past returns do not indicate future returns.</span></div></div><div class="instb"><button type="button" class="btn" data-i="no">Later</button><button type="button" class="btn instgo" data-i="fom">See top funds</button></div>';
+      document.body.appendChild(c);try{localStorage.setItem("sifMonth",e.m)}catch(x){}
+      c.onclick=function(q){var b=q.target.closest("button");if(!b)return;c.remove();if(b.dataset.i==="fom")fomGo()};
+    }).catch(function(){cards(0,1)});
+    return true;
+  }
+  /* opens Home at "Fund of the month"; waits until the list is ready so the page does not move afterwards */
+  function fomGo(){if(S.tab!=="boards")setTab("boards");(function go(n){var t=$("topland");if((!t||!S.fom||!S.rows.length||!LV.done)&&n<30){setTimeout(function(){go(n+1)},150);return}if(t)setTimeout(function(){t.scrollIntoView({block:"start",behavior:"smooth"})},80)})(0)}
   window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();dp=e;if(ib)ib.hidden=false;try{localStorage.removeItem("sifInstOk")}catch(x){}});
   window.addEventListener("appinstalled",function(){track("install","");dp=null;if(ib)ib.hidden=true;instOk()});
   /* wait until the person has had time to read; if something else is open, try again a little later, then leave it for the next due visit */
-  if(instDue())(function go(n){setTimeout(function(){if(!instShow()&&n<6)go(n+1)},n?10000:15000)})(0);
+  function cards(n,now){if(instDue())setTimeout(function(){if(!instShow()&&n<6)cards(n+1)},now?0:10000)}
+  setTimeout(function(){if(!monthCard(0))cards(0,1)},15000);
   if(ib)ib.addEventListener("click",function(){if(!dp)return;dp.prompt();dp.userChoice.then(function(){dp=null;ib.hidden=true})});
   document.addEventListener("keydown",function(e){
     if(e.key!=="/"||e.ctrlKey||e.metaKey||e.altKey)return;
