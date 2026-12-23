@@ -702,7 +702,7 @@ footer.ft{display:block;columns:auto;column-gap:0;background:var(--soft);border-
 .mchip .mx{position:absolute;top:2px;right:2px;width:28px;height:28px;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:16px;border-radius:50%}
 .mchg{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .fstar{display:inline-flex;align-items:center;justify-content:center;flex:none;width:26px;height:26px;margin-left:4px;font-size:18px;line-height:1;color:var(--muted);cursor:pointer;border-radius:50%;vertical-align:middle;user-select:none;-webkit-tap-highlight-color:transparent}
-.fstar:hover{color:#b8860b}.fstar[aria-pressed="true"]{color:#d9a400}
+.fstar:hover,.fstar[aria-pressed="true"]{color:var(--heart)}.hrt{width:1.1em;height:1.1em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;vertical-align:-.18em;pointer-events:none}.hrt+span{margin-left:5px}[aria-pressed="true"]>.hrt{fill:var(--heart);stroke:var(--heart)}
 .fstar:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 html.mm .fstar{width:34px;height:34px;font-size:22px}
 .dsr .dfw{display:flex;align-items:stretch}.dsr .dfw .di{flex:1 1 auto;width:auto;min-width:0}
@@ -711,7 +711,7 @@ html.mm .fstar{width:34px;height:34px;font-size:22px}
 .svchip{display:inline-flex;align-items:center;gap:4px;padding:0 12px;color:#8a6500;border-color:#d9a400;font-weight:700}
 .svchip[hidden]{display:none}
 .svchip.pulse{animation:svp 1.1s ease-out 2}
-@keyframes svp{0%{box-shadow:0 0 0 0 rgba(217,164,0,.7)}100%{box-shadow:0 0 0 12px rgba(217,164,0,0)}}
+@keyframes svp{0%{box-shadow:0 0 0 0 rgba(211,47,47,.7)}100%{box-shadow:0 0 0 12px rgba(211,47,47,0)}}
 @media (prefers-reduced-motion:reduce){.svchip.pulse{animation:none}}
 html.mm .hdr-bar .svchip{order:4;flex:none;min-height:36px;padding:0 8px;font-size:14px}
 html.mm .hdr-bar.hs .hdr-tag{display:none}html.mm .hdr-bar.hs .plan .seg button{padding:0 8px}html.mm .hdr-bar.hs{gap:4px}html.mm .hdr-bar .svchip{color:#d9a400;border-color:#d9a400}html.mm .hdr-bar.hs .hdr-logo svg{width:22px;height:22px}html.mm .hdr-bar.hs .hdr-logo{gap:4px}html.mm .hdr-bar.hs .hdr-name{font-size:15px}html.mm .hdr-bar.hs .mbtn{width:40px;min-width:40px}
@@ -896,7 +896,7 @@ html.mm .mchip,html.mm .mine button{min-height:44px}
 /* row under the scrolling line: Back in the installed app, share icons on the right */
 .pgt[hidden],html[data-rt="boards"] .pgt{display:none!important}.pgt{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:44px;margin:10px 0 -8px}.pgts{display:flex;gap:8px;margin-left:auto}
 html body .pgtb{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;padding:0;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--accent);font:600 14px var(--font-ui);cursor:pointer}html body .pgtb[hidden]{display:none}.pgtb:hover{background:var(--accent-s)}.pgtb.busy{opacity:.45}
-html body .pgbk{width:auto;padding:0 14px 0 8px}
+html body .pgbk{width:auto;padding:0 14px 0 8px}html body .pgtb.fcmp{width:auto;padding:0 12px 0 8px;font-size:13px}@media (max-width:480px){html body .pgt.fd{gap:6px}html body .pgt.fd .pgts{gap:6px}html body .pgt.fd .pgbk{width:40px;padding:0}html body .pgt.fd .pgbk span{display:none}html body .pgt.fd .pgtb:not(.fcmp){width:40px}html body .pgt.fd .fcmp{padding:0 9px 0 6px}}
 .nfow{display:flex;flex-direction:column;gap:6px;min-width:0}html body .calb{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;min-height:44px;padding:0 14px;border:1px solid var(--accent);border-radius:10px;background:var(--surface);color:var(--accent);font:600 13px var(--font-ui);cursor:pointer}
 #calPop{position:fixed;left:50%;bottom:calc(var(--bn-h,0px) + env(safe-area-inset-bottom,0px) + 14px);transform:translateX(-50%);z-index:80;width:min(360px,calc(100vw - 24px));display:flex;flex-direction:column;gap:10px;padding:16px;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 30px rgba(0,0,0,.28)}#calPop b{padding-right:46px;font-size:16px}#calPop span{color:var(--muted);font-size:13px}#calPop .btn{min-height:46px;justify-content:center;text-align:center}
 html #calPop .calx{position:absolute;top:10px;right:10px;width:38px;height:38px;border:0;border-radius:9px;background:#c62828;color:#fff;font-weight:700;font-size:15px}
@@ -1123,7 +1123,7 @@ html.mm .hdr-nav .ngp button[aria-pressed="true"]{border-left:3px solid var(--ac
 .rgs input[type=range]::-moz-range-track{background:none}
 .rowact{display:flex;align-items:center;gap:8px;margin-top:4px}
 .starb{border:0;background:none;font-size:20px;line-height:1;color:var(--muted);cursor:pointer;min-width:36px;min-height:36px}
-.starb.on{color:#c9a227}
+.starb.on{color:var(--heart)}
 #tbl[data-tab="hi"] :is(th,td):is(:nth-child(2),:nth-child(4),:nth-child(6),:nth-child(9),:nth-child(10),:nth-child(11),:nth-child(12),:nth-child(13),:nth-child(14)){display:none}
 #tbl[data-tab="perf"] :is(th,td):is(:nth-child(n+7):nth-child(-n+14),:nth-child(16)){display:none}
 #tbl[data-tab="risk"] :is(th,td):is(:nth-child(n+2):nth-child(-n+6),:nth-child(15),:nth-child(16)){display:none}
@@ -1425,7 +1425,7 @@ html body .ft-base span:first-child{display:block;margin-bottom:4px}
 /* ===== Permanent top section, same on every page (22 Dec 2026) ===== */
 header.hdr .thm,header.hdr .svchip{width:40px;min-width:40px;height:40px;min-height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center;border-radius:10px;position:relative;gap:0}
 header.hdr .svchip[hidden]{display:none}header.hdr .thm .thm-t{display:none}
-.svchip{color:#c9a227!important;border-color:currentColor!important}
+.svchip{color:var(--heart)!important;border-color:currentColor!important}
 .svchip i{position:absolute;top:-6px;right:-6px;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:var(--accent);color:var(--bg);font:600 10px/16px var(--font-data);font-style:normal;text-align:center}
 .hdr-logo .hdr-nm{align-items:flex-start}
 @media (min-width:1100px){.hdr-logo svg{width:46px;height:46px}.hdr-logo{font-size:31px}.hdr-tag{font-size:12.5px;letter-spacing:.045em}}
@@ -1475,7 +1475,7 @@ html.mm .hdr-bar.hs .hdr-logo{font-size:17px!important;gap:4px}html.mm .hdr-bar.
 .fpi{display:flex;gap:8px;flex:none;margin:4px 0 0 auto}#v-quart #lead{margin-top:22px}
 html body .fib{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:10px}
 html body .fib.fcmp{width:auto;padding:0 14px 0 10px}.fib.busy svg{animation:fbz .8s linear infinite}@keyframes fbz{50%{opacity:.25}}
-#saveFund[aria-pressed="true"]{color:#c9a227;border-color:#c9a227}#saveFund[aria-pressed="true"] svg{fill:currentColor}
+#saveFund[aria-pressed="true"]{color:var(--heart);border-color:var(--heart)}#saveFund[aria-pressed="true"] svg{fill:currentColor}
 .fph .nmrow{margin:10px 0 0;display:flex;flex-wrap:wrap;gap:6px}
 .fdet,html body .fpg .sumln{text-align:justify;text-align-last:left;hyphens:auto;-webkit-hyphens:auto}
 html body .fdet{margin:8px 0 0;color:var(--muted);font-size:13px;line-height:1.55}.fdet b{color:var(--ink);font-family:var(--font-data);font-weight:500}
@@ -1551,13 +1551,13 @@ html #blip.open .blx{width:36px;margin:0 12px 0 4px;opacity:1;position:relative}
 #blip .swp{transform-origin:26px 26px;animation:blipsw 1.6s linear 2}#blip .dot{transform-origin:35px 17px;animation:blipdt .8s ease-in-out 4}
 #blip:focus-within{box-shadow:0 0 0 3px var(--blip-a)}#blip.bye{opacity:0;transform:scale(.6);transition:opacity .3s,transform .3s}
 html.mm.blipo #chatDock,html.mm.blipo .wafab{transform:translateX(140%);opacity:0;pointer-events:none}
-@keyframes blipin{from{opacity:0;transform:scale(.3)}}@keyframes blipsw{to{transform:rotate(360deg)}}@keyframes blipdt{50%{transform:scale(1.7)}}@keyframes svhp{50%{color:#c9a227;transform:scale(1.25)}}html.svh :is(.fstar,#saveFund){animation:svhp 1.6s ease-in-out 3}
+@keyframes blipin{from{opacity:0;transform:scale(.3)}}@keyframes blipsw{to{transform:rotate(360deg)}}@keyframes blipdt{50%{transform:scale(1.7)}}@keyframes svhp{50%{color:var(--heart);transform:scale(1.25)}}html.svh :is(.fstar,#saveFund){animation:svhp 1.6s ease-in-out 3}
 @media (prefers-reduced-motion:reduce){#blip,#blip *,html.svh :is(.fstar,#saveFund){animation:none;transition:none}}
 
 
 /* ===== Design round 2 (22 Dec 2026): Home lists, Learn, footer, menu, SIF Lab icons ===== */
-:root{--bright:#0b6e6e;--rule:#d5e0df;--panel:#f4faf9;--yl:#ffc61a;--lk:#10262a;--lw:#fff}
-:root[data-theme="dark"]{--bright:#46c9bd;--rule:#23474a;--panel:#0b1f23;--yl:#ffc61a;--lk:#eefaf8;--lw:#0e2a2d}
+:root{--heart:#d32f2f;--bright:#0b6e6e;--rule:#d5e0df;--panel:#f4faf9;--yl:#ffc61a;--lk:#10262a;--lw:#fff}
+:root[data-theme="dark"]{--heart:#ff6b6b;--bright:#46c9bd;--rule:#23474a;--panel:#0b1f23;--yl:#ffc61a;--lk:#eefaf8;--lw:#0e2a2d}
 .i{flex:none}.tlsub{display:block;margin:4px 0 0;color:var(--muted);font-size:14px;line-height:1.5}
 .fmg{display:inline-flex;align-items:center;justify-content:center;flex:none;width:44px;height:44px;border-radius:10px;background:#fff;overflow:hidden;box-shadow:0 0 0 1px var(--rule)}.fmg img.lg{width:34px;height:34px;margin:0;object-fit:contain;border-radius:4px}
 html body .lq-fom .fmh,html body .fmr{display:grid;grid-template-columns:44px minmax(0,1fr) auto 46px 12px;gap:0 12px;align-items:center}
@@ -1682,7 +1682,7 @@ html.mm.fab-away #chatDock,html.mm.fab-away .wafab{transform:translateX(140%);op
             <div class="plan" role="group" aria-label="Plan: Regular or Direct"><span class="plan-l">Plan</span><div class="seg" id="planSeg"><button type="button" id="pReg" aria-pressed="true">Regular</button><button type="button" id="pDir" aria-pressed="false">Direct</button></div></div>
       <button class="btn thm albell" id="alBell" type="button" data-al="open" aria-pressed="false" aria-label="Alerts are off. Tap to switch on" title="Alerts"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9z"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg></button>
       <button class="btn thm" id="themeBtn" type="button" aria-label="Switch to dark mode" title="Switch light / dark"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path class="ico-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/><g class="ico-sun"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></g></svg><span class="thm-t">Dark</span></button>
-      <button class="btn svchip" id="svChip" type="button" hidden aria-label="Your saved funds" title="Your saved funds"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z"/></svg><i id="svT"></i></button>
+      <button class="btn svchip" id="svChip" type="button" hidden aria-label="Your saved funds" title="Your saved funds"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2s-8-4.9-8-10.7A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8 2.8c0 5.8-8 10.7-8 10.7z"/></svg><i id="svT"></i></button>
       <button class="btn" id="refresh" type="button">Refresh</button>
       <button class="btn mbtn" id="menuBtn" type="button" aria-expanded="false" aria-controls="tabs" aria-label="Open menu"><svg class="ic-b" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg><svg class="ic-x" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span>Menu</span></button>
     </div>
@@ -1691,7 +1691,7 @@ html.mm.fab-away #chatDock,html.mm.fab-away .wafab{transform:translateX(140%);op
   <div class="status" id="status" hidden></div>
 
   <main>
-  <div class="pgt" id="pgt"><button type="button" class="pgtb pgbk" id="pgBack" hidden aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button><div class="pgts" role="group" aria-label="Share this page"><button type="button" class="pgtb" data-pt="pic" hidden title="Share a picture on WhatsApp" aria-label="Share a picture of this page on WhatsApp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1.3-1.2-1.8-1-.8.7c-.8-.4-1.5-1.1-1.9-1.9l.7-.8-1-1.8z"/></svg></button><button type="button" class="pgtb" data-pt="pdf" hidden title="Download PDF" aria-label="Download this page as a PDF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg></button><button type="button" class="pgtb" data-pt="link" title="Share the link" aria-label="Share the link of this page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.7l7-4.2M8.5 13.3l7 4.2"/></svg></button></div></div>
+  <div class="pgt" id="pgt"><button type="button" class="pgtb pgbk" id="pgBack" hidden aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button><div class="pgts" role="group" aria-label="Page actions"><button type="button" class="pgtb fcmp" id="addShort" hidden aria-pressed="false"></button><button type="button" class="pgtb" id="saveFund" hidden aria-pressed="false" title="Save this fund" aria-label="Save this fund"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.2s-8-4.9-8-10.7A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8 2.8c0 5.8-8 10.7-8 10.7z"/></svg></button><button type="button" class="pgtb" data-pt="pic" hidden title="Share a picture on WhatsApp" aria-label="Share a picture of this page on WhatsApp"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21l1.6-4.6A8.5 8.5 0 1 1 8 19.6z"/><path d="M9 9.5c.3 2.2 2.3 4.2 4.5 4.5l1.3-1.2-1.8-1-.8.7c-.8-.4-1.5-1.1-1.9-1.9l.7-.8-1-1.8z"/></svg></button><button type="button" class="pgtb" data-pt="pdf" hidden title="Download PDF" aria-label="Download this page as a PDF"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 20h14"/></svg></button><button type="button" class="pgtb" data-pt="link" title="Share the link" aria-label="Share the link of this page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="2.8"/><circle cx="6" cy="12" r="2.8"/><circle cx="18" cy="19" r="2.8"/><path d="M8.5 10.7l7-4.2M8.5 13.3l7 4.2"/></svg></button></div></div>
   <section class="view" id="v-boards">
     <section class="slv" id="slv" hidden aria-label="Since your last visit"></section>
     <section class="land" aria-label="SIF Radar">
@@ -2559,7 +2559,7 @@ function renderSfPanes(){[["sfRgP",RGP],["sfRgR",RGR]].forEach(function(a){var e
   el.innerHTML="<div class=\"sfck\">"+a[1].map(function(k){return "<label class=\"sfk\"><input type=\"checkbox\" data-rgk=\""+k+"\""+(S.rgOn[k]?" checked":"")+">"+esc(RG[k][0])+"</label>"}).join("")+"</div><div class=\"rgcards\">"+a[1].filter(function(k){return S.rgOn[k]}).map(rgCard).join("")+"</div>"+(a[1].some(function(k){return S.rgOn[k]})?"":"<p class=\"note\" style=\"margin:8px 0 0\">Tick a measure to set a range for it.</p>")})}
 function sfSyncQuick(){var F=S.f||{};[].forEach.call(qa("#sfQuick [data-quick]"),function(i){var kv=i.dataset.quick.split(":");i.checked=F[kv[0]]===kv[1]})}
 function sfTab(t){S.scTab=t;[].forEach.call($("sfTabs").children,function(b){b.setAttribute("aria-selected",b.dataset.st===t?"true":"false")});if(t==="best"&&!SCP[S.sort.k])S.sort={k:"r3",d:-1};if(t==="cons")S.sort={k:"cons",d:-1};renderScreen()}
-function starBtn(r){var on=svGet().indexOf(inPlan(r.id))>=0;return "<button type=\"button\" class=\"starb"+(on?" on":"")+"\" data-star=\""+esc(r.id)+"\" aria-pressed=\""+(on?"true":"false")+"\" aria-label=\"Save "+esc(shortName(r.name))+"\" title=\"Save this fund\">"+(on?"\u2605":"\u2606")+"</button>"}
+function starBtn(r){var on=svGet().indexOf(inPlan(r.id))>=0;return "<button type=\"button\" class=\"starb"+(on?" on":"")+"\" data-star=\""+esc(r.id)+"\" aria-pressed=\""+(on?"true":"false")+"\" aria-label=\"Save "+esc(shortName(r.name))+"\" title=\"Save this fund\">"+heartI()+"</button>"}
 /* the simple list: scheme, category, return for the chosen period, score; wider screens add type, bumpiness, worst fall and 3M rank */
 function s2Table(list,pk,q3,hmap){
   var ar=function(k){return S.sort.k===k?(S.sort.d>0?"ascending":"descending"):"none"},th=function(k,l,c){return "<th data-k=\""+k+"\" class=\""+(c||"")+"\" aria-sort=\""+ar(k)+"\"><button type=\"button\">"+l+"</button>"+(k==="vol"||k==="dd"?gq(GK[k]):"")+"</th>"};
@@ -3112,7 +3112,7 @@ async function detailExtras(r){
   if(sb){var us=function(){var on=svGet().indexOf(inPlan(r.id))>=0;sb.setAttribute("aria-pressed",on?"true":"false");sb.title=on?"Saved. Tap to remove":"Save this fund";sb.setAttribute("aria-label",sb.title)};us();sb.onclick=function(){svToggle(r.id);us()}}
   var ab=$("addShort");
   if(ab){
-    var upd=function(){var on=S.short.indexOf(inPlan(r.id))>=0;ab.innerHTML=icoB(on?"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>":"<path d=\"M12 5v14M5 12h14\"/>","<span>"+(on?"In compare":"Compare")+"</span>");ab.setAttribute("aria-pressed",on?"true":"false");ab.title=on?"Remove from compare":"Add to compare";ab.setAttribute("aria-label",ab.title)};
+    var upd=function(){var on=S.short.indexOf(inPlan(r.id))>=0;ab.innerHTML=icoB(on?"<path d=\"M5 12.5l4.5 4.5L19 7.5\"/>":"<path d=\"M12 5v14M5 12h14\"/>","<span>"+(on?"Added":"Compare")+"</span>");ab.setAttribute("aria-pressed",on?"true":"false");ab.title=on?"Remove from compare":"Add to compare";ab.setAttribute("aria-label",ab.title)};
     upd();ab.onclick=function(){cmpToggle(r.id);upd()};
   }
   var box=$("evid");if(!box)return;
@@ -3273,7 +3273,7 @@ function renderShort(){
     ["How bumpy",function(r){var k=S.risk[r.id]||{};return k.vol!=null?k.vol.toFixed(2)+"%":"–"},function(r){return (S.risk[r.id]||{}).vol},-1],["Worst fall",function(r){var k=S.risk[r.id]||{};return k.dd!=null?k.dd.toFixed(2)+"%":"–"},function(r){return (S.risk[r.id]||{}).dd},1],["Best day",function(r){return fmtPct((S.risk[r.id]||{}).best)},function(r){return (S.risk[r.id]||{}).best},1],["Worst day",function(r){return fmtPct((S.risk[r.id]||{}).worst)},function(r){return (S.risk[r.id]||{}).worst},1],
     ["Ups and downs, 6M",function(r){return pf(r,"sd",1)},function(r){return (parOf(r)||{}).sd},-1],["Fall bumpiness, 6M",function(r){return pf(r,"dd",1)},function(r){return (parOf(r)||{}).dd},-1],["Reward for fall risk, 6M",function(r){return pf(r,"sortino")},function(r){return (parOf(r)||{}).sortino},1],["Reward for bumpiness, 6M",function(r){return pf(r,"sharpe")},function(r){return (parOf(r)||{}).sharpe},1]];
   var best=lines.map(function(l){if(!l[2])return null;var v=rows.map(function(r){var x=l[2](r);return x==null||isNaN(x)?null:x}),ok=v.filter(function(x){return x!=null});if(ok.length<2)return null;var m=l[3]>0?Math.max.apply(null,ok):Math.min.apply(null,ok);return ok.every(function(x){return x===m})?null:v.map(function(x){return x===m})});
-  var t=bar+(rows.length>=2?"<div class=\"cbox cmpch\"><div class=\"cmpch-h\"><b>All selected funds on one graph</b><div class=\"seg\" role=\"group\" aria-label=\"Chart range\" id=\"cmpRanges\"><button type=\"button\" data-d=\"90\" aria-pressed=\"false\">90D</button><button type=\"button\" data-d=\"180\" aria-pressed=\"false\">180D</button><button type=\"button\" data-d=\"365\" aria-pressed=\"true\">365D</button><button type=\"button\" data-d=\"3650\" aria-pressed=\"false\">Max</button></div></div><div id=\"cmpLeg\" class=\"cmpleg\"></div><div id=\"cmpGraph\"><div class=\"empty\">Drawing the graph…</div></div><p class=\"note\" id=\"cmpNote\"></p></div><div class=\"cbox cmpch cmprk\"><div class=\"cmpch-h\"><b>Return vs risk, selected funds</b><div class=\"seg\" role=\"group\" aria-label=\"Period\" id=\"cmpRkP\"></div></div><div id=\"cmpRkLeg\" class=\"cmpleg\"></div><div id=\"cmpRkOut\"><div class=\"empty\">Working it out from daily NAVs\u2026</div></div><p class=\"note\" id=\"cmpRkNote\"></p></div>":"")+"<p class=\"note cmphint\">Swipe sideways to see every fund. The best value in each row is marked \u2713.</p><div class=\"scroll cmpw\"><table class=\"cmpt\"><thead><tr><th></th>"+rows.map(function(r){return "<th class=\"cmph\"><div class=\"nmrow"+medalCls(r)+"\"><button type=\"button\" class=\"nmlnk\" data-open=\""+esc(r.id)+"\" title=\"Open fund details\">"+lg(r)+esc(shortName(r.name))+"</button>"+staleChip(r)+"</div><div class=\"cmpact\"><button type=\"button\" class=\"cmprm\" data-sv=\""+esc(r.id)+"\" aria-pressed=\""+(svGet().indexOf(r.id)>=0?"true":"false")+"\">"+(svGet().indexOf(r.id)>=0?"\u2605 Saved":"\u2606 Save")+"</button><button type=\"button\" class=\"cmprm\" data-rm=\""+esc(r.id)+"\">Remove</button></div></th>"}).join("")+"</tr></thead><tbody>"+
+  var t=bar+(rows.length>=2?"<div class=\"cbox cmpch\"><div class=\"cmpch-h\"><b>All selected funds on one graph</b><div class=\"seg\" role=\"group\" aria-label=\"Chart range\" id=\"cmpRanges\"><button type=\"button\" data-d=\"90\" aria-pressed=\"false\">90D</button><button type=\"button\" data-d=\"180\" aria-pressed=\"false\">180D</button><button type=\"button\" data-d=\"365\" aria-pressed=\"true\">365D</button><button type=\"button\" data-d=\"3650\" aria-pressed=\"false\">Max</button></div></div><div id=\"cmpLeg\" class=\"cmpleg\"></div><div id=\"cmpGraph\"><div class=\"empty\">Drawing the graph…</div></div><p class=\"note\" id=\"cmpNote\"></p></div><div class=\"cbox cmpch cmprk\"><div class=\"cmpch-h\"><b>Return vs risk, selected funds</b><div class=\"seg\" role=\"group\" aria-label=\"Period\" id=\"cmpRkP\"></div></div><div id=\"cmpRkLeg\" class=\"cmpleg\"></div><div id=\"cmpRkOut\"><div class=\"empty\">Working it out from daily NAVs\u2026</div></div><p class=\"note\" id=\"cmpRkNote\"></p></div>":"")+"<p class=\"note cmphint\">Swipe sideways to see every fund. The best value in each row is marked \u2713.</p><div class=\"scroll cmpw\"><table class=\"cmpt\"><thead><tr><th></th>"+rows.map(function(r){return "<th class=\"cmph\"><div class=\"nmrow"+medalCls(r)+"\"><button type=\"button\" class=\"nmlnk\" data-open=\""+esc(r.id)+"\" title=\"Open fund details\">"+lg(r)+esc(shortName(r.name))+"</button>"+staleChip(r)+"</div><div class=\"cmpact\"><button type=\"button\" class=\"cmprm\" data-sv=\""+esc(r.id)+"\" aria-pressed=\""+(svGet().indexOf(r.id)>=0?"true":"false")+"\">"+heartI()+" <span>"+(svGet().indexOf(r.id)>=0?"Saved":"Save")+"</span>"+"</button><button type=\"button\" class=\"cmprm\" data-rm=\""+esc(r.id)+"\">Remove</button></div></th>"}).join("")+"</tr></thead><tbody>"+
     lines.map(function(l,li){return "<tr><td>"+l[0]+"</td>"+rows.map(function(r,ri){var bst=best[li]&&best[li][ri];return "<td class=\""+(bst?"cbest":"")+"\" style=\"text-align:left\">"+l[1](r)+(bst?" <span class=\"cok\" aria-label=\"best in this row\">\u2713</span>":"")+"</td>"}).join("")+"</tr>"}).join("")+
     "<tr><td>Moves with Nifty 500</td>"+rows.map(function(r){return "<td style=\"text-align:left\" data-cor=\""+esc(r.id)+"\">…</td>"}).join("")+"</tr></tbody></table></div>";
   var txt=briefText(rows);
@@ -3300,7 +3300,7 @@ function bindX(){
   $("v-short").addEventListener("click",function(ev){
     if(ev.target.closest("#cmpAddBtn")){S.addOpen=!S.addOpen;S.addFocus=true;renderShort();return}
     var ad=ev.target.closest("[data-add]");if(ad){cmpToggle(ad.dataset.add);S.addFocus=true;if(S.short.length>=CMPMAX)S.addOpen=false;renderShort();return}
-    var sv=ev.target.closest("[data-sv]");if(sv){var on=svToggle(sv.dataset.sv);sv.textContent=on?"\u2605 Saved":"\u2606 Save";sv.setAttribute("aria-pressed",on?"true":"false");return}
+    var sv=ev.target.closest("[data-sv]");if(sv){var on=svToggle(sv.dataset.sv);sv.setAttribute("aria-pressed",on?"true":"false");return}
     var rm=ev.target.closest("[data-rm]");if(rm){S.short=S.short.filter(function(x){return x!==rm.dataset.rm});saveShort();renderShort();return}
     var op=ev.target.closest("[data-open]");if(op){openDetail(op.dataset.open);return}
     if(ev.target.id==="copyBrief"){var t=$("briefTxt").value,done=function(){ev.target.textContent="Copied"};
@@ -3392,9 +3392,9 @@ function svGet(){try{var a=JSON.parse(localStorage.getItem(SV_KEY)||"[]");return
 var SVC=null;
 function svSet(a){SVC=null;try{localStorage.setItem(SV_KEY,JSON.stringify(a.slice(0,10)))}catch(e){}alSync()}
 function svIs(id){if(!SVC){SVC={};svGet().forEach(function(x){SVC[x]=1})}return !!SVC[inPlan(id)]}
-function starH(id){var on=svIs(id);return "<span class=\"fstar\" role=\"button\" tabindex=\"0\" data-sv=\""+esc(id)+"\" aria-pressed=\""+(on?"true":"false")+"\" aria-label=\""+(on?"Remove from saved funds":"Save this fund")+"\" title=\""+(on?"Saved. Tap to remove":"Save this fund")+"\">"+(on?"\u2605":"\u2606")+"</span>"}
+function starH(id){var on=svIs(id);return "<span class=\"fstar\" role=\"button\" tabindex=\"0\" data-sv=\""+esc(id)+"\" aria-pressed=\""+(on?"true":"false")+"\" aria-label=\""+(on?"Remove from saved funds":"Save this fund")+"\" title=\""+(on?"Saved. Tap to remove":"Save this fund")+"\">"+heartI()+"</span>"}
 function svSync(){
-  [].forEach.call(qa("[data-sv]"),function(e){var on=svIs(e.dataset.sv);e.setAttribute("aria-pressed",on?"true":"false");e.textContent=on?"\u2605":"\u2606";e.title=on?"Saved. Tap to remove":"Save this fund";e.setAttribute("aria-label",on?"Remove from saved funds":"Save this fund")});
+  [].forEach.call(qa("[data-sv]"),function(e){var on=svIs(e.dataset.sv);e.setAttribute("aria-pressed",on?"true":"false");var tx=e.querySelector("span");if(tx)tx.textContent=on?"Saved":"Save";e.title=on?"Saved. Tap to remove":"Save this fund";e.setAttribute("aria-label",on?"Remove from saved funds":"Save this fund")});
   var n=svGet().length,c=$("svChip"),nn=$("svT");if(nn)nn.textContent=n||"";if(c){c.hidden=n===0;c.setAttribute("aria-label","Your saved funds: "+n)}var hb=$("hdrBar");if(hb)hb.classList.toggle("hs",n>0);if(window.metaSoon)metaSoon();
 }
 function svToggle(id){id=inPlan(id);var a=svGet(),i=a.indexOf(id);
@@ -3492,7 +3492,7 @@ function alDraw(){
   else if(!alCan())h="<p>This browser cannot show alerts. On Android, please open www.sifradar.in in Chrome.</p>";
   else if(Notification.permission==="denied")h="<p>Notifications from SIF Radar are blocked on this device. Allow them in the browser's site settings, then open this box again.</p>";
   else h="<p>A short message when something important changes. <b>At most 2 a week.</b> Nothing about daily ups and downs.</p>"+
-    "<ul class=\"alw\"><li><b>Your saved funds</b><span>"+(n?n+" saved. ":"None saved yet. Tap the star on a fund to add it. ")+"Monthly rank, risk band, benchmark, manager or cost changes.</span></li></ul>"+
+    "<ul class=\"alw\"><li><b>Your saved funds</b><span>"+(n?n+" saved. ":"None saved yet. Tap the heart on a fund to add it. ")+"Monthly rank, risk band, benchmark, manager or cost changes.</span></li></ul>"+
     "<label class=\"alc\"><input type=\"checkbox\" id=\"alG\""+(AL.g===0?"":" checked")+"><span><b>New SIFs and NFO closing dates</b></span></label>"+
     "<button type=\"button\" class=\"btn "+(AL.sub?"":"btn-p")+"\" data-al=\""+(AL.sub?"off":"on")+"\""+(AL.busy?" disabled":"")+">"+(AL.busy?"Please wait\u2026":AL.sub?"Switch off alerts":"Switch on alerts")+"</button>"+
     "<p class=\"aln\">We keep an anonymous alert address and your saved fund list. No name, mobile number or email.</p>";
@@ -3908,7 +3908,8 @@ function fundBoot(){if(S.tab!=="fund"||!isFundPath())return;var r=fundByPath(loc
 var FBT=0;function fundSoon(){clearTimeout(FBT);FBT=setTimeout(function(){if(S.tab==="fund"&&S.detId)renderFund(S.detId)},120)}
 var FSEC=["facts","perf","rank","risk","cons","track"];
 S.fsel={facts:1,perf:1,rank:1,risk:1,cons:1,track:1};S.fopen={};
-var STARP="<path d=\"M12 3.6l2.6 5.3 5.8.8-4.2 4.1 1 5.8-5.2-2.8-5.2 2.8 1-5.8L3.6 9.7l5.8-.8z\"/>";
+function heartI(){return '<svg class="hrt" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2s-8-4.9-8-10.7A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8 2.8c0 5.8-8 10.7-8 10.7z"/></svg>'}   /* saved = red heart (Arjun, 23 Dec 2026) */
+var HEARTP="<path d=\"M12 20.2s-8-4.9-8-10.7A4.6 4.6 0 0 1 12 6.7a4.6 4.6 0 0 1 8 2.8c0 5.8-8 10.7-8 10.7z\"/>";
 function icoB(p,x){return "<svg width=\"20\" height=\"20\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\">"+p+"</svg>"+(x||"")}
 function fsecH(k,t,hint,body){var o=!!S.fopen[k];return "<section class=\"fsec\" data-k=\""+k+"\"><div class=\"fsec-h\"><label class=\"fck\" title=\"Include in the PDF\"><input type=\"checkbox\" data-fk=\""+k+"\""+(S.fsel[k]?" checked":"")+" aria-label=\"Include "+t+" in the PDF\"></label><button type=\"button\" class=\"fsec-b\" aria-expanded=\""+o+"\" aria-controls=\"fs-"+k+"\"><h2>"+t+"</h2><span class=\"fhint\">"+(hint||"")+"</span><i class=\"fchv\" aria-hidden=\"true\"></i></button></div><div class=\"fsec-c\" id=\"fs-"+k+"\""+(o?"":" hidden")+">"+body+"</div></section>"}
 async function renderFund(id){
@@ -3916,9 +3917,7 @@ async function renderFund(id){
   await loadFs();if(S.detId!==id||S.tab!=="fund")return;
   var rk=S.risk[id]||{};
   var hs=houseOf(r),cc=cons(r.id),lq=latestQ(r),ag=ageInfo(r);
-  var h="<div class=\"fpg\"><header class=\"fph\"><div class=\"fph-t\"><h1>"+lg(r)+greenNm(fundNm(r))+staleChip(r)+"</h1><div class=\"fpi\" role=\"group\" aria-label=\"Fund actions\">"
-   +"<button class=\"btn fib\" id=\"saveFund\" type=\"button\" aria-pressed=\"false\">"+icoB(STARP)+"</button>"
-   +"<button class=\"btn fib fcmp\" id=\"addShort\" type=\"button\" aria-pressed=\"false\"></button></div></div>"
+  var h="<div class=\"fpg\"><header class=\"fph\"><div class=\"fph-t\"><h1>"+lg(r)+greenNm(fundNm(r))+staleChip(r)+"</h1></div>"
    +"<div class=\"nmrow"+medalCls(r)+"\">"+tagsHtml(r)+"</div>"
    +"<p class=\"fdet\">"+esc(r.sif)+(hs?" ("+esc(hs.full)+")":"")+" · "+esc(r.cat||"")+" · "+esc(r.plan)+" Growth · "+esc(r.id)+" · NAV <b>"+(r.nav!=null?r.nav.toFixed(4):"–")+"</b> on "+esc(r.navDate)+(staleChip(r)?". A newer NAV has not been published for this fund yet.":"")+"</p></header>";
   var sm=summaryOf(r);if(sm)h+="<p class=\"sumln\">"+esc(sm)+"</p>";
@@ -4319,7 +4318,7 @@ function ptMon(){var m={},b="";Object.keys(S.fs||{}).forEach(function(k){var x=S
 /* which icons a page shows: pages that are only text have just the link */
 function ptHas(){var t=S.tab,p=location.pathname.replace(/\/+$/,"");if(t==="fund")return /\/(fund\/[^\/]+|funds|sif-expense-ratio|mixlab)$/.test(p);if(t==="boards")return svGet().length>0;return /^(short|screen|quart|find|whatif|cush|pain|persona|aum|strats|houses|nfo)$/.test(t)}
 function ptApp(){return (window.matchMedia&&matchMedia("(display-mode: standalone)").matches)||navigator.standalone===true}
-function ptBar(){var b=$("pgt");if(!b)return;var on=ptHas();[].forEach.call(b.querySelectorAll('[data-pt="pic"],[data-pt="pdf"]'),function(x){x.hidden=!on});b.hidden=S.tab==="boards";$("pgBack").hidden=!(ptApp()&&S.tab!=="boards")}
+function ptBar(){var b=$("pgt");if(!b)return;var on=ptHas();[].forEach.call(b.querySelectorAll('[data-pt="pic"],[data-pt="pdf"]'),function(x){x.hidden=!on});b.hidden=S.tab==="boards";var fd=S.tab==="fund"&&/\/fund\/[^\/]+\/?$/.test(location.pathname);$("pgBack").hidden=!(fd||ptApp()&&S.tab!=="boards");b.classList.toggle("fd",fd);$("addShort").hidden=$("saveFund").hidden=!fd}
 async function ptCanvas(d,w,h,k,draw){await Promise.all([shFonts(),loadQr()]);var R=await loadRep(),cv=document.createElement("canvas");cv.width=w*k;cv.height=h*k;var c=cv.getContext("2d");c.scale(k,k);c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";draw(R,R.canvas(c),c);return cv}
 function ptBlob(cv,q){return new Promise(function(ok,no){cv.toBlob(function(b){b?ok(b):no(new Error("img"))},"image/jpeg",q)})}
 async function ptGo(btn){
@@ -4383,7 +4382,7 @@ function blip(o){
     var p=$("chatPanel"),cn=$("cmpToast");if(tries<2||document.hidden||!/^(boards|quart|screen|fund)$/.test(S.tab)||!S.rows.length||(p&&!p.hidden)||(cn&&!cn.hidden)||!$("legal").hidden)return;
     clearInterval(iv);try{localStorage.setItem("sifHint","1")}catch(e){}
     var hl=function(){document.documentElement.classList.add("svh");setTimeout(function(){document.documentElement.classList.remove("svh")},5000)};
-    blip({k:"save",t:"Follow your favourite funds",s:"Tap the \u2606 star to save a fund",go:function(){var f=S.tab==="fund"&&$("saveFund");if(f){f.scrollIntoView({block:"center",behavior:"smooth"});hl();return}if(S.tab!=="boards")setTab("boards");setTimeout(function(){var t=$("top3");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});hl()},250)}});},3000);
+    blip({k:"save",t:"Follow your favourite funds",s:"Tap the heart to save a fund",go:function(){var f=S.tab==="fund"&&$("saveFund");if(f){f.scrollIntoView({block:"center",behavior:"smooth"});hl();return}if(S.tab!=="boards")setTab("boards");setTimeout(function(){var t=$("top3");if(t)t.scrollIntoView({block:"start",behavior:"smooth"});hl()},250)}});},3000);
 })();
 /* ---------- home page tiles: full pages (/live-strategies/ and /fund-houses/) for the lists of live strategies and fund houses (18 Dec 2026) ---------- */
 S.gp={k:null,sort:{strat:{k:"n",d:1},house:{k:"cnt",d:-1}}};
@@ -4700,7 +4699,7 @@ function bind(){
     if(a<=ex.lo+1e-9&&b>=ex.hi-1e-9)delete S.rg[k];else S.rg[k]=[a,b];renderScreen()});
   $("sflt").addEventListener("click",function(ev){var x=ev.target.closest("[data-rgx]");if(x){var k=x.dataset.rgx;S.rgOn[k]=false;delete S.rg[k];renderSfPanes();renderScreen()}});
   $("tbl").onclick=function(ev){
-    var sb=ev.target.closest("[data-star]");if(sb){var on=svToggle(sb.dataset.star);sb.textContent=on?"\u2605":"\u2606";sb.classList.toggle("on",on);sb.setAttribute("aria-pressed",on?"true":"false");return}
+    var sb=ev.target.closest("[data-star]");if(sb){var on=svToggle(sb.dataset.star);sb.classList.toggle("on",on);sb.setAttribute("aria-pressed",on?"true":"false");return}
     var th=ev.target.closest("th");
     if(th&&th.dataset.k){var k=th.dataset.k;S.sortPick=1;S.sort=S.sort.k===k?{k:k,d:-S.sort.d}:{k:k,d:k==="name"?1:(k==="dd"||k==="worst"||k==="vol"||k==="psd"||k==="pdd")?1:-1};renderScreen();return}
     var cb=ev.target.closest("[data-cmp]");if(cb){cmpToggle(cb.dataset.cmp);return}
