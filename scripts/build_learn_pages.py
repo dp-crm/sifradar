@@ -378,7 +378,7 @@ def about_inner():
     h += '<p><strong>Our philosophy:</strong> %s</p>' % esc(PHILOSOPHY)
     h += ('<h2>Founder</h2><p><strong>%s</strong>, Founder and CEO, %s.<br>'
           '<a href="%s" target="_blank" rel="me noopener noreferrer">LinkedIn profile</a></p>' % (AUTHOR, esc(COMPANY_NAME), LINKEDIN))
-    h += ('<h2>Owner and contact</h2><p>%s. Mutual Fund and SIF Distributor, ARN-281808.</p>'
+    h += ('<h2>Owner and contact</h2><p>%s, ARN-281808. AMFI Registered Mutual Fund Distributor &amp; SIF Distributor.</p>'
           '<p>Questions or corrections: use <a href="/feedback/">Feedback and grievances</a>, or '
           '<a href="https://wa.me/919943697216?text=Hi%%2C%%20I%%20was%%20on%%20SIF%%20Radar%%20and%%20would%%20like%%20to%%20talk%%20to%%20someone." '
           'target="_blank" rel="noopener noreferrer">talk to a person on WhatsApp</a>.</p>' % OWNER_NAME)
@@ -411,6 +411,30 @@ def inject_home_ld():
         i = t.index('<meta name="theme-color"')
         open(path, "w", encoding="utf-8").write(t[:i] + block + t[i:])
     return n
+
+
+FITQ = [("Can I invest less than ₹10 lakh?", "Only if you are an accredited investor. For others the minimum is ₹10 lakh per PAN, and regular mutual fund holdings do not count."),
+        ("Does the check tell me which fund to buy?", "No. It compares your four answers with SEBI's published rules. It does not name a fund and it is not a recommendation."),
+        ("Are my answers saved?", "No. They stay on the page and are cleared when you close the check.")]
+
+
+def fit_inner():
+    """/is-sif-for-me/: its own page since 23 Dec 2026 (before, it was a copy of the home page). The button opens the four-question check."""
+    h = '<h1>Is a <span class="hgr">SIF</span> right for me?</h1><p class="sub">Four short questions, checked against SEBI\'s published SIF rules. Takes about a minute.</p>'
+    h += '<nav class="crumb"><a href="/">SIF Radar</a> › Is a SIF right for me?</nav>'
+    h += '<div class="btns"><button type="button" class="btn btn-p" data-chat>Start the 4 questions</button></div>'
+    h += ('<h2>What we ask, and why</h2><ul class="l">'
+          '<li><b>How much can you put in?</b> Below ₹10 lakh per PAN you cannot start, unless you are an accredited investor. Just above it, one withdrawal can take you under the limit.</li>'
+          '<li><b>Will you need it within a year?</b> Some strategies let you redeem only on set days, with a notice of up to 15 working days.</li>'
+          '<li><b>How long can it stay?</b> Most SIFs are new. There is little record of how they behave over a full market cycle.</li>'
+          '<li><b>Are you fine with derivatives and falls?</b> A SIF can use derivatives and limited short positions. These can add to losses.</li></ul>')
+    h += ('<h2>Who it may suit</h2><p>SEBI\'s FAQ describes investors who:</p><ul class="l"><li>understand market, liquidity and derivatives risk</li><li>can bear a loss of capital</li><li>accept the redemption terms</li></ul>'
+          '<h2>When to think twice</h2><ul class="l"><li>This is your emergency money, or money for a known date soon.</li><li>₹10 lakh would be most of your savings.</li><li>A fall in NAV would make you sell at once.</li></ul><p class="note">The first list is from SEBI\'s FAQ. The second is our own plain reading of the rules.</p>'
+          '<h2>Check these in the fund\'s document</h2><ul class="l"><li>How often you can redeem, and the notice period</li><li>Exit load and expenses</li><li>Risk band, from Level 1 to Level 5</li><li>How much the fund can put in derivatives</li></ul>')
+    h += '<h2>Questions</h2><div class="fq">' + "".join("<h3>%s</h3><p>%s</p>" % (esc(q), esc(a)) for q, a in FITQ) + "</div>"
+    h += '<h2>Next</h2><ul class="l"><li><a href="/learn/sif-minimum-investment-10-lakh/">How the ₹10 lakh rule works</a></li><li><a href="/learn/sif-vs-mutual-fund-pms-aif/">SIF vs mutual fund vs PMS vs AIF</a></li><li><a href="/find-my-sif/">Find My SIF: see strategies that match your answers</a></li></ul>'
+    h += '<h2>Source</h2><ul class="l src"><li><a href="%s" target="_blank" rel="noopener noreferrer">%s</a></li></ul><p class="disc">%s</p>' % (SEBI_FAQ[1], esc(SEBI_FAQ[0]), DISC_LEARN)
+    return h
 
 
 def urls():
@@ -454,6 +478,11 @@ def main():
                          "What SIF Radar collects, what stays on your device, how phone alerts work and how to reach us. You can read the site without giving any personal information.",
                          url, B.breadcrumb_ld([("SIF Radar", SITE + "/"), ("Privacy policy", url)]),
                          '<h1>Privacy <span class="hgr">policy</span></h1><div class="calc">' + pv.replace("<h4>", "<h2>").replace("</h4>", "</h2>") + "</div>"))
+    url = SITE + "/is-sif-for-me/"
+    write(os.path.join(ROOT, "is-sif-for-me", "index.html"),
+          B.put_in_shell(shell, "Is a SIF right for me? A 4-question check | SIF Radar",
+                         "Check in a minute if a SIF fits you: amount, when you need the money, time and comfort with risk, tested against SEBI's published SIF rules.",
+                         url, B.breadcrumb_ld([("SIF Radar", SITE + "/"), ("Is a SIF right for me?", url)]) + faq_ld(FITQ), fit_inner()))
     n = inject_home_ld()
     print("built %d guides + hub + about; home JSON-LD with %d FAQ items" % (len(PAGES), n))
 

@@ -1240,7 +1240,7 @@ function chatInit(){
   $("chatReset").onclick=chatRender;
   /* only the red X closes the window; going on to Find My SIF from the result also puts it away */
   $("chatLog").addEventListener("click",function(ev){if(ev.target.closest("[data-go]"))chatOpen(false)});
-  if(S.openChat){S.openChat=0;try{history.replaceState({},"",BASE+"/")}catch(e){}chatOpen(true)}
+  document.addEventListener("click",function(ev){if(ev.target.closest&&ev.target.closest("[data-chat]"))chatOpen(true)});
 }
 /* track record meter, diversifier */
 function ageInfo(r){
@@ -1886,7 +1886,7 @@ function fbSubmit(){
     });
   }).catch(function(){btn.disabled=false;fbStat("Could not send. Please check your connection and try again.",true)});
 }
-function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();if(seg==="is-sif-for-me"){S.openChat=1;return "boards"}if(seg==="shortlist")return "short";if(seg==="ranking")return "quart";if(/\/(fund\/[^\/]+|funds|learn(?:\/[^\/]+)?|about|mixlab|how-we-calculate|privacy|sif-expense-ratio|sif-glossary)$/.test(location.pathname.replace(/\/+$/,"")))return "fund";for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
+function routeTab(){var seg=location.pathname.replace(/\/+$/,"").split("/").pop();if(seg==="is-sif-for-me"){return "fund"}if(seg==="shortlist")return "short";if(seg==="ranking")return "quart";if(/\/(fund\/[^\/]+|funds|learn(?:\/[^\/]+)?|about|mixlab|how-we-calculate|privacy|is-sif-for-me|sif-expense-ratio|sif-glossary)$/.test(location.pathname.replace(/\/+$/,"")))return "fund";for(var k in ROUTES)if(ROUTES[k]===seg)return k;return null}
 /* phones: put Menu, logo, plan switch, theme button (and the menu list) into the sticky bar; restore on bigger screens */
 var HP={on:false,items:[]};
 function metaFit(){
@@ -2251,7 +2251,7 @@ async function pdfFonts(doc){
 window.sifPdfFonts=pdfFonts;
 window.sifStyle=function(id){var x=S.rows.find(function(q){return q.id===id});return x?peerOf(x)||"":""};   /* MIXLAB asks for the style of a scheme */
 /* report kit (22 Dec 2026): vendor/report.js draws the fund PDF, the comparison picture and the Screener picture. It loads only when asked for. */
-function loadRep(){return new Promise(function(ok,no){if(window.SIFREP)return ok(window.SIFREP);var sc=document.createElement("script");sc.src=BASE+"/vendor/report.js?v=10";sc.onload=function(){window.SIFREP?ok(window.SIFREP):no(new Error("rep"))};sc.onerror=function(){no(new Error("rep"))};document.head.appendChild(sc)})}
+function loadRep(){return new Promise(function(ok,no){if(window.SIFREP)return ok(window.SIFREP);var sc=document.createElement("script");sc.src=BASE+"/vendor/report.js?v=11";sc.onload=function(){window.SIFREP?ok(window.SIFREP):no(new Error("rep"))};sc.onerror=function(){no(new Error("rep"))};document.head.appendChild(sc)})}
 function fundHref(r){return fundPath(r).replace(BASE,"").replace(/\/$/,"")}
 function repDate(s){return String(s||"\u2013").replace(/-/g," ")}
 function repBm(n){return String(n||"").replace("Hybrid Composite Debt","Hybrid").replace(/ \(derived\)$/," (rebuilt)")}

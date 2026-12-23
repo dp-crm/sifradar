@@ -5,6 +5,8 @@
 var W=1240,H=1754,NAVY="#0c2747",DEEP="#081c33",TEAL="#0b6e6e",TD="#0b5558",MINT="#46c9bd",INK="#14282a",MUT="#566362",LINE="#dde4e8",SOFT="#f4f8f9",HEAD="#dfeaf0",GOLD="#d9a63a",GOLDT="#fbf3dd",GOLDI="#8a5a00",GOOD="#0f7a49",BAD="#b3382c";
 var QT={1:"#ddf0e5",2:"#dcefee",3:"#f7ecd2",4:"#f7dedb"},QC={1:GOOD,2:TEAL,3:GOLDI,4:BAD};
 var FC=["#0b8f86","#17335f","#c98a12","#7a4bb5"],FT=["#e3f4f1","#e8eef7","#fbf3dd","#f1eaf9"];
+/* AMFI Master Circular for MF Distributors (Jan 2026), clauses 1.3.6 and 3.6.1: this exact line with the name and ARN, at 12 pt or more (25 units = 12 pt on A4) */
+var AMFI="AMFI Registered Mutual Fund Distributor & SIF Distributor",OWN="Deep Pocket Fintech Pvt Ltd  |  ARN-281808";
 var RISK="Investments in Specialized Investment Fund involves relatively higher risk including potential loss of capital, liquidity risk and market volatility. Please read all investment strategy related documents carefully before making the investment decision.";
 var PFP="Consult your Personal Finance Professional (PFP) before taking a decision.";
 var NUM=/^(\u20b9\s?|Rs\.? ?)?[+\-\u2212]?\d[\d,]*(\.\d+)?(%| Cr)?$/;
@@ -80,7 +82,7 @@ function fundHead(G,d){G.rect(0,0,W,150,NAVY);
   G.path(poly([[860,150],[884,132],[W,132],[W,150]]),{f:GOLD});logo(G,70,26,92);
   G.t("Research Report",W-44,24,34,{sr:1,c:"#ffffff",al:"r"});G.t("Specialised Investment Fund (SIF)",W-44,66,20,{c:"#ffffff",al:"r"});G.t("Fact Sheet: "+(d.fsMonth||"not available")+"   |   NAV Date: "+d.navDate,W-44,98,18,{b:1,c:"#f2d48c",al:"r"})}
 function fundFoot(G,i,n){G.rect(0,H-86,W,9,GOLD);G.rect(0,H-78,W,78,NAVY);G.circ(74,H-39,15,{s:"#ffffff",lw:2.5});G.ln(59,H-39,89,H-39,"#ffffff",2);G.path([["M",74,H-54],["C",62,H-46,62,H-32,74,H-24],["C",86,H-32,86,H-46,74,H-54]],{s:"#ffffff",lw:2});
-  G.t("sifradar.in",102,H-50,26,{b:1,c:"#ffffff"});G.link(56,H-66,220,54,"https://www.sifradar.in");G.t("India's Platform for SIF Research & Analysis",W/2+40,H-49,22,{sr:1,c:"#ffffff",al:"c"});G.t("Page "+i+" of "+n,W-44,H-48,20,{c:"#ffffff",al:"r"})}
+  G.t("sifradar.in",102,H-50,26,{b:1,c:"#ffffff"});G.link(56,H-66,220,54,"https://www.sifradar.in");G.t(AMFI,W/2+40,H-66,25,{b:1,c:"#ffffff",al:"c"});G.t(OWN,W/2+40,H-32,18,{c:"#ffffff",al:"c"});G.t("Page "+i+" of "+n,W-44,H-48,20,{c:"#ffffff",al:"r"})}
 function rows2(G,x,y,w,rs,o){var rh=o.rh||34;rs.forEach(function(q,i){if(i%2===0)G.rect(x+2,y+i*rh,w-4,rh,SOFT);G.t(q[0],x+20,y+i*rh+rh/2-7,18,{b:o.lb,c:INK});var t=String(q[1]),mw=w-(o.vx||w*.5)-22;if(o.right)G.t(t,x+w-22,y+i*rh+rh/2-8,19,{b:1,c:q[2]||INK,al:"r"});else G.t(G.cut(t,mw,18,{}),x+(o.vx||w*.5),y+i*rh+rh/2-7,18,{c:q[2]||INK})})}
 function bullets(G,x,y,w,L,col,max,end){var n=0;L.forEach(function(t){if(n>=max)return;var k=G.wrap(t,w-26,18,{}).length;if(n+k>max||end&&y+(n+k)*27>end)return;G.rect(x,y+n*27+n*0+3,11,11,col);G.para(t,x+26,y+n*27,w-26,18,25,{});n+=k;y+=9});return y+n*27}
 function fund(G,d,newPage){
@@ -112,7 +114,7 @@ function fund(G,d,newPage){
   add(232,[ON.track&&d.checks.length&&{w:half+130,f:function(x,y,w,h){var c=panel(G,x,y,w,h,"Market & Diversification Checks",{}),a=w*.4,b=w*.15;G.rect(x+2,c,w-4,30,HEAD);G.t("Check",x+20,c+8,17,{b:1});G.t("Result",x+a+b/2,c+8,17,{b:1,al:"c"});G.t("What it says",x+a+b+16,c+8,17,{b:1});var rh=(h-46-34)/Math.max(3,d.checks.length);d.checks.forEach(function(q,i){var yy=c+32+i*rh;if(i)G.ln(x+16,yy,x+w-16,yy,LINE,1.5);var L=G.wrap(q[0],a-30,16,{}).slice(0,2);L.forEach(function(l,j){G.t(l,x+20,yy+rh/2-(L.length*21)/2+j*21+2,16,{})});G.t(q[1],x+a+b/2,yy+rh/2-8,18,{b:1,c:q[3]||INK,al:"c"});var M=G.wrap(q[2],w-a-b-36,16,{}).slice(0,2);M.forEach(function(l,j){G.t(l,x+a+b+16,yy+rh/2-(M.length*21)/2+j*21+2,16,{})})})}},
     {w:half-130,f:function(x,y,w,h){var c=panel(G,x,y,w,h,"Important Context",{gold:1,ic:"info"});var yy=c+16;d.ctx.forEach(function(t){var n=G.wrap(t,w-62,16,{}).length;if(yy+n*22>y+h-6)return;G.rect(x+20,yy+2,10,10,GOLD);G.para(t,x+40,yy,w-62,16,22,{});yy+=n*22+8})}}]);
   add(150,[{w:TW,f:function(x,y,w,h){G.rr(x,y,w,h,14,SOFT,LINE,2);G.t("Disclaimer",x+22,y+16,18,{b:1,c:NAVY});var o=y+40;o+=G.para(RISK+" Past performance may or may not be sustained in future. This report is for education and is not a recommendation. "+PFP,x+22,o,w-44,15,20,{c:INK});var t="Calculations and methods: www.sifradar.in/how-we-calculate";G.t(t,x+22,o+6,15,{b:1,c:TEAL});G.link(x+22,o,G.wd(t,15,{b:1}),22,"https://www.sifradar.in/how-we-calculate/");
-    var dx=x+w-22;d.docs.slice().reverse().forEach(function(q){var ww=G.wd(q[0],15,{b:1});G.t(q[0],dx,o+6,15,{b:1,c:TEAL,al:"r"});G.link(dx-ww,o,ww,22,q[1]);dx-=ww+22});if(d.docs.length)G.t("AMC documents:",dx,o+6,15,{c:MUT,al:"r"});G.t("Deep Pocket Fintech Pvt Ltd  |  ARN-281808  |  Made on "+d.stamp,x+22,o+30,14,{c:MUT})}}]);
+    var dx=x+w-22;d.docs.slice().reverse().forEach(function(q){var ww=G.wd(q[0],15,{b:1});G.t(q[0],dx,o+6,15,{b:1,c:TEAL,al:"r"});G.link(dx-ww,o,ww,22,q[1]);dx-=ww+22});if(d.docs.length)G.t("AMC documents:",dx,o+6,15,{c:MUT,al:"r"});G.t(OWN+"  |  Made on "+d.stamp,x+22,o+30,14,{c:MUT})}}]);
   R.forEach(function(r){if(y+r[0]>H-96){newPage();pages++;fundHead(G,d);wm(G);y=180}
     var tot=r[1].reduce(function(a,b){return a+b.w},0),av=TW-GP*(r[1].length-1),x=X;r[1].forEach(function(b){var w=b.w/tot*av;b.f(x,y,w,r[0]);x+=w+GP});y+=r[0]+GP});
   return pages}
@@ -121,8 +123,8 @@ function picHead(G,t1,t2,qrUrl){G.rect(0,0,W,H,"#ffffff");G.rect(0,0,W,134,DEEP)
   var x=54;if(qrUrl){qr(G,qrUrl,36,14,106);G.ln(176,22,176,112,"#ffffff",2);x=214}logo(G,x,21,92);if(t1){G.ln(x+464,22,x+464,112,"#ffffff",2);G.t(t1,x+504,34,31,{b:1,c:"#ffffff"});G.t(t2,x+504,76,23,{c:"#ffffff"})}}
 function picTitle(G,t,s,l1,l2,y){G.t(t,52,y,56,{sr:1,c:DEEP});G.t(s,54,y+68,26,{c:MUT});G.rect(54,y+110,108,6,"#16a394");
   var w=Math.max(G.wd(l1,20,{b:1}),G.wd(l2,18,{}))+92,x=W-44-w;G.rr(x,y+4,w,78,12,SOFT,LINE,2);icon(G,"cal",x+20,y+25,36,TEAL);G.t(l1,x+72,y+20,20,{b:1,c:TD});G.t(l2,x+72,y+48,18,{})}
-function picFoot(G,verb,url,wq){var y=H-150;G.ln(44,y,W-44,y,"#c8d3d7",2);var x=54;if(wq){qr(G,url,44,y+14,118);x=184}
-  G.t(verb,x,y+28,20,{});G.t("www.sifradar.in",x,y+56,38,{b:1,c:TEAL});G.t("Deep Pocket Fintech Pvt Ltd  |  ARN-281808",x,y+106,15,{c:MUT});var dx=wq?610:560;G.ln(dx,y+20,dx,y+124,"#8a979c",2);G.para("For education only, not a recommendation. "+RISK+" Past performance may or may not be sustained in future. "+PFP,dx+22,y+18,W-dx-66,14,18.5,{c:MUT});G.rect(0,H-14,W,14,DEEP);G.path(poly([[880,H],[896,H-14],[W,H-14],[W,H]]),{f:"#16a394"})}
+function picFoot(G,verb,url,wq){var y=H-150;G.ln(44,y,W-44,y,"#c8d3d7",2);var x=54;if(wq){qr(G,url,44,y+6,98);x=164}
+  G.t(verb,x,y+16,19,{});G.t("www.sifradar.in",x,y+42,34,{b:1,c:TEAL});var dx=wq?590:560;G.ln(dx,y+10,dx,y+102,"#8a979c",2);G.para("For education only, not a recommendation. "+RISK+" Past performance may or may not be sustained in future. "+PFP,dx+22,y+8,W-dx-66,14,18,{c:MUT});G.rect(0,H-40,W,40,DEEP);G.t(AMFI,44,H-33,25,{b:1,c:"#ffffff"});G.t(OWN,W-44,H-30,19,{c:"#ffffff",al:"r"})}
 function compare(G,d){
   var X=34,TW=W-68,n=d.f.length,ab="ABCD",mixd=!d.same,y=158;picHead(G,"Investment Research Report","Strategy Comparison & Analysis");
   picTitle(G,"SIF Strategy Comparison","Returns, risk and portfolio facts, side by side","Research Snapshot","NAV as on "+d.navDate,y);y=294;
@@ -269,7 +271,7 @@ function aumP2(G,d){
   var X=36,TW=W-72,y=160,foot=H-150-12;picHead(G,"SIF Industry Report","Size, flows and fund houses");picTitle(G,"Every strategy by AUM","From the AMC factsheets, largest first","Made on",d.stamp,y);y=296;
   var n=d.st.length,rh=Math.min(34,(foot-y-46-32-8)/n),px=Math.min(16,Math.max(11,rh*.56)),c=panel(G,X,y,TW,46+32+n*rh+8,"Strategies",{ic:"layers",col:TD,sub:"("+n+" live)"});G.rect(X+2,c,TW-4,32,HEAD);[["#",28,"c"],["Strategy",52,"l"],["Fund house",446,"l"],["Category",628,"l"],["Style",800,"l"],["AUM",TW-100,"r"],["Factsheet",TW-18,"r"]].forEach(function(q){G.t(q[0],X+q[1],c+10,15,{b:1,al:q[2]})});c+=32;
   d.st.forEach(function(q,i){var yy=c+i*rh,m=yy+rh/2-px*.4;if(i%2)G.rect(X+2,yy,TW-4,rh,SOFT);G.t(String(i+1),X+28,m,px,{c:MUT,al:"c"});G.t(G.cut(q.n,388,px,{b:1}),X+52,m,px,{b:1,c:DEEP});G.t(G.cut(q.h,176,px,{}),X+446,m,px,{});G.t(G.cut(q.c,172,px*(q.c.length>20?.94:1),{}),X+628,m,px*(q.c.length>20?.94:1),{});G.t(G.cut(q.y,140,px,{}),X+800,m,px,{});G.t(q.a==null?"\u2013":"\u20b9"+Math.round(q.a).toLocaleString("en-IN")+" Cr",X+TW-100,m,px,{b:1,al:"r"});G.t(q.m||"",X+TW-18,m,px*.92,{c:MUT,al:"r"})});wm(G,1000);picFoot(G,"SIF industry data, updated every month at",d.url,true)}
-function pageNo(G,i,n){G.t("|  Page "+i+" of "+n,184+G.wd("Deep Pocket Fintech Pvt Ltd  |  ARN-281808  ",15,{}),H-44,15,{c:MUT})}
+function pageNo(G,i,n){G.t("Page "+i+" of "+n,164,H-64,15,{c:MUT})}
 /* one-page table picture for the list pages (23 Dec 2026): groups of rows, any number of rows up to about 50 */
 function tablePic(G,d){
   var X=36,TW=W-72,y=160,foot=H-150-16;picHead(G,d.h1,d.h2);G.t(d.title,52,y,G.fit(d.title,880,52,34,{sr:1}),{sr:1,c:DEEP});G.t(G.cut(d.sub,850,23,{}),54,y+68,23,{c:MUT});G.rect(54,y+106,108,6,"#16a394");
@@ -307,6 +309,6 @@ function shortPic(G,d){
   G.rect(0,0,W,650,"#ffffff");G.rect(0,0,W,134,DEEP);G.path(poly([[1032,134],[1120,0],[1186,0],[1098,134]]),{f:"#16a394"});G.path(poly([[1060,134],[1098,134],[1186,0],[W,0],[W,134]]),{f:TEAL,op:.75});logo(G,54,21,92);
   var px=54,L=G.wrap(d.t,W-110,px,{sr:1});while(L.length>2&&px>34){px-=2;L=G.wrap(d.t,W-110,px,{sr:1})}var k=(d.k||[]).slice(0,4),y=k.length?168:230;L.slice(0,2).forEach(function(l){G.t(l,54,y,px,{sr:1,c:DEEP});y+=px*1.14});y+=8;y+=G.para(d.s||"",54,y,W-110,25,35,{c:MUT},k.length?2:4);
   if(k.length){var top=Math.max(y+18,376),w=(W-108-(k.length-1)*16)/k.length;k.forEach(function(q,i){var x=54+i*(w+16);G.rr(x,top,w,132,14,"#f3f7fc",LINE,2);G.t(q[0],x+w/2,top+30,G.fit(q[0],w-24,36,17,{b:1}),{b:1,c:q[2]||DEEP,al:"c"});G.t(q[1],x+w/2,top+88,G.fit(q[1],w-20,19,12,{}),{c:MUT,al:"c"})})}
-  G.ln(54,560,W-54,560,LINE,2);G.t("www.sifradar.in",54,580,30,{b:1,c:TEAL});G.t("Deep Pocket Fintech Pvt Ltd  |  ARN-281808",54,618,14,{c:MUT});G.para("For education only, not a recommendation. "+PFP,560,582,W-614,15,21,{c:MUT},3);G.rect(0,642,W,8,TEAL)}
+  G.ln(54,560,W-54,560,LINE,2);G.t("www.sifradar.in",54,568,28,{b:1,c:TEAL});G.para("For education only, not a recommendation. "+PFP,340,574,W-394,15,19,{c:MUT},2);G.rect(0,608,W,42,DEEP);G.t(AMFI,44,616,25,{b:1,c:"#ffffff"});G.t(OWN,W-44,619,19,{c:"#ffffff",al:"r"})}
 window.SIFREP={tablePic:tablePic,whatPic:whatPic,shortPic:shortPic,aumPic:aumPic,aumP2:aumP2,mixPic:mixPic,mixP2:mixP2,mixP3:mixP3,listPic:listPic,frameTop:frameTop,frameEnd:frameEnd,fundPic:fundPic,compare2:compare2,pageNo:pageNo,foot:fundFoot,canvas:function(c){return kit(canvasG(c))},pdf:function(d){return kit(pdfG(d))},fund:fund,compare:compare,screener:screener};
 })();
