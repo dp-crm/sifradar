@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Data freshness check for SIF Radar. Exits with code 1 (so the GitHub job fails and you get an email) when any data file is stale.
 
-Rules (calendar days, India time). No holiday list is guessed here:
-- NAV date older than 4 days (covers a weekend plus one market holiday), or older than the latest benchmark date.
+Rules (India time). Holidays come from the official NSE list in data/holidays.json:
+- 2 or more trading days have passed since the NAV date (one waiting day is normal), or it is older than the latest benchmark date.
+- From 20 December: the NSE holiday list has no dates for the next year.
 - Benchmark values older than 4 days.
 - News file not rebuilt for 2 days.
 - data.json not rebuilt for 30 hours.
@@ -50,7 +51,12 @@ try:
 except Exception:
     mix = None
 
-check((today - nav).days <= 4, f'NAV date {nav} is current.', f'NAV date is {nav}, {(today - nav).days} days old.')
+hol = set(load('data/holidays.json')['days'])
+def missed(a):   # trading days after a and before today
+    return sum(1 for i in range(1, (today - a).days) if (a + dt.timedelta(i)).weekday() < 5 and (a + dt.timedelta(i)).isoformat() not in hol)
+check(missed(nav) < 2, f'NAV date {nav} is current.', f'NAV date is {nav}: {missed(nav)} trading days have passed since then.')
+need = today.year + (1 if (today.month, today.day) >= (12, 20) else 0)
+check(any(x.startswith(str(need)) for x in hol), f'NSE holiday list covers {need}.', f'NSE holiday list has no dates for {need}: add them to the Holidays tab and data/holidays.json from the NSE circular.')
 check(nav >= bm_last, 'NAV is not behind the benchmarks.', f'NAV ({nav}) is behind the benchmark values ({bm_last}): the NAV pull may have failed.')
 check((today - bm_last).days <= 4, f'Benchmarks to {bm_last}.', f'Benchmark values stop at {bm_last}, {(today - bm_last).days} days old: the niftyindices fetch may be failing.')
 check((now - news).total_seconds() < 2 * 86400, f'News rebuilt {news:%d %b %H:%M} IST.', f'News file not rebuilt since {news:%d %b %Y %H:%M} IST.')

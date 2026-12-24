@@ -4605,12 +4605,14 @@ async function load(force,mode){
   requestAnimationFrame(function(){document.documentElement.classList.remove("ld")});
   staleBanner();
 }
-/* amber notice when the newest NAV is more than 4 calendar days old (a weekend plus one market holiday) */
-function staleBanner(){try{var r=S.rows&&S.rows[0];if(!r||!r.navDate)return;var m=/^(\d{1,2})-([A-Za-z]{3})-(\d{4})$/.exec(r.navDate);if(!m)return;
-  var d=new Date(m[2]+" "+m[1]+", "+m[3]),age=Math.floor((Date.now()-d.getTime())/864e5),b=$("staleBar");
-  if(age<=4){if(b)b.remove();return}
+/* amber notice when 2 or more trading days have passed without a new NAV. The NAV of a day is published early next morning, so one waiting day is normal. Weekends and the NSE holidays in data/holidays.json do not count; the list is read only when a day looks missing. */
+function tdMissed(nav,today,H){var n=0,t=Date.parse(nav+"T00:00:00Z")+864e5,e=Date.parse(today+"T00:00:00Z");for(;t<e&&n<30;t+=864e5){var w=new Date(t).getUTCDay();if(w&&w<6&&(H||[]).indexOf(new Date(t).toISOString().slice(0,10))<0)n++}return n}
+async function staleBanner(){try{var nd="";(S.rows||[]).forEach(function(r){var d=pd(r.navDate),k=d?d.toISOString().slice(0,10):"";if(k>nd)nd=k});if(!nd)return;
+  var td=gpToday(),late=tdMissed(nd,td)>=2,b=$("staleBar");
+  if(late){if(!S.hol)S.hol=await fetch(BASE+"/data/holidays.json").then(function(r){return r.ok?r.json():{}}).then(function(j){return j.days||[]}).catch(function(){return []});late=tdMissed(nd,td,S.hol)>=2;b=$("staleBar")}
+  if(!late){if(b)b.remove();return}
   if(!b){b=document.createElement("div");b.id="staleBar";b.setAttribute("role","status");var mn=q1("main");mn.parentNode.insertBefore(b,mn)}
-  b.textContent="Data delayed: the latest NAV shown is for "+r.navDate+". We are checking the daily update; figures may be out of date."}catch(e){}}
+  b.textContent="Data delayed: the latest NAV shown is for "+fdate(nd)+". We are checking the daily update; figures may be out of date."}catch(e){}}
 function bind(){
   (function(){var n=$("bnav");if(n)n.addEventListener("click",function(ev){var b=ev.target.closest("button[data-t]");if(b)setTab(b.dataset.t)});var bc=$("bnCmpN");if(bc)bc.textContent=S.short&&S.short.length||""})();
   (function(){var t=$("tick");if(t)t.addEventListener("click",function(){var on=t.classList.toggle("pz");t.setAttribute("aria-pressed",on?"true":"false");t.title=on?"Tap to scroll again":"Tap to pause"});if(t){t.setAttribute("role","button");t.setAttribute("aria-pressed","false");t.title="Tap to pause"}})();

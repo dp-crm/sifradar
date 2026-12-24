@@ -189,6 +189,7 @@ async function api(a,extra){
 /* ---------- public data: freshness of site files, GitHub jobs ---------- */
 var NAMES={},PLAN={};
 async function getJson(u){var r=await fetch(u,{cache:"no-cache"});if(!r.ok)throw new Error(u+" "+r.status);return r.json()}
+function tdMissed(nav,today,H){var n=0,t=Date.parse(nav+"T00:00:00Z")+864e5,e=Date.parse(today+"T00:00:00Z");for(;t<e&&n<30;t+=864e5){var w=new Date(t).getUTCDay();if(w&&w<6&&(H||[]).indexOf(new Date(t).toISOString().slice(0,10))<0)n++}return n}
 async function loadPublic(){
   var d={cards:[],cover:[],todo:[],issues:[],jobs:null,alerts:null,nav:null},RET=[],FSJ=null;
   function bad(t){d.issues.push({k:"bad",t:t})}function warn(t){d.issues.push({k:"warn",t:t})}
@@ -196,12 +197,12 @@ async function loadPublic(){
     var j=await getJson("../data/data.json"),m=j.meta||{},ret=(j.sheets||{}).Returns||[],latest=0;RET=ret;
     for(var i=1;i<ret.length;i++){PLAN[ret[i][0]]=String(ret[i][1]||"");NAMES[ret[i][0]]=String(ret[i][1]||"").replace(/\s*-?\s*(Regular|Direct)?\s*(Plan)?\s*-?\s*Growth.*$/i,"");var t=pd(ret[i][4]);if(t&&+t>latest)latest=+t}
     var old=[];for(var k=1;k<ret.length;k++){var t2=pd(ret[k][4]);if(t2&&+t2<latest)old.push(NAMES[ret[k][0]]+" ("+ret[k][4]+")")}
-    var built=m.builtAt?new Date(m.builtAt):null,bh=hrs(built),nd=pd(m.navDate),ndays=nd?(Date.now()-nd)/864e5:99;
+    var built=m.builtAt?new Date(m.builtAt):null,bh=hrs(built),nd=pd(m.navDate),ndays=99;if(nd){var hol=[];try{hol=(await getJson("../data/holidays.json")).days||[]}catch(e){}ndays=tdMissed(nd.getFullYear()+"-"+("0"+(nd.getMonth()+1)).slice(-2)+"-"+("0"+nd.getDate()).slice(-2),new Date(Date.now()+198e5).toISOString().slice(0,10),hol)}
     d.nav=nd;
     d.cards.push(card("Website data built",built?built.toLocaleString("en-IN",{day:"numeric",month:"short",hour:"numeric",minute:"2-digit"}):"unknown",built?ago(built):"",bh<30?["ok","fresh"]:["bad","old"]));
     if(bh>=30)bad("Website data was built "+ago(built)+". The nightly build may have stopped.");
-    d.cards.push(card("Latest NAV date",m.navDate||"?",(m.schemes||"?")+" schemes",ndays<4?["ok","current"]:["warn","check"]));
-    if(ndays>=4)warn("Latest NAV is "+m.navDate+", more than 4 days old (check holidays).");
+    d.cards.push(card("Latest NAV date",m.navDate||"?",(m.schemes||"?")+" schemes",ndays<2?["ok","current"]:["warn","check"]));
+    if(ndays>=2)warn("Latest NAV is "+m.navDate+": "+(ndays>29?"date not readable":ndays+" trading days have passed since then")+" (NSE holidays not counted).");
     d.cards.push(card("Funds behind latest NAV",String(old.length),old.length?"newer NAV not published":"all up to date",old.length?["warn","behind"]:["ok","none"]));
     if(old.length)d.behind=old;
     d.aaa=old.length&&old.every(function(x){return /active asset allocator/i.test(x)});
