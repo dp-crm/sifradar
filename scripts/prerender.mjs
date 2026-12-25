@@ -1,6 +1,6 @@
 // Writes the app's own first screen into the page files, so a visitor sees the final page at once and nothing is replaced later.
 // Runs the site's own script (assets/app.<hash>.js) in Node with the data files of this repo and an empty stand-in for the browser page.
-// It changes: fund/<name>/index.html (whole fund view), fund-houses/, performance/, screener/, sif-labs/ and industry-aum/ (their lists), and on every page the ticker, NAV date, scheme count and pressed button.
+// It changes: fund/<name>/index.html (whole fund view), fund-houses/, performance/, screener/, sif-news/, nfo/, compare/, sif-labs/ and industry-aum/ (their lists), and on every page the ticker, NAV date, scheme count and pressed button.
 // The app compares data-h (a hash of the HTML) with what it would draw and leaves equal parts untouched. If anything fails, the page files stay as they were.
 // Run after build_fund_pages.py / sync_routes.py:  node scripts/prerender.mjs
 import fs from 'node:fs';import path from 'node:path';import vm from 'node:vm';import {fileURLToPath} from 'node:url';
@@ -89,6 +89,10 @@ x=fold(x,'v-quart');
   {let x=read(path.join(ROOT,'fund-houses/index.html'));for(const id of ['gpT-house','gpB-house']){const h=pick(id);x=fill(x,id,h,H(h))}out['fund-houses/index.html']=show(x,PP)}
   // industry AUM
   S.tab='aum';A.renderAll();{let x=read(path.join(ROOT,'industry-aum/index.html'));const h=pick('aumBox');x=fill(x,'aumBox',h,H(h));out['industry-aum/index.html']=show(x,PP)}
+  // NFO list, news, compare (nothing chosen yet)
+  S.tab='news';await until(()=>S.news&&S.news.length,'news');A.renderAll();{let x=read(path.join(ROOT,'sif-news/index.html'));const h=pick('newsAll');x=fold(fill(x,'newsAll',h,H(h)),'v-news');out['sif-news/index.html']=x}
+  S.tab='nfo';A.renderAll();{let x=read(path.join(ROOT,'nfo/index.html'));const h=pick('nfoList');x=fill(fill(x,'nfoList',h,H(h)),'nfoNote',els.get('nfoNote').textContent);out['nfo/index.html']=show(x,PP)}
+  S.tab='short';S.short=[];try{A.renderAll()}catch{}{let x=read(path.join(ROOT,'compare/index.html'));const h=pick('shortBox');out['compare/index.html']=fill(x,'shortBox',h,H(h))}
   // funds
   let n=0;const bad=[];
   S.tab='fund';
@@ -119,5 +123,5 @@ for(const [f,v] of Object.entries(r.out)){
     x=r.show(x,[...r.PP,'id="pgBack','id="saveFund','id="addShort']).replace('class="pgt" id="pgt"','class="pgt fd" id="pgt"');if(r.cmp)x=x.replace(/(id="addShort"[^>]*>)[\s\S]*?<\/button>/,(m,a)=>a+r.cmp+'</button>');
   }
   if(x!==read(path.join(ROOT,f))){fs.writeFileSync(path.join(ROOT,f),x);wrote++}}
-console.log('prerendered',r.n,'fund pages, fund houses, performance, screener, industry AUM; files written',wrote,r.bad.length?'; skipped '+r.bad.join(' '):'');
+console.log('prerendered',r.n,'fund pages, fund houses, performance, screener, news, NFO, compare, industry AUM; files written',wrote,r.bad.length?'; skipped '+r.bad.join(' '):'');
 process.exit(0);
