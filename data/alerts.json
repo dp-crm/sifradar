@@ -1,4 +1,5 @@
 {"events":[
+{"id":"fact|summit-active-asset-allocator-long-short-fund|45b14553","d":"2026-12-25","k":"fact","s":["SIF-175","SIF-177"],"t":"Summit Active Asset Allocator Long-Short Fund: risk band changed","u":"/fund/summit-active-asset-allocator-long-short-fund/","b":"Risk band: Level 3 to Level 1"},
 {"id":"new|h-sif-equity-ex-top-100-long-short-fund","d":"2026-12-23","k":"new","s":["SIF-208","SIF-211"],"t":"New SIF: H-SIF Equity Ex-Top 100 Long-Short Fund","u":"/fund/h-sif-equity-ex-top-100-long-short-fund/"},
 {"id":"new|msif-hybrid-long-short-fund","d":"2026-12-22","k":"new","s":["SIF-200","SIF-202"],"t":"New SIF: MSIF Hybrid Long-Short Fund","u":"/fund/msif-hybrid-long-short-fund/"},
 {"id":"fact|msif-equity-long-short-fund|b96c9c6b","d":"2026-12-18","k":"fact","s":["SIF-172","SIF-174"],"t":"MSIF Equity Long-Short Fund: risk band changed","u":"/fund/msif-equity-long-short-fund/","b":"Risk band: Level 2 to Level 5"},
