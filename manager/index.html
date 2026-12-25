@@ -303,7 +303,7 @@ $("dlg").addEventListener("cancel",function(e){if(UPING)e.preventDefault()});
 $("dlg").addEventListener("close",function(){$("dbody").innerHTML=""});
 function upBox(kind,h,sk,old){
   var due=h?h.s.filter(function(s){return kind==="doc"||s.from<=M}):[],o="";
-  if(old)o='<div class="msg">Replaces <b>'+esc(old.name)+'</b>. The old file is kept in the Replaced files folder.</div>';
+  if(old)o='<div class="msg">Replaces <b>'+esc(old.name)+'</b>. The old file is kept, marked as replaced.</div>';
   else if(kind==="ter")o='<div class="muted">For '+mName(M)+', all schemes in one file.</div>';
   else if(sk==="*")o='<div class="muted">For all '+due.length+' schemes: '+due.map(function(s){return esc(s.n)}).join(", ")+'.</div>';
   else{
