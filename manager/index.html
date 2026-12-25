@@ -180,7 +180,10 @@ function oneOn(h){if(TAB!=="fact"||!L.one||dueOf(h).length<2)return false;var v=
 /* the common file was read, but this scheme was not in it */
 function missed(f,s){return !!(f&&isAll(f)&&f.status==="Processed"&&L.system&&s.ids.some(function(i){var x=L.system[i];return x&&/^problem/i.test(x[0])}))}
 function dueOf(h){return TAB==="doc"?h.s:h.s.filter(function(s){return s.from<=M})}
-function hasOne(h,s){return TAB==="doc"?covering(h,s,"doc"):covering(h,s,"fact")||covering(h,s,"port")}
+function hasOne(h,s){return TAB==="doc"?covering(h,s,"doc"):covering(h,s,"fact")||covering(h,s,"port")||(noFile(s)?{status:"Processed",sys:1}:null)}
+/* months before this page was in use (before DUE0): the factsheet was read without an upload here, so a scheme already updated in the system is not pending */
+function noFile(s){return TAB==="fact"&&M<DUE0&&!!sysOf(s)}
+var TERIN={"2026-11":"The November 2026 base expense ratios are already in the system, from the AMFI file. No upload is needed."};
 function st(f){return !f?chip("warn","Pending"):f.status==="Processed"?chip("ok","Processed"):f.status==="Problem"?chip("bad","Problem"):chip("ok","Uploaded")}
 /* is this month's figure already in the monthly master sheet, and since when */
 function sysOf(s){var a=null;if(TAB==="fact"&&L.system)s.ids.forEach(function(i){var x=L.system[i];if(x&&/^updated/i.test(x[0]))a=x});return a}
@@ -201,8 +204,15 @@ function dueList(){
     o.left+=a.length+p.length;if(a.length||p.length)o.rows.push({n:x.n,a:a,p:p,of:of})});
   var t=L.files.filter(function(f){return f.kind==="ter"})[0];o.ter=!t?"pending":t.status==="Problem"?"problem":"done";o.terNote=t&&t.note||"";
   o.all=!o.left&&o.ter==="done";return o}
+/* an earlier month: only what is really still needed, by name */
+function needNow(){
+  if(TAB!=="fact"||!L.system)return "";var o=[],n=0;
+  H.forEach(function(x){dueOf(x).forEach(function(s){n++;var f=hasOne(x,s),p=f&&f.status==="Problem",mi=missed(f,s);if(f&&!p&&!mi)return;
+    o.push('<div class="row"><div class="h"><span>'+esc(s.n)+'</span>'+chip(f?"bad":"warn",f?"Problem":"Pending")+'</div><div class="muted">'+esc(p&&f.note?f.note:mi?"The common file does not have this scheme. Please upload its own file.":"Please upload the "+mName(M)+" factsheet.")+'</div></div>')})});
+  return n?'<div class="card" style="margin-top:12px"><div class="row" style="padding:0"><div class="h"><span>'+(o.length?"Still needed for "+mName(M):mName(M)+" is complete")+'</span>'+chip(o.length?"warn":"ok",o.length?o.length+(o.length===1?" factsheet":" factsheets"):"Complete")+'</div>'+(o.length?'<div class="list" style="margin-top:10px">'+o.join("")+'</div>':"")+'<div class="file"><button type="button" class="btn" data-mail="1">Mail alerts</button></div></div></div>':""}
 function dueCard(){
   var d=dueList(),n=addM(M,1),t=new Date(Date.now()+19800000).toISOString().slice(0,10),k,l,left=Math.round((Date.parse(n+"-20")-Date.parse(t))/864e5);
+  if(M<DUE0){var nd=needNow();if(nd)return nd}
   if(M<DUE0)return '<div class="card" style="margin-top:12px"><div class="row" style="padding:0"><div class="h"><span>Monthly upload dates</span></div><div class="muted">They start with the December 2026 files: upload from 13 to 20 January 2027.</div><div class="file"><button type="button" class="btn" data-mail="1">Mail alerts</button></div></div></div>';
   if(d.all){k="ok";l="Complete"}else if(t<n+"-13"){k="neu";l="Starts "+dueDay(13)}else if(left>0){k="warn";l=left+(left===1?" day left":" days left")}else if(!left){k="warn";l="Last day today"}else{k="bad";l="Overdue"}
   return '<div class="card" style="margin-top:12px"><div class="row" style="padding:0"><div class="h"><span>'+"Upload by "+dueDay(20)+'</span>'+chip(k,l)+'</div><div class="muted">'+(d.all?"All factsheets and the expense ratio file are uploaded.":"Due: "+(d.left?d.left+(d.left===1?" factsheet scheme":" factsheet schemes"):"")+(d.left&&d.ter!=="done"?" and ":"")+(d.ter!=="done"?"the expense ratio file":"")+".")+'</div><div class="file"><button type="button" class="btn" data-due="1">View what is due</button><button type="button" class="btn" data-mail="1">Mail alerts</button></div></div></div>'}
@@ -235,10 +245,11 @@ function render(){
   if(TAB!=="doc"&&L.cc)h+=dueCard();   /* L.cc: only when Apps Script is on version 8 */
   if(TAB==="ter"){
     var t=L.files.filter(function(f){return f.kind==="ter"})[0];
-    h+='<div class="list" style="margin-top:12px"><div class="row"><div class="h"><span>Expense ratio file, '+mName(M)+'</span>'+st(t)+'</div><div class="muted">One Excel for all schemes, with the last date of the month in it.</div>'+(t?fileBox(t):L.upload?'<div class="file"><button type="button" class="btn p" data-up="ter">Upload file</button></div>':"")+'</div></div>';
+    h+='<div class="list" style="margin-top:12px"><div class="row"><div class="h"><span>Expense ratio file, '+mName(M)+'</span>'+(!t&&TERIN[M]?chip("ok","In the system"):st(t))+'</div><div class="muted">'+(!t&&TERIN[M]||"One Excel for all schemes, with the last date of the month in it.")+'</div>'+(t?fileBox(t):L.upload?'<div class="file"><button type="button" class="btn p" data-up="ter">Upload file</button></div>':"")+'</div></div>';
     $("main").innerHTML=h;return}
   var tot=0,done=0,prob=0,insys=0;H.forEach(function(x){dueOf(x).forEach(function(s){tot++;if(sysOf(s))insys++;var f=hasOne(x,s);if(f){done++;if(f.status==="Problem"||missed(f,s))prob++}})});
-  h+='<div class="card" style="margin-top:12px"><small>'+(TAB==="doc"?"Schemes with a document":"Schemes covered for "+mName(M))+'</small><b>'+done+' of '+tot+'</b><div class="bar"><i style="width:'+(tot?Math.round(100*done/tot):0)+'%"></i></div><span class="sub">'+(done===tot?"Everything is uploaded.":(tot-done)+" still pending")+(prob?". "+prob+" with a problem, please replace.":"")+(TAB==="fact"&&L.system?"<br>"+insys+" of "+tot+" updated in the system.":"")+'</span></div>';
+  if(M<DUE0&&TAB==="fact"&&L.system){done-=prob;prob=0}   /* a wrong file does not count as covered */
+  h+='<div class="card" style="margin-top:12px"><small>'+(TAB==="doc"?"Schemes with a document":"Schemes covered for "+mName(M))+'</small><b>'+done+' of '+tot+'</b><div class="bar"><i style="width:'+(tot?Math.round(100*done/tot):0)+'%"></i></div><span class="sub">'+(done===tot?(M<DUE0&&TAB==="fact"?"Nothing is pending":"Everything is uploaded"):(tot-done)+" still pending")+(done===tot&&!prob?".":"")+(prob?". "+prob+" with a problem, please replace.":"")+(TAB==="fact"&&L.system?"<br>"+insys+" of "+tot+" updated in the system.":"")+'</span></div>';
   h+='<label class="chk"><input type="checkbox" id="pend"'+(PEND?" checked":"")+'> Show only pending</label>';
   var shown=0;
   H.forEach(function(x,i){
@@ -248,10 +259,10 @@ function render(){
     var one=oneOn(x),allF=all.some(function(f){return f.kind==="fact"});
     if(TAB==="fact"&&L.one&&due.length>1)b+='<label class="chk one"><input type="checkbox" data-one="'+i+'"'+(one?" checked":"")+(L.upload?"":" disabled")+'> <span>One file for all '+due.length+' schemes<br><span class="muted">Remembered for every month.</span></span></label>';
     all.forEach(function(f){b+='<div class="row"><div class="h"><span>'+(f.kind==="port"?"Portfolio, all schemes":"Factsheet, all schemes")+'</span>'+st(f)+'</div>'+fileBox(f)+'</div>'});
-    if(one&&!allF)b+='<div class="row"><div class="h"><span>Factsheet, all schemes</span>'+chip("warn","Pending")+'</div>'+(L.upload?'<div class="file"><button type="button" class="btn p" data-up="fact" data-h="'+i+'" data-s="*">Upload one file</button></div>':"")+'</div>';
+    if(one&&!allF&&!due.every(noFile))b+='<div class="row"><div class="h"><span>Factsheet, all schemes</span>'+chip("warn","Pending")+'</div>'+(L.upload?'<div class="file"><button type="button" class="btn p" data-up="fact" data-h="'+i+'" data-s="*">Upload one file</button></div>':"")+'</div>';
     due.forEach(function(s){
       var own=(TAB==="doc"?filesOf(x,"doc"):filesOf(x,"fact").concat(filesOf(x,"port"))).filter(function(f){return !isAll(f)&&nk(f.covers)===s.k}),any=hasOne(x,s),mi=missed(any,s);
-      b+='<div class="row"><div class="h"><span>'+esc(s.n)+'</span>'+(mi?chip("bad","Not in the file"):own.length?st(own[0]):any?chip("ok","Covered"):one?chip("neu","In the one file"):st(null))+'</div>'+(mi?'<div class="muted">The common file does not have this scheme. Upload its own file.</div>':sysLine(s))+own.map(fileBox).join("")+((mi||(!any&&!one))&&L.upload?'<div class="file"><button type="button" class="btn" data-up="'+(TAB==="doc"?"doc":"fact")+'" data-h="'+i+'" data-s="'+esc(s.k)+'">Upload</button></div>':"")+'</div>'});
+      b+='<div class="row"><div class="h"><span>'+esc(s.n)+'</span>'+(mi?chip("bad","Not in the file"):own.length?st(own[0]):any?chip("ok",any.sys?"Done":"Covered"):one?chip("neu","In the one file"):st(null))+'</div>'+(mi?'<div class="muted">The common file does not have this scheme. Upload its own file.</div>':sysLine(s))+own.map(fileBox).join("")+((mi||(!any&&!one))&&L.upload?'<div class="file"><button type="button" class="btn" data-up="'+(TAB==="doc"?"doc":"fact")+'" data-h="'+i+'" data-s="'+esc(s.k)+'">Upload</button></div>':"")+'</div>'});
     if(TAB!=="doc"&&L.upload&&(c||all.length))b+='<div class="row"><div class="file" style="margin-top:0"><button type="button" class="btn" data-up="fact" data-h="'+i+'">Upload another file</button></div></div>';
     h+='<details class="fold" data-fold="'+esc(x.n)+'"'+(OPEN[x.n]?" open":"")+'><summary><span>'+esc(x.n)+(x.house?'<br><span class="muted" style="font-weight:400">'+esc(x.house)+'</span>':"")+'</span><span>'+(pb?chip("bad","Problem"):c===due.length?chip("ok",c+" of "+due.length):chip("warn",c+" of "+due.length))+'</span></summary><div class="list">'+b+'</div></details>';
   });
