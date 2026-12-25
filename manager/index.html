@@ -184,10 +184,12 @@ function hasOne(h,s){return TAB==="doc"?covering(h,s,"doc"):covering(h,s,"fact")
 /* months before this page was in use (before DUE0): the factsheet was read without an upload here, so a scheme already updated in the system is not pending */
 function noFile(s){return TAB==="fact"&&M<DUE0&&!!sysOf(s)}
 var TERIN={"2026-11":"The November 2026 base expense ratios are already in the system, from the AMFI file. No upload is needed."};
-function st(f){return !f?chip("warn","Pending"):f.status==="Processed"?chip("ok","Processed"):f.status==="Problem"?chip("bad","Problem"):chip("ok","Uploaded")}
+function st(f){return !f?chip("warn","Pending"):f.status==="Processed"?chip("ok",f.kind==="doc"?"✓ Read":"✓ Read, "+mName(f.month||M)):f.status==="Problem"?chip("bad","Problem"):chip("neu","Uploaded, not read yet")}
+/* a tick only after the file is read and the month printed inside is confirmed */
+function upd(h,s){var f=hasOne(h,s);return !!f&&f.status!=="Problem"&&!missed(f,s)&&(TAB==="fact"&&L.system?!!sysOf(s):f.status==="Processed")}
 /* is this month's figure already in the monthly master sheet, and since when */
 function sysOf(s){var a=null;if(TAB==="fact"&&L.system)s.ids.forEach(function(i){var x=L.system[i];if(x&&/^updated/i.test(x[0]))a=x});return a}
-function sysLine(s){var a=sysOf(s);return TAB!=="fact"||!L.system?"":'<div class="muted">'+(a?chip("ok","Updated in system")+" "+esc(a[1])+(a[1]?" IST":""):"Not in the system yet")+'</div>'}
+function sysLine(s){var a=sysOf(s);return TAB!=="fact"||!L.system?"":'<div class="muted">'+(a?"Updated in the system "+esc(a[1])+(a[1]?" IST":""):"Not in the system yet")+'</div>'}
 function fileBox(f){
   var pdf=/\.pdf$/i.test(f.name);
   return '<div class="muted">'+esc(f.name)+'<br>'+(f.at?"Uploaded "+esc(f.at)+" IST, ":"")+(f.kb>=1024?(f.kb/1024).toFixed(1)+" MB":f.kb+" KB")+'</div>'+(f.status==="Problem"&&f.note?'<div class="msg bad">'+esc(f.note)+'</div>':"")
@@ -214,7 +216,7 @@ function dueCard(){
   var d=dueList(),n=addM(M,1),t=new Date(Date.now()+19800000).toISOString().slice(0,10),k,l,left=Math.round((Date.parse(n+"-20")-Date.parse(t))/864e5);
   if(M<DUE0){var nd=needNow();if(nd)return nd}
   if(M<DUE0)return '<div class="card" style="margin-top:12px"><div class="row" style="padding:0"><div class="h"><span>Monthly upload dates</span></div><div class="muted">They start with the December 2026 files: upload from 13 to 20 January 2027.</div><div class="file"><button type="button" class="btn" data-mail="1">Mail alerts</button></div></div></div>';
-  if(d.all){k="ok";l="Complete"}else if(t<n+"-13"){k="neu";l="Starts "+dueDay(13)}else if(left>0){k="warn";l=left+(left===1?" day left":" days left")}else if(!left){k="warn";l="Last day today"}else{k="bad";l="Overdue"}
+  if(d.all){k="neu";l="All uploaded"}else if(t<n+"-13"){k="neu";l="Starts "+dueDay(13)}else if(left>0){k="warn";l=left+(left===1?" day left":" days left")}else if(!left){k="warn";l="Last day today"}else{k="bad";l="Overdue"}
   return '<div class="card" style="margin-top:12px"><div class="row" style="padding:0"><div class="h"><span>'+"Upload by "+dueDay(20)+'</span>'+chip(k,l)+'</div><div class="muted">'+(d.all?"All factsheets and the expense ratio file are uploaded.":"Due: "+(d.left?d.left+(d.left===1?" factsheet scheme":" factsheet schemes"):"")+(d.left&&d.ter!=="done"?" and ":"")+(d.ter!=="done"?"the expense ratio file":"")+".")+'</div><div class="file"><button type="button" class="btn" data-due="1">View what is due</button><button type="button" class="btn" data-mail="1">Mail alerts</button></div></div></div>'}
 function dueBox(){
   var d=dueList(),h="";
@@ -249,7 +251,7 @@ function render(){
     $("main").innerHTML=h;return}
   var tot=0,done=0,prob=0,insys=0;H.forEach(function(x){dueOf(x).forEach(function(s){tot++;if(sysOf(s))insys++;var f=hasOne(x,s);if(f){done++;if(f.status==="Problem"||missed(f,s))prob++}})});
   if(M<DUE0&&TAB==="fact"&&L.system){done-=prob;prob=0}   /* a wrong file does not count as covered */
-  h+='<div class="card" style="margin-top:12px"><small>'+(TAB==="doc"?"Schemes with a document":"Schemes covered for "+mName(M))+'</small><b>'+done+' of '+tot+'</b><div class="bar"><i style="width:'+(tot?Math.round(100*done/tot):0)+'%"></i></div><span class="sub">'+(done===tot?(M<DUE0&&TAB==="fact"?"Nothing is pending":"Everything is uploaded"):(tot-done)+" still pending")+(done===tot&&!prob?".":"")+(prob?". "+prob+" with a problem, please replace.":"")+(TAB==="fact"&&L.system?"<br>"+insys+" of "+tot+" updated in the system.":"")+'</span></div>';
+  h+='<div class="card" style="margin-top:12px"><small>'+(TAB==="doc"?"Schemes with a document":"Schemes with a file for "+mName(M))+'</small><b>'+done+' of '+tot+'</b><div class="bar"><i style="width:'+(tot?Math.round(100*done/tot):0)+'%"></i></div><span class="sub">'+(done===tot?(M<DUE0&&TAB==="fact"?"Nothing is pending":"Everything is uploaded"):(tot-done)+" still pending")+(done===tot&&!prob?".":"")+(prob?". "+prob+" with a problem, please replace.":"")+(TAB==="fact"&&L.system?"<br>"+(insys===tot&&tot?"✓ ":"")+insys+" of "+tot+" read and updated in the system."+(insys<tot&&done>insys?" A tick comes only after the file is read and its month is confirmed.":""):"")+'</span></div>';
   h+='<label class="chk"><input type="checkbox" id="pend"'+(PEND?" checked":"")+'> Show only pending</label>';
   var shown=0;
   H.forEach(function(x,i){
@@ -262,9 +264,9 @@ function render(){
     if(one&&!allF&&!due.every(noFile))b+='<div class="row"><div class="h"><span>Factsheet, all schemes</span>'+chip("warn","Pending")+'</div>'+(L.upload?'<div class="file"><button type="button" class="btn p" data-up="fact" data-h="'+i+'" data-s="*">Upload one file</button></div>':"")+'</div>';
     due.forEach(function(s){
       var own=(TAB==="doc"?filesOf(x,"doc"):filesOf(x,"fact").concat(filesOf(x,"port"))).filter(function(f){return !isAll(f)&&nk(f.covers)===s.k}),any=hasOne(x,s),mi=missed(any,s);
-      b+='<div class="row"><div class="h"><span>'+esc(s.n)+'</span>'+(mi?chip("bad","Not in the file"):own.length?st(own[0]):any?chip("ok",any.sys?"Done":"Covered"):one?chip("neu","In the one file"):st(null))+'</div>'+(mi?'<div class="muted">The common file does not have this scheme. Upload its own file.</div>':sysLine(s))+own.map(fileBox).join("")+((mi||(!any&&!one))&&L.upload?'<div class="file"><button type="button" class="btn" data-up="'+(TAB==="doc"?"doc":"fact")+'" data-h="'+i+'" data-s="'+esc(s.k)+'">Upload</button></div>':"")+'</div>'});
+      b+='<div class="row"><div class="h"><span>'+esc(s.n)+'</span>'+(mi?chip("bad","Not in the file"):own.length?(own[0].status==="Processed"&&TAB==="fact"&&!upd(x,s)?chip("neu","Read, being updated"):st(own[0])):any?(upd(x,s)?chip("ok","✓ Updated"):chip("neu","Uploaded, not read yet")):one?chip("neu","In the one file"):st(null))+'</div>'+(mi?'<div class="muted">The common file does not have this scheme. Upload its own file.</div>':sysLine(s))+own.map(fileBox).join("")+((mi||(!any&&!one))&&L.upload?'<div class="file"><button type="button" class="btn" data-up="'+(TAB==="doc"?"doc":"fact")+'" data-h="'+i+'" data-s="'+esc(s.k)+'">Upload</button></div>':"")+'</div>'});
     if(TAB!=="doc"&&L.upload&&(c||all.length))b+='<div class="row"><div class="file" style="margin-top:0"><button type="button" class="btn" data-up="fact" data-h="'+i+'">Upload another file</button></div></div>';
-    h+='<details class="fold" data-fold="'+esc(x.n)+'"'+(OPEN[x.n]?" open":"")+'><summary><span>'+esc(x.n)+(x.house?'<br><span class="muted" style="font-weight:400">'+esc(x.house)+'</span>':"")+'</span><span>'+(pb?chip("bad","Problem"):c===due.length?chip("ok",c+" of "+due.length):chip("warn",c+" of "+due.length))+'</span></summary><div class="list">'+b+'</div></details>';
+    h+='<details class="fold" data-fold="'+esc(x.n)+'"'+(OPEN[x.n]?" open":"")+'><summary><span>'+esc(x.n)+(x.house?'<br><span class="muted" style="font-weight:400">'+esc(x.house)+'</span>':"")+'</span><span>'+(pb?chip("bad","Problem"):c===due.length?(due.every(function(s){return upd(x,s)})?chip("ok","✓ "+c+" of "+due.length):chip("neu",c+" of "+due.length+" uploaded")):chip("warn",c+" of "+due.length))+'</span></summary><div class="list">'+b+'</div></details>';
   });
   if(!shown)h+='<div class="msg" style="background:var(--okb);color:var(--good)">Nothing is pending here.</div>';
   $("main").innerHTML=h;
