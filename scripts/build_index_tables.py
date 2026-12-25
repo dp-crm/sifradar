@@ -19,6 +19,7 @@ SRC = "data/benchmarks.json"
 MASTER = [  # (index_code, display_name, feed_key)
     ("NIFTY50_TRI", "Nifty 50 TRI", "NIFTY 50"),
     ("NIFTY100_TRI", "Nifty 100 TRI", "NIFTY 100"),
+    ("NIFTY200_TRI", "Nifty 200 TRI", "NIFTY 200"),
     ("NIFTY500_TRI", "Nifty 500 TRI", "NIFTY 500"),
     ("NIFTYTOTALMARKET_TRI", "Nifty Total Market TRI", "NIFTY TOTAL MARKET"),
     ("NIFTYMIDCAP150_TRI", "Nifty Midcap 150 TRI", "NIFTY MIDCAP 150"),
