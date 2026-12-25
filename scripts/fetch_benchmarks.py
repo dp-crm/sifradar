@@ -1,4 +1,4 @@
-"""Downloads Total Returns Index values of 7 Nifty indices from niftyindices.com and merges them into
+"""Downloads Total Returns Index values of 10 Nifty indices from niftyindices.com and merges them into
 data/benchmarks.json  ({"updated": "...", "series": {"NIFTY 100": {"2026-12-14": 37196.35, ...}, ...}}).
 Fetches the last 20 days each run and overwrites those days; older history in the file is kept.
 Exit code 1 if any index failed (the Actions run turns red and GitHub emails the repo owner)."""
@@ -7,7 +7,7 @@ import requests
 
 INDICES = ["NIFTY 100", "NIFTY 500", "NIFTY TOTAL MARKET", "NIFTY MIDCAP 150", "NIFTY SMALLCAP 250",
            "NIFTY MIDSMALLCAP400 50:50", "NIFTY500 MULTICAP 50:25:25",
-           "NIFTY 50", "NIFTY MIDSMALLCAP 400"]
+           "NIFTY 50", "NIFTY MIDSMALLCAP 400", "NIFTY 200"]
 URL = "https://www.niftyindices.com/BackPage/getTotalReturnIndexString"
 PAGE = "https://www.niftyindices.com/reports/historical-data"
 UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) "
