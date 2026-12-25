@@ -44,6 +44,11 @@ def load_bm(data):
     st=data['sheets'].get('Scheme Benchmarks')
     if st: sheet={r[0]:(r[4] if len(r)>4 else '') for r in st[1:] if r and r[0]}
     return ser,{skey(k):(v or '').strip() for k,v in sheet.items()},dflt
+def load_hol():
+    """NSE weekday holidays from data/holidays.json (official yearly circulars)."""
+    here=os.path.dirname(os.path.abspath(__file__))
+    try: return {pdate2(x) for x in json.load(open(os.path.join(here,'..','data/holidays.json')))['days']}
+    except Exception: return set()
 def pdate2(s): y,m,d=s.split('-'); return D.date(int(y),int(m),int(d))
 def pick_bm(name,ser,sheet,dflt):
     k=skey(name); off=sheet.get(k,'')
@@ -87,7 +92,17 @@ def build(data, cfg):
                 if dt and v not in ('',None):
                     try: series.setdefault(sid,{})[dt]=float(v)
                     except ValueError: pass
-    alld=sorted({d for s in series.values() for d in s}); end=alld[-1]
+    hol=load_hol(); trading=lambda d: d.weekday()<5 and d not in hol
+    # last date with a fresh NAV: a holiday or weekend copy of the previous NAV never moves the "as on" date
+    fresh=set()
+    for s in series.values():
+        prev=None
+        for d,v in sorted(s.items()):
+            if trading(d) or v!=prev: fresh.add(d)
+            prev=v
+    end=max(fresh)
+    for s in series.values():
+        for d in [x for x in s if x>end]: del s[d]
     start=minus_months(end,6)
     rf=cfg['repo_rate']+cfg['spread']; rf_d=rf/100/ANN
     out={}
@@ -96,12 +111,12 @@ def build(data, cfg):
     for sid,s in series.items():
         pts=sorted(s.items())
         first=pts[0][0]
-        # weekend rows that only repeat the previous NAV are not trading days
+        # weekend and NSE holiday rows that only repeat the previous NAV are not trading days
         ser=[]
         for d,v in pts:
             if d<start: 
                 continue
-            if ser and v==ser[-1][1] and d.weekday()>=5: continue
+            if ser and v==ser[-1][1] and not trading(d): continue
             ser.append((d,v))
         base=[(d,v) for d,v in pts if d<=start]
         rec={'name':meta.get(sid,('',''))[0],'from':None,'n':0,'sd':None,'dd':None,'sortino':None,'sharpe':None,'ret':None,'beta':None,'alpha':None,'r2':None,'bm':'','bmt':''}
