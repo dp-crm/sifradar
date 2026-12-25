@@ -11,6 +11,7 @@ on:
       - 'data/reports.json'
       - 'data/nfo.json'
       - 'scripts/build_fund_pages.py'
+      - 'scripts/prerender.mjs'
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -30,6 +31,9 @@ jobs:
         continue-on-error: true
         run: python scripts/build_mixlab.py && python scripts/build_aum_card.py
       - run: python scripts/build_fund_pages.py
+      - name: Write the finished first screen into the pages
+        continue-on-error: true
+        run: node scripts/prerender.mjs
       - name: Change list for the last-visit box and alerts
         continue-on-error: true
         run: python scripts/build_alerts.py
@@ -37,5 +41,5 @@ jobs:
         run: |
           git config user.name "fund-pages-bot"
           git config user.email "fund-pages-bot@users.noreply.github.com"
-          git add fund funds fund-houses live-strategies sif-news nfo sif-expense-ratio sif-glossary industry-aum sitemap.xml data/sif-list.csv data/mixlab.json data/alerts.json
-          git diff --cached --quiet || (git commit -m "Fund pages $(date -u +%F)" && git pull --rebase && git push)
+          git add index.html 404.html '*/index.html' '*/*/index.html' fund funds fund-houses live-strategies sif-news nfo sif-expense-ratio sif-glossary industry-aum sitemap.xml data/sif-list.csv data/mixlab.json data/alerts.json
+          git diff --cached --quiet || (git commit -m "Fund pages $(date -u +%F)" && for i in 1 2 3; do git pull --rebase -q && git push && break; sleep 8; done)
