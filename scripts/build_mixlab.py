@@ -59,6 +59,8 @@ for sid,f in fs['funds'].items():
     if sid in {s['id'] for s in schemes}:
         fx[sid]={k:f.get(k) for k in ('eq','debt','cash','lc','mc','sc','top','asOn','month','der') if f.get(k) is not None}
 pa=json.load(open(R+'params_config.json'))
-out=dict(asof=dates[-1],rf=pa['repo_rate']+pa['spread'],repo=pa['repo_rate'],spread=pa['spread'],repoAsOf=pa['repo_as_of'],dates=dates,schemes=schemes,bm=bm,fs=fx)
+hol=[d for d in json.load(open(R+'holidays.json'))['days'] if d<=dates[-1]]   # NSE holidays: the page drops rows on these days that only repeat the previous NAV
+real=[d for d in dates if D.date.fromisoformat(d).weekday()<5 and d not in hol]   # the date shown is the last trading day, not a copied row
+out=dict(hol=hol,asof=real[-1],rf=pa['repo_rate']+pa['spread'],repo=pa['repo_rate'],spread=pa['spread'],repoAsOf=pa['repo_as_of'],dates=dates,schemes=schemes,bm=bm,fs=fx)
 json.dump(out,open(R+'mixlab.json','w'),separators=(',',':'))
 print('mixlab.json',os.path.getsize(R+'mixlab.json'),'bytes;',len(dates),'dates;',len(schemes),'schemes;',len(bm),'benchmarks')
