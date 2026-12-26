@@ -2988,7 +2988,7 @@ function shSrc(n){return (n.src||"").replace(/,\s*\d{1,2} [A-Z][a-z]{2} \d{4}$/,
 function shLines(c,t,px,w,max,wt){c.font=shF(wt||500,px);var L=shWrap(c,String(t||"").replace(/\s+/g," ").trim(),w);if(L.length<=max)return L;L=L.slice(0,max);var l=L[max-1];while(l.length>1&&c.measureText(l+"\u2026").width>w)l=l.replace(/\s*\S+$/,"");L[max-1]=l.replace(/[,;:.\-\s]+$/,"")+"\u2026";return L}
 function shChip(c,n,x,y){var tag=(n.cat||"SIF news").toUpperCase();c.font=shF(700,19);var tw=c.measureText(tag).width+30;c.fillStyle="#e4f1ef";shRR(c,x,y,tw,34,17);c.fill();shT(c,tag,x+15,y+7,shF(700,19),SH.TEAL);return tw}
 function shDrawTop5(c,W,H,list,st){
-  var X=90,TW=W-180,top=214,bot=1560,N=list.length,k,y,hp,L;st=st||"pro";
+  var X=90,TW=W-180,top=214,bot=1560,N=list.length,k,y,hp,L;st=st||"ghost";
   var cap=function(){shT(c,"Source named with each headline. Picture made on "+shStamp(),X,1580,shF(500,20),SH.MUT)};
   if(st==="dark"||st==="line"||st==="ghost"){/* three more headlines-only looks (26 Dec 2026) */
     var dk=st==="dark",ry2=top+(st==="ghost"?0:150),rh2=(bot-ry2)/N,NX2=st==="line"?X+210:(st==="ghost"?X+170:X+100),PW2=X+TW-NX2-(dk?20:0);
@@ -3055,7 +3055,7 @@ function shDrawTop5(c,W,H,list,st){
 function newsShare(btn){var L=S.news&&newsByDate().slice(0,5);if(!L||!L.length)return;
   shareCard([],btn,{path:"/news",h1:"SIF News",h2:"Top 5 latest news",verb:"Latest SIF news, with the source, every day at",file:"SIF-Radar-top-5-SIF-news-"+ndate(L[0]),
     cap:"Top 5 latest SIF news ("+fdate(ndate(L[0]))+")\n"+L.map(function(n,k){return (k+1)+". "+n.h+(n.src?" ("+n.src+")":"")}).join("\n")+"\nRead all SIF news with sources: "+SH.URL+"/news\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.",
-    draw:function(c,W,H){shDrawTop5(c,W,H,L,window.TOP5_STYLE||"pro")}})}
+    draw:function(c,W,H){shDrawTop5(c,W,H,L,"ghost")}})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-nsh]");if(b){e.preventDefault();e.stopPropagation();newsShare(b)}});
 function newsItem(n){
   var host="";try{host=new URL(n.url).hostname.replace(/^www\./,"")}catch(e){}
