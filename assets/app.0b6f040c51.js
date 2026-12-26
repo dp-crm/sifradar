@@ -837,7 +837,10 @@ function renderLabs(){var b=$("labsBox");if(!b)return;
   $("lbChat").onclick=function(){chatOpen(true)}}
 function fmtD(t){var d=new Date(t);return d.getUTCDate()+" "+MON[d.getUTCMonth()]+" "+String(d.getUTCFullYear()).slice(2)}
 function lakh(v){return "₹"+(v/1e5).toFixed(2)+" lakh"}
-function cleanPts(pts){var o=[];pts.forEach(function(p){var d=new Date(p[0]).getUTCDay();if(o.length&&(d===0||d===6)&&p[1]===o[o.length-1][1])return;o.push(p)});return o}
+/* a Saturday, a Sunday or an NSE trading holiday (data/holidays.json). A row on such a day that only repeats the previous NAV is not a day of the fund, so the SIF Lab tools leave it out. A new NAV on such a day (31 March 2026) is kept. */
+var HOLS=null;function loadHols(){if(!HOLS)HOLS=fetch(BASE+"/data/holidays.json",{cache:"default"}).then(function(r){return r.ok?r.json():{}}).then(function(j){S.hol=j.days||[]}).catch(function(){HOLS=null});return HOLS}
+function offDay(t){var d=new Date(t),w=d.getUTCDay();return w===0||w===6||(S.hol||[]).indexOf(d.toISOString().slice(0,10))>=0}
+function cleanPts(pts){var o=[];pts.forEach(function(p){if(o.length&&p[1]===o[o.length-1][1]&&offDay(p[0]))return;o.push(p)});return o}
 function alignBench(pts,b){var out=[],j=0;pts.forEach(function(p){while(j+1<b.length&&b[j+1][0]<=p[0])j++;out.push(b.length&&b[0][0]<=p[0]?b[j][1]:null)});return out}
 function mean(a){var s=0;a.forEach(function(x){s+=x});return a.length?s/a.length:null}
 function labCalc(pts,b){
@@ -980,7 +983,7 @@ var MEDAL='<svg class="medal" viewBox="0 0 54 54" aria-hidden="true"><path d="M1
 var FOM_MIN_DAYS=15;
 function dayStats(row,dates){
   var ser=[];
-  for(var i=4;i<dates.length;i++){var d=dates[i],n=num(row[i]);if(!d||n==null)continue;var wd=d.getUTCDay();if(ser.length&&n===ser[ser.length-1]&&(wd===0||wd===6))continue;ser.push(n)}
+  for(var i=4;i<dates.length;i++){var d=dates[i],n=num(row[i]);if(!d||n==null)continue;if(ser.length&&n===ser[ser.length-1]&&offDay(d.getTime()))continue;ser.push(n)}
   if(ser.length<2)return null;
   var rets=[],peak=ser[0],mdd=0,pos=0,dsq=0;
   for(var k=1;k<ser.length;k++){var rr=(ser[k]/ser[k-1]-1)*100;rets.push(rr);if(rr>0)pos++;if(rr<0)dsq+=rr*rr;if(ser[k]>peak)peak=ser[k];else mdd=Math.min(mdd,(ser[k]/peak-1)*100)}
@@ -1101,7 +1104,7 @@ async function loadNews(){
   S.newsBusy=false;renderNewsHome();if(S.tab==="news")renderNews();nfoNav();renderNfoHome();if(S.tab==="nfo")renderNfo();
 }
 /* share one news item as a SIF Radar picture (22 Dec 2026) */
-function nshBtn(n,dup){return "<button type=\"button\" class=\"nsh fib\" data-nsh=\""+S.news.indexOf(n)+"\" aria-label=\"Share this news as a picture\" title=\"Share this news as a picture\""+(dup?" tabindex=\"-1\"":"")+"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"M8.6 13.5l6.8 4M15.4 6.5l-6.8 4\"/></svg></button>"}
+function nshBtn(n,dup){return "<button type=\"button\" class=\"nsh fib\" data-nsh=\""+S.news.indexOf(n)+"\" aria-label=\"Share the top 5 latest news as a picture\" title=\"Share the top 5 latest news as a picture\""+(dup?" tabindex=\"-1\"":"")+"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"18\" cy=\"5\" r=\"3\"/><circle cx=\"6\" cy=\"12\" r=\"3\"/><circle cx=\"18\" cy=\"19\" r=\"3\"/><path d=\"M8.6 13.5l6.8 4M15.4 6.5l-6.8 4\"/></svg></button>"}
 function shDrawNews(c,W,H,n){
   var X=90,TW=W-180,px=72,L,B,bp=33,host="";try{host=new URL(n.url).hostname.replace(/^www\./,"")}catch(e){}
   for(;px>=44;px-=2){c.font=shH(px);L=shWrap(c,n.h,TW);if(L.length<=(px>60?3:5))break}
@@ -1111,10 +1114,52 @@ function shDrawNews(c,W,H,n){
   L.forEach(function(l){shT(c,l,X,y,shH(px),SH.NAVY);y+=px*1.200});y+=16;c.fillStyle=SH.TEAL;c.fillRect(X,y,120,6);y+=38;
   B.forEach(function(l){shT(c,l,X,y,shF(500,bp),"#33435a");y+=bp*1.550});
   shSources(c,X,1290,[["Source",(n.src||host||"\u2013")+(host&&String(n.src).indexOf(host)<0?" ("+host+")":"")],["Picture made on",shStamp()]],TW,"Where this news comes from")}
-function newsShare(btn){var n=S.news&&S.news[+btn.dataset.nsh];if(!n)return;
-  shareCard([],btn,{path:"/news",h1:"SIF News",h2:"With date and source",verb:"SIF news with the source, every day at",file:"SIF-Radar-news-"+String(n.h).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,50)+".jpg",
-    cap:n.h+" ("+fdate(ndate(n))+")"+(n.src?"\nSource: "+n.src:"")+"\nMore SIF news: "+SH.URL+"/news\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.",
-    draw:function(c,W,H){shDrawNews(c,W,H,n)}})}
+/* the share button on the news page makes ONE picture of the 5 latest news (26 Dec 2026). Styles: num, lead, cards, list. Fixed font sizes for all items of a kind. */
+function shSrc(n){return (n.src||"").replace(/,\s*\d{1,2} [A-Z][a-z]{2} \d{4}$/,"")}
+function shLines(c,t,px,w,max,wt){c.font=shF(wt||500,px);var L=shWrap(c,String(t||"").replace(/\s+/g," ").trim(),w);if(L.length<=max)return L;L=L.slice(0,max);var l=L[max-1];while(l.length>1&&c.measureText(l+"\u2026").width>w)l=l.replace(/\s*\S+$/,"");L[max-1]=l.replace(/[,;:.\-\s]+$/,"")+"\u2026";return L}
+function shChip(c,n,x,y){var tag=(n.cat||"SIF news").toUpperCase();c.font=shF(700,19);var tw=c.measureText(tag).width+30;c.fillStyle="#e4f1ef";shRR(c,x,y,tw,34,17);c.fill();shT(c,tag,x+15,y+7,shF(700,19),SH.TEAL);return tw}
+function shDrawTop5(c,W,H,list,st){
+  var X=90,TW=W-180,top=214,bot=1560,N=list.length,k,y,hp,L;st=st||"num";
+  var cap=function(){shT(c,"Source named with each headline. Picture made on "+shStamp(),X,1580,shF(500,20),SH.MUT)};
+  if(st==="num"){/* big numbers, headline only: the cleanest */
+    var NX=X+110,NW=TW-110;
+    for(hp=44;hp>=30;hp-=2){var tot=0;L=list.map(function(n){return shLines(c,n.h,hp,NW,3,700)});L.forEach(function(l){tot+=l.length*hp*1.25+44+54});if(tot<=bot-top)break}
+    var gp=(bot-top-L.reduce(function(a,l){return a+l.length*hp*1.25+44},0))/N;y=top+10;
+    list.forEach(function(n,i){shT(c,String(i+1),X,y-6,"700 84px "+SH.FONT,SH.TEAL);
+      var yy=y;L[i].forEach(function(l){shT(c,l,NX,yy,shF(700,hp),SH.NAVY);yy+=hp*1.25});yy+=10;
+      shT(c,fdate(ndate(n))+"  \u00b7  "+shSrc(n),NX,yy,shF(500,22),SH.MUT);y=yy+34+Math.max(26,gp-34);
+      if(i<N-1){c.strokeStyle=SH.LINE;c.lineWidth=2;c.beginPath();c.moveTo(X,y-gp/2+10);c.lineTo(X+TW,y-gp/2+10);c.stroke()}});
+    cap();return}
+  if(st==="lead"){/* one big story, four headlines */
+    var n0=list[0];y=top;var tw=shChip(c,n0,X,y);shT(c,fdate(ndate(n0))+" \u00b7 "+shSrc(n0),X+tw+16,y+6,shF(500,22),SH.MUT);y+=58;
+    L=shLines(c,n0.h,58,TW,4,700);L.forEach(function(l){shT(c,l,X,y,shF(700,58),SH.NAVY);y+=58*1.22});y+=12;
+    shLines(c,n0.w,28,TW,5).forEach(function(l){shT(c,l,X,y,shF(500,28),"#33435a");y+=28*1.5});y+=26;
+    c.fillStyle=SH.TEAL;c.fillRect(X,y,120,6);y+=34;shT(c,"ALSO IN THE NEWS",X,y,shF(700,21),SH.MUT);y+=44;
+    var rest=list.slice(1),room=bot-y,each=room/rest.length;
+    rest.forEach(function(n,i){var yy=y+i*each;shT(c,fdate(ndate(n))+"  \u00b7  "+shSrc(n),X,yy,shF(500,21),SH.TEAL);yy+=34;
+      shLines(c,n.h,36,TW,2,700).forEach(function(l){shT(c,l,X,yy,shF(700,36),SH.NAVY);yy+=36*1.25});
+      if(i<rest.length-1){c.strokeStyle=SH.LINE;c.lineWidth=2;c.beginPath();c.moveTo(X,y+(i+1)*each-12);c.lineTo(X+TW,y+(i+1)*each-12);c.stroke()}});
+    cap();return}
+  if(st==="cards"){/* soft cards, headline and a two-line takeaway */
+    var ch=(bot-top-4*18)/N,PX=X+34,PW=TW-68;
+    list.forEach(function(n,i){var cy=top+i*(ch+18);c.fillStyle=SH.SOFT;shRR(c,X,cy,TW,ch,22);c.fill();c.fillStyle=SH.TEAL;shRR(c,X,cy,10,ch,5);c.fill();
+      var yy=cy+22;shT(c,(n.cat||"SIF news").toUpperCase()+"  \u00b7  "+fdate(ndate(n))+"  \u00b7  "+shSrc(n),PX,yy,shF(700,19),SH.TEAL);yy+=34;
+      var hl=shLines(c,n.h,34,PW,2,700);hl.forEach(function(l){shT(c,l,PX,yy,shF(700,34),SH.NAVY);yy+=34*1.24});yy+=6;
+      shLines(c,n.w,22,PW,2).forEach(function(l){shT(c,l,PX,yy,shF(500,22),"#33435a");yy+=22*1.42})});
+    cap();return}
+  /* list: headline, summary (3 lines), divider */
+  var hp2=36,sp=24,hl,sl,tot2,gap=30;
+  for(;hp2>=26;hp2-=2,sp=Math.max(19,sp-1)){hl=list.map(function(n){return shLines(c,n.h,hp2,TW,3,700)});sl=list.map(function(n){return shLines(c,n.w,sp,TW,3)});
+    tot2=0;for(k=0;k<N;k++)tot2+=34+8+hl[k].length*hp2*1.26+8+sl[k].length*sp*1.45+gap;if(tot2-gap<=1500-top)break}
+  y=top+Math.max(0,(1500-top-(tot2-gap))/4);
+  list.forEach(function(n,i){var tw=shChip(c,n,X,y);shT(c,fdate(ndate(n))+" \u00b7 "+shSrc(n),X+tw+16,y+6,shF(500,21),SH.MUT);y+=42;
+    hl[i].forEach(function(l){shT(c,l,X,y,shF(700,hp2),SH.NAVY);y+=hp2*1.26});y+=8;sl[i].forEach(function(l){shT(c,l,X,y,shF(500,sp),"#33435a");y+=sp*1.45});y+=gap-12;
+    if(i<N-1){c.strokeStyle=SH.LINE;c.lineWidth=2;c.beginPath();c.moveTo(X,y);c.lineTo(X+TW,y);c.stroke()}y+=12});
+  shT(c,"Source named under each headline. Picture made on "+shStamp(),X,Math.min(y+6,1528),shF(500,20),SH.MUT)}
+function newsShare(btn){var L=S.news&&newsByDate().slice(0,5);if(!L||!L.length)return;
+  shareCard([],btn,{path:"/news",h1:"SIF News",h2:"Top 5 latest news",verb:"Latest SIF news, with the source, every day at",file:"SIF-Radar-top-5-SIF-news-"+ndate(L[0]),
+    cap:"Top 5 latest SIF news ("+fdate(ndate(L[0]))+")\n"+L.map(function(n,k){return (k+1)+". "+n.h+(n.src?" ("+n.src+")":"")}).join("\n")+"\nRead all SIF news with sources: "+SH.URL+"/news\nFor education only, not a recommendation. Consult your Personal Finance Professional (PFP) before taking a decision.",
+    draw:function(c,W,H){shDrawTop5(c,W,H,L,window.TOP5_STYLE||"num")}})}
 document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest("[data-nsh]");if(b){e.preventDefault();e.stopPropagation();newsShare(b)}});
 function newsItem(n){
   var host="";try{host=new URL(n.url).hostname.replace(/^www\./,"")}catch(e){}
@@ -1139,7 +1184,7 @@ function newsHay(n){return n._t||(n._t=newsNorm((n.h||"")+" "+(n.w||"")+" "+(n.c
 function newsNorm(t){var x=String(t||"").toLowerCase();try{x=x.normalize("NFKD").replace(/[\u0300-\u036f]/g,"")}catch(e){}return x}
 function renderNews(){
   var b=$("newsAll");if(!b)return;
-  if(S.news==null){if(!b.querySelector(".nws"))b.innerHTML="<div class=\"empty\">Loading news…</div>";loadNews();return}
+  if(S.news==null){if(!b.querySelector(".nws")&&!b.getAttribute("data-h"))b.innerHTML="<div class=\"empty\">Loading news…</div>";loadNews();return}
   if(!S.news.length){b.innerHTML=""+(S.newsErr?emp("error","The SIF News sheet could not be read."):emp("empty-box","No news yet."));return}
   var yrs={},ms={};S.news.forEach(function(n){var y=n.d.slice(0,4);yrs[y]=1;(ms[y]=ms[y]||{})[n.d.slice(5,7)]=1});
   var yl=Object.keys(yrs).sort().reverse(),nf=S.nf=S.nf||{};
@@ -1149,14 +1194,15 @@ function renderNews(){
   var MONF=NEWS_MON;
   var h="<div class=\"wfg\" style=\"max-width:520px\"><label>Year<select id=\"nfY\">"+yl.map(function(y){return "<option value=\""+y+"\""+(y===nf.y?" selected":"")+">"+y+"</option>"}).join("")+"</select></label><label>Month<select id=\"nfM\"><option value=\"\""+(nf.m===""?" selected":"")+">Latest 10 news</option>"+mk.map(function(m){return "<option value=\""+m+"\""+(m===nf.m?" selected":"")+">"+MONF[+m-1]+"</option>"}).join("")+"</select></label></div>";
   h="<h3 class=\"nwd\" style=\"margin-top:0\">Latest news</h3><div id=\"nfTop\"></div><p class=\"npick\">For older news, choose the year and the month.</p>"+h;
-  h+="<div id=\"nfChip\"></div><div id=\"nfOut\" aria-live=\"polite\"></div>";
-  b.innerHTML=h;fillNews();
+  var pt=newsParts();h=h.replace("<div id=\"nfTop\"></div>",function(){return "<div id=\"nfTop\">"+pt[1]+"</div>"});
+  h+="<div id=\"nfChip\">"+pt[0]+"</div><div id=\"nfOut\" aria-live=\"polite\">"+pt[2]+"</div>";
+  var pre=!!b.getAttribute("data-h");if(put(b,h)||pre)["nfChip","nfTop","nfOut"].forEach(function(k,i){$(k)._h=pt[i]});
+  fillNews();
 }
 /* the list under the selectors. A typed search looks through the whole history and ignores year and month. Only the first 50 are drawn, "Show more" adds 50. */
-function fillNews(){
-  var o=$("nfOut"),b=$("newsAll");if(!o||!S.news)return;
+function fillNews(){var b=$("newsAll");if(!$("nfOut")||!S.news)return;var pt=newsParts();b.classList.toggle("searching",pt[3]);["nfChip","nfTop","nfOut"].forEach(function(k,i){var e=$(k);if(e&&e._h!==pt[i]){e.innerHTML=pt[i];e._h=pt[i]}})}
+function newsParts(){
   var nf=S.nf||{},q=newsNorm(nf.q||"").trim(),list,note,MONF=NEWS_MON,srch=q.length>=2;
-  if(b)b.classList.toggle("searching",srch);
   if(srch){
     var words=q.split(/\s+/);
     if(!S.newsIdx||S.newsIdx.n!==S.news.length)S.newsIdx={n:S.news.length,a:S.news.map(newsHay)};
@@ -1168,15 +1214,15 @@ function fillNews(){
     note=nf.m===""?"":list.length+" item"+(list.length===1?"":"s")+" \u00b7 "+MONF[+nf.m-1]+" "+nf.y;
   }
   var lim=nf.lim||50,shown=list.slice(0,lim);
-  var ch=$("nfChip");if(ch)ch.innerHTML=srch?"<div class=\"nchip\"><span>Searching all news for \u201c"+esc((nf.q||"").trim())+"\u201d</span><button type=\"button\" id=\"nfClr\" aria-label=\"Clear news search\">Clear \u00d7</button></div>":"";
-  var top=$("nfTop");if(top)top.innerHTML=srch?"":"<div class=\"nbox\"><div class=\"nwl\">"+newsByDate().slice(0,10).map(newsItem).join("")+"</div></div>";
+  var ch=srch?"<div class=\"nchip\"><span>Searching all news for \u201c"+esc((nf.q||"").trim())+"\u201d</span><button type=\"button\" id=\"nfClr\" aria-label=\"Clear news search\">Clear \u00d7</button></div>":"";
+  var top=srch?"":"<div class=\"nbox\"><div class=\"nwl\">"+newsByDate().slice(0,10).map(newsItem).join("")+"</div></div>";
   var h=note?"<p class=\"note\">"+note+"</p>":"";
   if(!list.length&&srch)h+="<div class=\"empty\">No headline has all of these words. Try fewer or shorter words.</div>";
   var cur="",grp="";
   shown.forEach(function(n){var m=n.d.slice(0,7);if(m!==cur){if(grp)h+="</div>";cur=m;h+="<h3 class=\"nwd nwm\">"+MONF[+m.slice(5,7)-1]+" "+m.slice(0,4)+"</h3><div class=\"nwl\">";grp=1}h+=newsItem(n)});
   if(grp)h+="</div>";
   if(list.length>shown.length)h+="<button type=\"button\" class=\"btn\" id=\"nfMore\" style=\"margin:10px 0\">Show "+Math.min(50,list.length-shown.length)+" more ("+(list.length-shown.length)+" left)</button>";
-  o.innerHTML=h;
+  return [ch,top,h,srch]
 }
 /* Learn section: topic chips and Expand all */
 document.addEventListener("click",function(e){var c=e.target.closest&&e.target.closest("[data-lt]");
@@ -1274,7 +1320,7 @@ async function evidenceFor(r){
   var nifty=bd&&bd["Nifty 500 TRI"];
   if(a&&nifty&&nifty.length){var f=pd(r.first),e=pd(r.navDate),sub=nifty.filter(function(p){return p[0]>=f&&p[0]<=e});if(sub.length>=5)out.test={dd:ddOf(sub)}}
   if(bd){
-    var pts=[];try{pts=await navSeries(r.id,500,16)}catch(e){pts=[]}
+    var pts=[];try{pts=cleanPts(await navSeries(r.id,500,16))}catch(e){pts=[]}
     var names=["Nifty 500 TRI"],tb=schemeBm(r);if(tb&&names.indexOf(tb)<0)names.push(tb);
     names.forEach(function(n){if(bd[n]&&pts.length>2){var cr=corrWith(pts,bd[n]);out.cor.push({n:n,c:cr.c,k:cr.n})}});
   }
@@ -1322,7 +1368,7 @@ async function runWhatIf(){
   var id=$("wfFund").value,amt=Math.max(1000,+$("wfAmt").value||1000000),st=$("wfStart").value,out=$("wfOut"),r=S.rows.find(function(x){return x.id===id});
   S.wfR=null;out.innerHTML="<div class=\"empty\">Reading NAV history…</div>";
   try{
-    var pts=await navSeries(id,500,16);
+    var pts=cleanPts(await navSeries(id,500,16));
     if(pts.length<5){out.innerHTML="<div class=\"empty\">"+esc(insufficientMsg(r))+"</div>";return}
     var last=pts[pts.length-1][0],days={"6m":182,"3m":91,"2m":61,"1m":30},target=st==="first"?pts[0][0]:last-days[st]*864e5,si=0;
     while(si<pts.length&&pts[si][0]<target)si++;
@@ -1453,7 +1499,7 @@ function renderShort(){
   var b=$("shortBox");if(!b)return;
   var rows=S.short.map(function(id){return S.rows.find(function(x){return x.id===id})}).filter(Boolean);
   var bar=addBar();
-  if(!rows.length){b.innerHTML=bar+"<div class=\"empty\">Nothing to compare yet. Tap Add to compare on a fund in the Screener or Performance page, or open any fund and add it there. You can compare up to 3 funds.</div>";addInit();return}
+  if(!rows.length){put(b,bar+"<div class=\"empty\">Nothing to compare yet. Tap Add to compare on a fund in the Screener or Performance page, or open any fund and add it there. You can compare up to 3 funds.</div>");addInit();return}
   var lines=[["Category",function(r){return esc(r.cat||"–")}],["Style of management",function(r){return esc(peerOf(r)||"–")}],["Fund house",function(r){var h=houseOf(r);return esc(h?h.short:"–")}],["Latest rank in category",function(r){var q=latestQ(r);return q?QW[q.q]:"–"}],["Steadiness",function(r){var c=consOf(r);return c&&c.score!=null?"C"+c.mode+" · "+c.score+"/100":"–"}],
     ["Track record",function(r){var a=ageInfo(r);return a?esc(a.lv)+" · "+a.days+" days":"–"}],
     ["1 month",function(r){return fmtPct(r.ret[2])},function(r){return r.ret[2]},1],["3 months",function(r){return fmtPct(r.ret[3])},function(r){return r.ret[3]},1],["6 months",function(r){return fmtPct(r.ret[4])},function(r){return r.ret[4]},1],["12 months",function(r){return fmtPct(r.ret[5])},function(r){return r.ret[5]},1],["Since first NAV",function(r){return fmtPct(r.since)},function(r){return r.since},1],
@@ -1464,7 +1510,7 @@ function renderShort(){
     lines.map(function(l,li){return "<tr><td>"+l[0]+"</td>"+rows.map(function(r,ri){var bst=best[li]&&best[li][ri];return "<td class=\""+(bst?"cbest":"")+"\" style=\"text-align:left\">"+l[1](r)+(bst?" <span class=\"cok\" aria-label=\"best in this row\">\u2713</span>":"")+"</td>"}).join("")+"</tr>"}).join("")+
     "<tr><td>Moves with Nifty 500</td>"+rows.map(function(r){return "<td style=\"text-align:left\" data-cor=\""+esc(r.id)+"\">…</td>"}).join("")+"</tr></tbody></table></div>";
   var txt=briefText(rows);
-  b.innerHTML=t+"<h3 class=\"nwd\">Questions to ask before you invest</h3><ol class=\"rdl\" style=\"list-style:decimal;padding-left:20px\">"+ASK.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ol>"+
+  b._h=null;b.removeAttribute("data-h");b.innerHTML=t+"<h3 class=\"nwd\">Questions to ask before you invest</h3><ol class=\"rdl\" style=\"list-style:decimal;padding-left:20px\">"+ASK.map(function(x){return "<li>"+esc(x)+"</li>"}).join("")+"</ol>"+
     "<div class=\"cta\"><a class=\"btn btn-p\" target=\"_blank\" rel=\"noopener noreferrer\" href=\""+esc(waLink(txt))+"\">Send this brief on WhatsApp</a><button type=\"button\" class=\"btn\" id=\"copyBrief\">Copy the brief</button>"+"</div>"+
     "<details class=\"how\"><summary>See the brief text</summary><textarea id=\"briefTxt\" readonly rows=\"12\" style=\"width:100%;margin-top:6px\">"+esc(txt)+"</textarea></details><p class=\"note\">"+esc(PFP)+" Past data only. This comparison is a summary of published figures, not a recommendation.</p>";
   addInit();shPrep();
@@ -1793,7 +1839,7 @@ function renderGlance(){var el=$("glance");if(!el)return;
 function renderAll(){
   ptBar();
   if(!S.ready){   /* first load: everything is drawn once, when the data is in. Only pages without fund data are drawn before that. */
-    if(S.tab==="news"){loadIndustry();renderNews()}if(S.tab==="feedback")renderFeedback();if(S.tab==="labs")renderLabs();return}
+    if(S.tab==="feedback")renderFeedback();if(S.tab==="labs")renderLabs();return}
   var d=S.rows.length&&S.rows[0].navDate;
   renderTick();
   $("stN").textContent=S.rows.length?String(peers().length):"–";$("stD").textContent=S.rows.length&&d?d:"–";$("stL").textContent=S.loadedAt?S.loadedAt:"–";(function(){var ps=peers(),n=ps.filter(function(r){return r.navDate===d}).length;$("stU").textContent=ps.length&&d?n+"/"+ps.length:"–"})();
@@ -1980,7 +2026,7 @@ function lttb(pts,n){
 var navCache={};
 async function loadTab(t){
   if(navCache[t])return navCache[t];
-  var v;try{v=await getVals(NAV_ID,"'"+t+"'!A1:AK200")}catch(e){if(e&&e.code==="tool_error"){v=[]}else throw e}
+  await loadHols();var v;try{v=await getVals(NAV_ID,"'"+t+"'!A1:AK200")}catch(e){if(e&&e.code==="tool_error"){v=[]}else throw e}
   var dates=(v[0]||[]).map(function(h,i){return i>=4?pd(h):null}),by={};
   for(var i=1;i<v.length;i++)if(v[i]&&v[i][0])by[v[i][0]]=v[i];
   return navCache[t]={dates:dates,byId:by};
@@ -2738,7 +2784,7 @@ async function load(force,mode){
     if(!S.ready){   /* read what this page needs before the first draw, at most 1.5 seconds */
       try{S.risk=parseRisk(await getVals(RET_ID,"Risk Metrics!A1:T300"))}catch(e){}
       var fp=S.tab==="fund"&&isFundPath(),need=[slowP,loadMonthly(),loadIndustry()];
-      if(fp||/^(screen|short|houses|strats|aum)$/.test(S.tab))need.push(loadFs());if(fp||/^(screen|short)$/.test(S.tab))need.push(loadParams());if(/^(nfo|houses|strats)$/.test(S.tab))need.push(loadNfo());if(S.tab==="nfo")need.push(loadNews());
+      if(fp||/^(screen|short|houses|strats|aum)$/.test(S.tab))need.push(loadFs());if(fp||/^(screen|short)$/.test(S.tab))need.push(loadParams());if(/^(nfo|houses|strats)$/.test(S.tab))need.push(loadNfo());if(/^(nfo|news)$/.test(S.tab))need.push(loadNews());
       await capT(Promise.all(need.map(function(x){return Promise.resolve(x).catch(function(){})})),1500)}
     else await capT(slowP,1500);
     var pre=slowOK,first=!S.ready;S.ready=1;
