@@ -2990,6 +2990,22 @@ function shChip(c,n,x,y){var tag=(n.cat||"SIF news").toUpperCase();c.font=shF(70
 function shDrawTop5(c,W,H,list,st){
   var X=90,TW=W-180,top=214,bot=1560,N=list.length,k,y,hp,L;st=st||"pro";
   var cap=function(){shT(c,"Source named with each headline. Picture made on "+shStamp(),X,1580,shF(500,20),SH.MUT)};
+  if(st==="dark"||st==="line"||st==="ghost"){/* three more headlines-only looks (26 Dec 2026) */
+    var dk=st==="dark",ry2=top+(st==="ghost"?0:150),rh2=(bot-ry2)/N,NX2=st==="line"?X+210:(st==="ghost"?X+170:X+100),PW2=X+TW-NX2-(dk?20:0);
+    if(dk){c.fillStyle=SH.NAVY;shRR(c,X-30,top-30,TW+60,bot-top+78,30);c.fill()}
+    if(st!=="ghost"){shT(c,"Top 5 SIF news",X+(dk?10:0),top-6,shH(60),dk?"#ffffff":SH.NAVY);shT(c,"Latest headlines as on "+fdate(ndate(list[0])),X+(dk?10:0),top+66,shF(500,24),dk?"#9fb3c8":SH.MUT);c.fillStyle=dk?"#46c9bd":SH.TEAL;c.fillRect(X+(dk?10:0),top+110,120,6)}
+    for(hp=44;hp>=30;hp-=2){L=list.map(function(n){return shLines(c,n.h,hp,PW2,3,700)});if(L.every(function(l){return l.length*hp*1.24+12+34+30<=rh2}))break}
+    if(st==="line"){c.fillStyle=SH.LINE;c.fillRect(X+176,ry2+14,4,rh2*N-40)}
+    list.forEach(function(n,i){var cy=ry2+i*rh2,th=L[i].length*hp*1.24+12+34,yy=cy+(rh2-th)/2;
+      if(dk){shT(c,"0"+(i+1),X+10,yy-4,"700 56px "+SH.FONT,"#46c9bd")}
+      if(st==="ghost"){c.font="700 190px "+SH.FONT;c.fillStyle="#e4f1ef";c.textAlign="left";c.textBaseline="top";c.fillText(String(i+1),X-6,cy+(rh2-190*1.0)/2-6)}
+      if(st==="line"){var dd=fdate(ndate(n)).split(" ");shT(c,dd[0],X,yy-2,"700 58px "+SH.FONT,SH.NAVY);shT(c,dd[1].toUpperCase()+" "+dd[2],X,yy+62,shF(700,21),SH.TEAL);
+        c.fillStyle="#fff";c.strokeStyle=SH.TEAL;c.lineWidth=6;c.beginPath();c.arc(X+178,yy+30,15,0,6.2832);c.fill();c.stroke();c.fillStyle=SH.TEAL;c.beginPath();c.arc(X+178,yy+30,6,0,6.2832);c.fill()}
+      L[i].forEach(function(l){shT(c,l,NX2,yy,shF(700,hp),dk?"#ffffff":SH.NAVY);yy+=hp*1.24});yy+=12;
+      if(dk){var tg=(n.cat||"SIF news").toUpperCase();c.font=shF(700,19);var w2=c.measureText(tg).width+30;c.fillStyle="#1d3a52";shRR(c,NX2,yy,w2,34,17);c.fill();shT(c,tg,NX2+15,yy+7,shF(700,19),"#46c9bd");shT(c,fdate(ndate(n))+"  \u00b7  "+shSrc(n),NX2+w2+16,yy+6,shF(500,21),"#9fb3c8")}
+      else{var tw3=shChip(c,n,NX2,yy);shT(c,(st==="line"?"":fdate(ndate(n))+"  \u00b7  ")+shSrc(n),NX2+tw3+16,yy+6,shF(500,21),SH.MUT)}
+      if(i<N-1&&st!=="line"){c.strokeStyle=dk?"rgba(255,255,255,.14)":SH.LINE;c.lineWidth=2;c.beginPath();c.moveTo(dk?X+10:X,cy+rh2);c.lineTo(X+TW-(dk?10:0),cy+rh2);c.stroke()}});
+    shT(c,"Source named with each headline. Picture made on "+shStamp(),X+(dk?10:0),bot+(dk?8:18),shF(500,20),dk?"#9fb3c8":SH.MUT);return}
   if(st==="pro"){/* headlines only, polished: title block, teal number badges, even rows (26 Dec 2026) */
     shT(c,"Top 5 SIF news",X,top-6,shH(60),SH.NAVY);shT(c,"Latest headlines as on "+fdate(ndate(list[0])),X,top+66,shF(500,24),SH.MUT);
     c.fillStyle=SH.TEAL;c.fillRect(X,top+110,120,6);
